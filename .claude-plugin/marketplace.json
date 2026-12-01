@@ -1,0 +1,16 @@
+{
+  "name": "solid-edge-skills",
+  "owner": {
+    "name": "Carlos Keese"
+  },
+  "metadata": {
+    "description": "Claude Code skills for Solid Edge automation through COM, measured on live installs."
+  },
+  "plugins": [
+    {
+      "name": "solid-edge-com",
+      "source": "./plugins/solid-edge-com",
+      "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, assemblies, drafts, meshes and add-ins."
+    }
+  ]
+}

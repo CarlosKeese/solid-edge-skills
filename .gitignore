@@ -1,0 +1,12 @@
+# gerado por máquina e por versão do SE (ApiDump) — vai para %LOCALAPPDATA%\solid-edge-com
+inventory/
+api.json
+typelibs.json
+
+# pacote zip da skill (gerar na hora, não versionar)
+*.skill
+
+bin/
+obj/
+__pycache__/
+*.bak

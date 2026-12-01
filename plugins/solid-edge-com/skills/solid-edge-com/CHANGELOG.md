@@ -1,0 +1,526 @@
+# CHANGELOG — solid-edge-com
+
+## 2026.12.1 — own repository, distributed as a Claude Code plugin
+
+The skill left the AutoEDM repository for `solid-edge-skills` (plugin marketplace); the local mirror and its
+`diff` check are gone. `apiq.py`: `api.json` defaults to `%LOCALAPPDATA%\solid-edge-com\api.json` (the plugin
+cache is replaced on update); `doc` finds the project's measured notes from the working directory or
+`APIQ_PROJECT` instead of assuming the skill sits three folders inside AutoEDM. `SKILL.md` calls the scripts
+through `${CLAUDE_SKILL_DIR}`.
+
+## 2026-12-01 — bridge: typed arrays, draft capture, scratch documents
+
+`SKILL.md` bridge section: typed arrays now go through `se_com_chamar` (`{"tipo":"Face",...}`) instead of an
+out-of-process PowerShell; `se_captura` covers draft sheets (`SheetWindow.SaveAsImage`); `se_rascunhos` /
+`se_limpar_rascunhos` track and close the agent's unsaved scratch documents.
+
+## 2026-11-30 — typelib audit (C1)
+
+`references/api-signatures.md`: "`PartDocument.Body`" was shorthand — `PartDocument` has no `Body`; the faces came
+from `PartDocument.Models.Item(1).Body`. Found by checking every member cited in the AutoEDM code and notes against
+`scripts/index/members.txt`.
+
+## 2026-11-30 — bridge section; drive-independent sync check
+
+`SKILL.md`: new section "Driving SE through the AutoEDM bridge (MCP)" (status first, environment as a separate
+step, what the bridge refuses, timeout = modal dialog, typed arrays out of process). The mirror-sync `diff` finds the
+source through `git rev-parse --show-toplevel` instead of a fixed `E:`/`U:` drive.
+
+## 2026-11-30 — in-place edit by API; command recorder
+
+`references/api-signatures.md`: CORRECTED the claim "there is no reliable COM verb to enter part in-place
+edit" — select the occurrence and `Application.StartCommand(57872)` (`AssemblyEditActivateembeddedorlinkedobject`)
+enters it; `StartCommand(40013)` (`PartFileCloseandReturn`) leaves. Verified through the AutoEDM bridge on SE 2023
+with no click (`InPlaceActivated` true/false, window title). `references/draft-properties-events.md`:
+`BeforeCommandRun`/`AfterCommandRun` tested out of process — recording the command ID of a manual click is how a
+UI-only gesture becomes a replayable `StartCommand`. Then measured: inter-part `CopySurfaces.Add` still gives
+`E_FAIL` with the target part really in context, so the in-place state was not the missing piece.
+
+## 2026-11-29 — articulated joints, assembly drawing, animation movie
+
+`references/assembly-relations.md`: `AxialRelation3d.FixedRotate` is born True (rigid joint, snaps the angle) —
+set False + `PutTransform` for a hinge; animating an assembly by `PutTransform` per frame and recording with the
+View movie recorder (empty codec → E_UNEXPECTED; WMV codec list; SAFEARRAY out from PowerShell).
+`references/draft-properties-events.md`: assembly views per orientation (AddByFold inverted), detail envelope,
+`doc.PartsLists`, captions/centre marks, no DVCircles2d in assembly details; read param 172 before changing it.
+`scripts/examples/spider-walk-movie.ps1`: the working walk + recording script. Native Animation (Motion/DDM)
+environment by API from the ROT (`Ddmseapi.DDMSEAddin`): joint displacement expressions in RADIANS (the `d` suffix is
+ignored), relative to the assembled pose, start smooth with `STEP` (a non-zero `MAX(...)` start hung `Simulate`);
+`scripts/examples/ddm-motion/` (C#). Physics in Motion: gravity (mm units) verified, contact needs OCCURRENCES and one
+set, friction gave no traction, `AddSpring` E_POINTER (torsion springs must be attached to a joint: ribbon
++ Motion browser pick; `Stiffness` writable by API afterwards), crashes on re-entering the environment after API changes.
+
+## 2026-11-28 (2) — local SDK from the typelib; `apiq doc`
+
+The one-line descriptions of the Siemens SDK site are the typelib helpstrings: 38 112 of 51 732
+members (SE 2026) carry one, plus the enum-value descriptions. `scripts/apiq.py`: new `doc Tipo.Membro`
+= signature + official description + the measured notes of this skill that cite the member (qualified,
+or a backticked member in a paragraph that names the type) + link to the local SDK page and to the
+Siemens page. In AutoEDM, `tools/build-sdk.ps1` dumps every typelib (embedded ones found via
+`HKCR\TypeLib`) to `inventory/api.json` and `tools/build_sdk.py` writes `docs/sdk/` — one page per
+object/enum, ~3 700 pages; both are machine-generated and git-ignored (Siemens text, public repo).
+Not done on purpose: crawling the SDK site (`robots.txt` disallows it).
+
+## 2026-11-28 — checked against the official SE 2023 SDK reference
+
+25 claims compared with the online SDK (enum values, signatures of `GetTransform`, `GetRange`,
+`GetPointData`, `Edge.GetFaces`, `HoleDataCollection.Add` — `IgnoreSavedDefaultValues` is the 21st
+parameter, `Variables.Add`, `Undo`/`UndoTransactionCount`, `SaveAsFlatDXFEx`, `ReorderOccurrence`,
+`ModelingMode`; units; connecting; message filter): 22 agree. `SKILL.md`: the docs no longer need a
+WebKey login — where they live and what they do not cover; angles: the docs say all internal angles
+are radians, the degree properties stay a measured exception. `references/connecting.md`: our filter
+deliberately differs from the Siemens sample (that one retries only RETRYLATER, unbounded, and swaps
+the HRESULT labels). `SKILL.md`: mirror-sync paths updated (source is now `E:\Code\AutoEDM`).
+
+## 2026-11-24 — CNC DXF from the model for grooved plastic plates
+
+`references/draft-properties-events.md`: `SaveAsFlatDXFEx` splits a grooved face into strips and mixes through
+cuts with groove walls in its layers; write the DXF from face loops instead (CORTE / CANAL_PROF by "wall rises
+toward the opening"); overlapping-edge rule for dimensions on grooved plates; in-context assembly `Save()` E_FAIL;
+linked "Espessura do Material".
+
+## 2026-11-23 — Properties.Item crash in FWKAUTO
+
+`references/draft-properties-events.md` + `SKILL.md`: `Properties.Item(0)` or a missing set dereferences NULL in
+`FWKAUTO.DLL+0x7dc57`; out of process it is `RPC_E_SERVERFAULT` and an APPCRASH in the event log, SE survives.
+Found from three WER dumps (RTTI of the faulting vtable) matched to the probe scripts that caused them.
+
+## 2026-11-20 — enum integer type corrected
+
+`SKILL.md`, `references/com-rules.md`, `references/errors.md`: the claim that `igFeatureOK` (1216476310) "exceeds
+`int.MaxValue`, needs `uint`" was false — it is below 2147483647, and none of the 7,803 enum values in `scripts/index/`
+exceeds `int.MaxValue` (157 are negative). The safe default is now `Convert.ToInt64` for every enum comparison
+(`uint` throws or never matches on negatives like `igCylinder`). `errors.md` also had the wrong hex for `igFeatureOK`:
+it is `0x4881F496` (as `SurfaceBlockBuilder.cs` already noted), not `0x4877F5D6`. Found while writing the API book
+(`docs/LIVRO_API_SOLID_EDGE.md`).
+
+## 2026-11-16 — sharp concave corners, neck with holes, message filter (T5)
+
+`references/modeling-recipes.md`: `Edge.GetFaces` needs a typed `Face[0]` placeholder; concavity by outward normals
+and face sides; a neck profile with holes fills them, several faces need one extrusion each; RPC_E_CALL_REJECTED
+out of process.
+
+## 2026-11-16 — batch laser DXF edge cases, replace-with-copy, in-context open dialog
+
+`references/modeling-recipes.md`: disc outlines (no vertex → write the DXF from `Circle.GetCircleData`),
+thickness by volume/face, `.par` that is sheet metal (`Type 4`), bent plain parts can't flatten, never drop
+`OUTER_LOOP` circles. `references/assembly-relations.md`: rename by File.Copy + `Occurrence.Replace(new, true)`
+keeps relations; `Close(false)` after Replace discards it; `SubOccurrence` names. `references/errors.md`:
+`Documents.Open` of a part designed in context blocks on a modal question. `references/draft-properties-events.md`:
+weld-symbol placement heuristics.
+
+## 2026-11-13 — DeleteBlends works in ordered; GAP still blocked (T3c 5–6)
+
+`references/modeling-recipes.md`: removing the convex radii ≤ GAP with `DeleteBlends.Add` in ordered (12/14); the
+offset of the burn set still fails without them.
+
+## 2026-11-13 — GAP face-by-face map (T3c)
+
+`references/modeling-recipes.md`: per-face FaceOffsets results by surface type, smallest convex radius, distance
+threshold (fails even at 0.001 mm), tangent-group chaining.
+
+## 2026-11-13 — GAP: stage probe and alternatives (T3b)
+
+`references/modeling-recipes.md`: FaceOffsets fails already on the bare tip (every stage); FaceMoves fails too; on
+the steel copy one face offsets, the whole burn set does not; faces die after deleting a feature in ordered.
+
+## 2026-11-13 — GAP inside the electrode flow (FaceOffsets after a code switch to ordered)
+
+`references/modeling-recipes.md`: `FaceOffsets.AddEx` refused in synchronous (E_POINTER / DISP_E_TYPEMISMATCH);
+after the switch it fails on most electrodes (even 1 face, 0.001 mm), works on some (volume = area × GAP), and can
+report OK while slicing the whole body — guard by volume.
+
+## 2026-11-13 — cove removal by extruded cutout (synchronous)
+
+`references/modeling-recipes.md`: `ExtrudedCutouts.AddFiniteMulti` symmetric removes the fillet cove in a synchronous
+part (volume = theory); RPC_E_SERVERFAULT with the feature applied; strip E_FAIL until the cove is gone; prism short of
+the tangent wall → E_NOINTERFACE.
+
+## 2026-11-13 — electrode split: radii from the part, refused deletions, boolean degeneracies, hole depth
+
+`references/modeling-recipes.md`: the part's convex radii predict the electrode's concave ones (26/26); torus wall at
+`Rm − r` for the inner quarter; `prism − steel` keeps the cove on a cut; `DeleteFaces`/`DeleteBlends` E_FAIL (face and
+`Body.CreateCollection`, design and construction body); `BooleanFeatures.Add` E_NOINTERFACE on tangent/coplanar contact;
+`Hole.Depth` writable in synchronous, `Hole.Faces` E_FAIL, hole break-out read from the cone area.
+
+## 2026-11-12 — bend drawings, welded-assembly drawings, weld symbols
+
+`references/draft-properties-events.md`: flat pattern created by API (`FlatPatternModels.Add` + `FlatPatterns.Add`);
+flat view, bend lines (`EdgeType = 6`), bend table with pt-BR headers; dimension axis decided by the click points and
+the line↔end-point fallback; parts list with `%{Título|G}`; joints from occurrence ranges; the **weld symbol recipe**
+(ISO (mm) style before `AddByTerminator`, `BottomType = 22`, vertex, `BreakLine`) learned from hand-made symbols;
+PDF of the active sheet only (global 172); PowerShell pitfalls (integer `Math.Min` overload, BOM).
+
+## 2026-11-12 — straight electrode neck, exact parting Z
+
+`references/modeling-recipes.md`: the neck is now the tip's top face extruded (`Profile.IncludeEdge` of its edges +
+`AddFiniteExtrudedProtrusion`; `End(1) = −103` and the extrusion is still exact); the shifted-cavity neck is superseded;
+`Body.GetRange` sits 0.024 mm above the steel — take the parting Z from `Plane.GetRootPoint` of the top face.
+
+## 2026-11-12 — electrode from booleans, concave/convex test
+
+`references/modeling-recipes.md`: the two-boolean electrode (neck + tip) confirmed live, with the coordinate system on the copy and
+the copy deleted afterwards; concave/convex test for cylinder and torus faces; the real `igPlane` / `igCylinder` values.
+
+## 2026-11-10 — query tools in Python, index usable without api.json, OLD/ removed
+
+- `scripts/apiq.mjs` and `make-index.mjs` replaced by `apiq.py` and `make-index.py` (standard library only). The dev machine
+  has no Node, and `apiq` also needed a 45 MB `api.json` that the skill does not ship — so step 2 of the discovery loop could
+  not run at all. `apiq.py` now falls back to `scripts/index/` when there is no `api.json`.
+- `make-index.py` checked against a synthetic `api.json` only; not yet against a real ApiDump output.
+- `RefPlane.GetNormal` / `GetRootPoint` (`[out] double[3]`) read live on **SE 2023 (223.00.13.05)**, new part: plane 1 = +Z,
+  2 = +X, 3 = −Y. `GetNormalVector` belongs to `Plane` (face geometry); calling it on a RefPlane is `DISP_E_UNKNOWNNAME`.
+- `View.SaveAsImage` with a `.png` name writes nothing and raises nothing on SE 2023; `.jpg`/`.bmp` work (`references/errors.md`).
+- Live-confirmed on SE 2023 through generic late binding: `Occurrence.GetRangeBox` is `[in,out]` ×2 (allocated `double[3]`),
+  `Documents.Add("SolidEdge.PartDocument")`, `SolidEdgeDocument.Activate()`, `Close(SaveChanges)`, `SelectSet.Add/RemoveAll`.
+- `View.Fit()` sets `Document.Dirty = true` (measured on an assembly, SE 2023): opening, `SaveAsImage` and `SelectSet.Add` do not.
+  A "dirty" flag is therefore not proof the model changed. Scalar `[out] double*` params (`Occurrence.GetTransform`) need a
+  TYPED by-ref value under `InvokeMember`; an empty VARIANT by-ref is `DISP_E_TYPEMISMATCH`.
+- `references/discovery.md`: the AutoEDM bridge tools (`se_com_ler`, `se_com_chamar`, `se_captura`, `se_selecionar`) as the
+  first live-introspection route, plus two PowerShell marshaling traps. `references/addin-ribbon.md`: lazy add-in load
+  re-measured on SE 2023 (`AddIns.Connect = True` does not mean loaded).
+- `references/modeling-recipes.md`: boolean with a copied part body — `BooleanFeatures.Add` accepts a construction solid only as
+  `SolidEdgeGeometry.Body[]` (ConstructionModel.Body); six other routes measured and listed. `CreateReference` to select a part
+  face through the assembly.
+- `OLD/` (pre-2026-10-18 layouts and `.bak` bundles) removed from the tree; it is in the git history.
+- `solid-edge-com.skill` rebuilt from the whole folder (it held only `SKILL.md` and the changelog).
+
+## 2026-11-09 (6) — both hole-group recipes confirmed live
+
+Ordered pattern (Alívio de extratores, real mold plate) and synchronous shared-HoleData group with drill point and chamfer
+(Criar Base) both validated by the user in the AutoEDM buttons; marked CONFIRMED LIVE in `modeling-recipes.md`.
+
+## 2026-11-09 (5) — drill point and chamfer on a synchronous hole group
+
+`references/modeling-recipes.md`: BottomAngle + VBottomDimType and SetStartChamfer on the shared HoleData apply to every
+hole of the group (read back from both).
+
+## 2026-11-09 (4) — which sketch for a synchronous hole
+
+`references/modeling-recipes.md`: temp `ProfileSets.Add()` + `AddSync` + delete it BY NAME from a re-read document keeps
+the undo stack and ends like a hand-made hole; `Sketches.AddByPlane` works only one sketch per hole, empties the undo
+stack and leaves visible sketches. `AddSync` adds its own internal ProfileSets.
+
+## 2026-11-09 (3) — synchronous hole group = shared HoleData
+
+`references/modeling-recipes.md`: in synchronous, identical holes made in one Hole command are n Hole features
+sharing ONE HoleData (recorder; no FeatureGroup, no pattern); `Holes.AddSync(n, Profile[], …, hd)` reproduces it
+(grouped in the PathFinder, "Separar" works — confirmed by the user). Separate calls with their own HoleData = loose holes.
+
+## 2026-11-09 (2) — ribbon cache symptom
+
+`references/addin-ribbon.md`: a new button with no label/generic icon = `GuiVersion` not bumped; an `imageId`
+missing from the `.res` shows the label only.
+
+## 2026-11-09 — several holes in ONE Hole feature; what crashes Solid Edge
+
+Measured live (AutoEDM "Alívio de extratores" + `tools/UndoProbe --multifuro`, throwaway parts).
+`references/modeling-recipes.md`: new section "Several holes in ONE Hole feature" — the UI multi-hole
+Hole is a `UserDefinedPattern`; recipe = one `ProfileSet` with one profile per hole, seed
+`Holes.AddFinite(prof_1)`, `UserDefinedPatterns.AddByProfiles(N, all profiles, seed)`, holes tied to
+their parents with `IncludeEdge` + `AddConcentric` (follows a moved parent); what does not work
+(`End` collapses `Holes2d` 3 → 1; no `End` = failed hole; seed profile left out = empty pattern or a
+CRASH). The "one Profile per ProfileSet" note narrowed to profiles on different planes.
+`references/errors.md`: SE closing inside `AddByProfiles`; plane proxies dead after deleting a feature
+on them; features failing on a part made ordered before its first solid. `references/discovery.md`:
+record the UI action before concluding the API can't.
+
+## 2026-10-30 — holes that follow a 3D sketch; undo in place
+
+`references/modeling-recipes.md`: associative cooling holes (normal plane at the tip, `AddFromTo` plane
+to plane, parallel planes for overshoot, a face-parallel plane at 0 mm for a mouth prolonged to the
+face; `AtDistance` does not go past the tip; a face as From removes nothing). `references/api-signatures.md`
+(undo section): `Face.ID`/`Edge.ID` survive cut + undo; a part edited in place reads 0 undo steps after
+a feature — fall back to deleting the new features.
+
+## 2026-10-29 (3) — undo stack, preview by undo, probe sketches
+
+Measured live with AutoEDM `tools/UndoProbe`. `references/api-signatures.md` (new section at the end):
+what each operation does to `UndoTransactionCount()`; deleting an unconsumed sketch, and undo
+transactions (`ISECommandEx`/`ISECommandEx2`, IID and vtable for the hand declaration), EMPTY the undo
+stack; `PartDocument.Undo(n)` with n measured is the working cancel/preview (timings); face proxies die
+after a cut or undo; API reference planes in ordered are not undo steps, refuse `Delete()` and vanish at
+the next feature; `Models.Item(1).Body` → `E_FAIL` on a part made ordered before its first feature.
+`references/errors.md`: "Ctrl+Z does nothing after a command". `SKILL.md`: golden rules "The user's
+undo history".
+
+## 2026-10-29 (2) — the two copies unified
+
+The global copy and the AutoEDM copy had drifted (each had sections the other lacked; no conflicts).
+Merged as a union — the AutoEDM draft text on FCF placement supersedes the shorter global lines — and
+written to both. `SKILL.md` now says every edit goes into both copies, with the `diff` that checks it.
+
+## 2026-10-29 — laser plate blanks: flat DXF from a .par, plate drawings, physical properties
+
+`references/modeling-recipes.md`: rectangle + circle needs `End(1 | 8192)` (confirmed);
+`SaveAsFlatDXFEx` on a plain part gives a clean laser DXF but ONLY on the active document (else an
+empty DXF, no error). `references/draft-properties-events.md`: default placement of `AddLength` /
+`AddDistanceBetweenObjects` dims (inside the outline, opposite edge), `TrackDistance` from k1 in
+absolute sheet axes, dims removed with the model feature, PanFlight title-block mapping, PESO error
+unsolved. `references/api-signatures.md`: `ComputePhysicalPropertiesWithSpecifiedDensity`
+marshaling; `Occurrence.Move` E_FAIL → `PutTransform`.
+
+## 2026-10-23 (4) — learning a company standard from its template assembly
+
+`references/variables.md`: the three read-only passes (links by Revision Manager, poses by `GetMatrix`,
+planar faces + cylinders per part, mapped through each occurrence pose); what measuring templates instead
+of finished molds corrected; ring profile `End(1 | 8192)` reconfirmed; absolute-position circles for
+off-centre patterns; third circle at a centre line's middle.
+
+## 2026-10-23 (3) — boss/side-groove/mid-hole recipes; library parts at template poses
+
+`references/variables.md`: protrusion side picked by ADDED volume (wrong side adds 0); symmetric cut
+`AddFiniteMulti(…, 3 = igSymmetric, …)`; side-plane sketch drawn through `Convert3DCoordinate`; circle at a
+line's middle with `AddKeypoint(c, 0, line, 2)`; snapshot variables for features that don't follow
+formulas; library parts placed with poses read from a template assembly; plate thickness from planar
+faces, not from the body box. All measured live on the gaveta/Babyplast mold bases.
+
+## 2026-10-23 (2) — Revision Manager link reading; coaxial counterbore check
+
+`references/api-signatures.md`: read an assembly's links without SE through `RevisionManager.Application`
+(`LinkedDocuments` is a parameterized PROPERTY — as a method every file "fails"); used to map which mold
+base 253 molds reference. `references/errors.md`: a coaxial counterbore makes a right cut fail a naive
+removed-volume check, and deleting it disconnects the document.
+
+## 2026-10-23 — Variables drive geometry; nested assembly editing (SE 2023 v223)
+
+New `references/variables.md`, measured with the throwaway probe `tools/MoldBaseProbe`: a whole plate
+(outline, thickness, 4× and 2× hole patterns, pocket) driven by variables in ordered mode, checked by
+exact volume after editing. Traps: empty `Formula` for constants, `Add` without units = distance,
+cross-file and text formulas kill the collection, localized dimension names (use `SystemName`),
+`Profiles.Add(face)` → InvalidCast, `AddFiniteExtrudedProtrusion` returns the Model, `RefPlane.Name`
+write → E_FAIL, `OccurrenceDocument.Save()` → modal box that hangs. Nested editing and `Documents.Open`
+of a loaded component returning the same, editable object. New golden rule under "Variables".
+`references/errors.md`: five rows (incl. `Tuple.Create` with a `dynamic` argument). Which documents the user opened, and `Dirty` after `Documents.Open`.
+
+## 2026-10-23 — in-context `Body.Faces` E_FAIL → false failure → broken feature
+
+`references/errors.md`: on a part in in-place edit, `Body.Faces` can throw `E_FAIL` while features
+still go in fine. A face-count success check rejects the good cut, and deleting its ordered profile
+on "failure" breaks the feature and cascades `E_FAIL` across the part. Use `Status` as the
+fallback and never delete a parent sketch of an existing feature.
+
+## 2026-10-19 — stitch wants bodies; IDispatch arrays for mixed types
+
+`references/edm-electrode.md`: `StitchSurfaces.Add` takes the surfaces' Body objects.
+`SAFEARRAY(IDispatch)` can be built from an IID_IDispatch interface. A stitch consumes its inputs
+(dead proxies break `dynamic` calls). Uniting works with `Attach(Body[])`. Added the
+rim/hole/seam classification of open edges.
+
+## 2026-10-19 — destructive trap: SaveCopyAs/Open around an in-context part
+
+`references/errors.md`: running `SaveCopyAs` on a part in in-place edit, then opening and closing
+the copy, unloaded the body of the original from memory and lost the unsaved work.
+
+## 2026-10-19 — burn-surface copy without in-place (SE 2023 v223)
+
+`references/edm-electrode.md`: the copy is solved via `CopyConstructions.Add` from the cavity
+file. Face IDs are preserved, `AddByMatrix` places the copy, `CopySurfaces` runs intra-part
+and the parent can be deleted. Colors survive in ordered only. Measured with a throwaway probe.
+
+## 2026-10-19 — PathFinder order (SE 2023 v223)
+
+New section in `references/assembly-relations.md`: `Occurrences.ReorderOccurrence`'s
+`AfterTarget` flag does the opposite of its name (`true` = before), measured on a throwaway
+assembly, with the sorting recipe and its timing.
+
+## 2026-10-19 — drawing views and dimensions (SE 2023 v223)
+
+New section in `references/draft-properties-events.md`, measured while building the AutoEDM
+"Desenho 2D" button: arbitrary view orientation, the view-local space shared by
+`ModelToView` and the DV elements, and the rule that dimensions attach to
+`dvElement.Reference` (the raw DV element is read in sheet space). Per-type table of the
+dimension calls that are born wrong and the property flip that fixes each, plus tolerance
+display types, named-style switch and the title-block refresh. Second pass: placement by
+key points copied from a hand-made drawing, and GD&T (FCF symbol codes from
+`DraftFCF.txt`, AddByTerminator + AddVertex placement, datum symbols, hidden edges).
+
+The SKILL.md description and routing table now name 2D drafting (views, dimensions,
+tolerances, GD&T, balloons, title block, PDF export), so drawing work triggers the skill.
+
+## 2026-10-17 — reconnaissance pass against SE 2026 build 226.00.08.004 x64
+
+Everything below came out of a dedicated recon project (`E:\Code\SE-API-Recon`): a full
+static inventory of the installed type libraries, a cross-check against the interops the
+install ships, and ~250 recorded COM calls against a live Solid Edge. Each change says
+whether it is new, a correction, or a downgrade in confidence.
+
+### First: the two copies had diverged
+
+The skill existed in two places and **neither was a superset of the other**:
+
+| | `AutoEDM\.claude\skills\solid-edge-com` | synced plugin cache |
+|---|---|---|
+| date | 2026-10-12 | 2026-10-01 |
+| had `mesh-reverse.md` (21 KB) | **yes** | **no** — though its own index linked to it |
+| `api-signatures` / `modeling-recipes` / `errors` / `addin-ribbon` | larger | smaller |
+| "Assembly relations — 45 relations" section | **missing** | **present** |
+| "Modeling traps confirmed 2026-09-30" section | **missing** | **present** |
+
+So the plugin that actually loaded in sessions was 11 days stale **and** had a dead link,
+while the newer local copy had silently **lost** the two assembly/modeling sections.
+
+Also, the local folder's layout was broken: the files sat flat at the root while `SKILL.md`
+pointed at `references/…`. Only the packaged `.skill` (which does have `references/`) was
+internally consistent.
+
+**This release merges both**, keeps the `references/` layout everywhere, and restores the
+lost sections.
+
+### Structure
+
+`SKILL.md` was ~19 KB of mixed rules and long explanations. It is now a lean entry point —
+when it applies, what is on the machine, one-line golden rules with pointers, the discovery
+loop, the index — and the prose moved into references. New files:
+
+- **`references/connecting.md`** — attaching, the message filter, hangs, and the
+  wrong-instance trap.
+- **`references/com-rules.md`** — the long form of the marshaling and enum rules, with the
+  measurements behind them.
+- **`references/localization.md`** — the API speaks the install's language.
+- **`references/inventory-and-binding.md`** — the installed inventory, the shipped
+  interops, early binding on .NET 10.
+- **`references/assembly-relations.md`** — the restored 45-relation section, re-tested and
+  re-graded.
+- **`references/draft-properties-events.md`** — draft sections, file properties, events,
+  and the little that is confirmed about sheet metal / weldment / frames.
+
+And a new **`scripts/`**: `ApiDump` (reads every typelib with `REGKIND_NONE` — no license,
+no running SE), `apiq.mjs` (queries the 45 MB inventory), `make-index.mjs`, `LiveProbe`
+(asks the running SE what it really exposes), plus **~2.4 MB of pre-built greppable
+indexes** — 21 400 members, 7 800 enum constants, 3 700 types.
+
+### NEW — things the skill did not know
+
+- **Names in the API are LOCALIZED.** On a pt-BR install
+  `Properties.Item("Title")` → `DISP_E_BADINDEX` (it is `"Título"`) and
+  `FaceStyles.Item("Blue")` → `0x80040B50` (it is `"Azul"`). Property-**set** names and
+  ProgIDs are not translated; property names, face-style names and draft sheet names are —
+  and "2D Model" stayed English, so not even the translation is consistent. The skill
+  already knew SE's **data files** were localized; this extends it to the **API surface**.
+  → `localization.md`
+- **`Activator.CreateInstance(ProgID)` does not attach — it starts a second, invisible
+  instance.** Measured: PIDs `[29076]` → `[29076, 19632]`, `Visible == False`, no window,
+  and 61 test calls ran to completion in the phantom session while the user's did not move.
+  Never use it as a connect fallback. → `connecting.md`
+- **A busy Solid Edge blocks ROT binding, and the message filter cannot help.**
+  `GetActiveObject` was measured hanging ~28 s and, in another session, past 90 s, with
+  **zero** filter retries — a hang is not a rejection, so the filter is never consulted.
+  In the 90 s case SE was alive, responsive, with no modal dialog, and burning ~79 % of a
+  core. `Marshal.GetActiveObject` from .NET Framework hung identically, so it is not the
+  P/Invoke. Give connect its own timeout on its own thread. → `connecting.md`
+- **The install's own interops make early binding viable**, including on **.NET 10**:
+  13 × `interop.SolidEdge*Lib.dll` at the exact build version, so no `tlbimp` (usually
+  absent) and no community NuGet. Referencing them compiles but does **not** load — resolve
+  them at runtime from the install folder. → `inventory-and-binding.md`
+- **The registry key moved vendors.** `HKLM\SOFTWARE\Unigraphics Solutions\Solid Edge\…`
+  **does not exist** on 2026; it is `HKLM\SOFTWARE\Siemens\Solid Edge\Version 226\…`.
+  Discovery code that only checks the old path fails silently.
+- **The same enum NAME can hold DIFFERENT values in different typelibs.**
+  `ApplicationGlobalConstants` has 497 members in `constant`/`framewrk` and 24 in
+  `DesMgr`/`RevMgr`, shifted — `seApplicationGlobalOfflineMode` is 25 in one and 5 in the
+  other, and these feed `GetGlobalParameter`. 20 constants collide this way; `DocumentStatus`
+  too. → `com-rules.md`
+- **There is no single integer type for enum comparisons.** `igFeatureOK` exceeds
+  `int.MaxValue` (needs `uint`); `igCylinder` is **negative** as int32.
+- **A new DraftDocument has SIX sheets, not one** — `Sheets` mixes 1 working + 4 background
+  + 1 2D-model. Only `Sections` (dispid 4199) separates them, so "iterate the sheets" will
+  process four format templates. → `draft-properties-events.md`
+- **Events need a message pump** in a console STA, or they are never delivered — no error,
+  no warning. Free inside an add-in. → `draft-properties-events.md`
+- **A hidden `[lcid]` parameter** on the `_I…Auto` dual interfaces, injected by the CLR and
+  invisible from C#. With `[retval]` it explains most "arity does not match" confusion.
+- **Add-ins load lazily** — on a freshly started SE with no document open, **no** managed
+  add-in was loaded at all, not even Siemens' own. An empty add-in log proves nothing until
+  a document is open. → `addin-ribbon.md`
+- **`ISolidEdgeAddIn` vs `ISEAddIn`** — you implement the first, SE hands you the second;
+  confusing them fails silently. Plus the exact registry keys read off two real add-ins,
+  the **.NET 10 comhost** route (`mscoree.dll` cannot load .NET 10), and `Cookie` being
+  simply `CLSID.Data1`, so a correct Cookie proves only that SE *read* your registration.
+  → `addin-ribbon.md`
+
+### CORRECTED — claims that measurement contradicted
+
+- **`ParameterModifier` is not always needed.** The old text said `[out]` params "come back
+  empty in late binding unless you mark them by-ref with a `ParameterModifier`". Measured on
+  both `Occurrence.GetTransform` (`[out] double*`) and `Face.GetRange` (`[in,out]
+  SAFEARRAY`), with the part deliberately moved so a correct zero could not be mistaken for
+  a failed one:
+  `dynamic` + `ref`/`out` **works and needs no modifier**; `Type.InvokeMember` **without**
+  one returns plausible **all-zero values, silently**. The hazard is real but belongs to
+  `InvokeMember`. **Prefer `dynamic`.** → `com-rules.md`
+- **`object[]` in a SAFEARRAY fails with `E_INVALIDARG`, not `DISP_E_TYPEMISMATCH`.** With
+  `dynamic` on .NET 10 the C# binder fails the conversion before the call leaves the
+  process ("Could not convert argument N"), so grepping a log for `DISP_E_TYPEMISMATCH`
+  finds nothing. The conclusion the old note drew is unchanged and still important: the call
+  never reached SE, so it says nothing about what SE can do.
+- **The `SurfaceByBoundaries.Add` direction divergence is the NuGet's, not the API's.** The
+  old note said reflecting `Interop.SolidEdge` imports an argument as `out` where the dump
+  says `[in,out]`. On the interops that **ship with the install** that does not reproduce —
+  direction comes through faithfully (`ref`, In+Out). The divergence belongs to the
+  community package the note names. 46 294 members were cross-checked static-vs-shipped:
+  **zero** arity divergences. (The NuGet itself could not be re-verified; it is not
+  installed here.)
+- **`dynamic` is not broken from outside the SE process.** `errors.md` claimed `dynamic`
+  cannot bind from a probe exe/PowerShell, "so even `doc.Name` fails", and recommended
+  `Type.InvokeMember` instead. An external .NET 10 console ran **~250** `dynamic` calls —
+  `doc.Name`, `Models`, `Body`, `Faces[q]`, `Style`, `Properties`, `GetTransform` — with no
+  binder problem. Downgraded to situational. This one mattered: the old advice pushed you
+  onto `InvokeMember`, which is precisely the path with the silent-zeros out-param trap.
+- **`RuntimeBinderException` first means the member does not exist.** Three such failures in
+  one session were all wrong names: `HoleData.Diameter` → `HoleDiameter`;
+  `FaceStyle.Name` → `StyleName`; and `IgnoreSavedDefaultValues` is a **parameter** of
+  `HoleDataCollection.Add` (the 21st), **not a property**. HRESULT `0x80131500` is the
+  late-binding equivalent of `DISP_E_MEMBERNOTFOUND` — query the inventory, do not try
+  variations, and do not conclude "SE can't do this".
+- **The add-in display name does not come from the registry.** With
+  `Summary\409 = "SE-API-Recon Probe"` readable through HKCR, SE still wrote `"Sem Título"`
+  into its own `AddIns` entry. Comparing three installed add-ins, none of the three registry
+  candidates explains all three names. The evidence points at **`ISEAddIn.Description`**
+  (dispid 3), set by the add-in inside `OnConnection`. Set it there.
+
+### DOWNGRADED — field claims that a controlled re-test could not reproduce
+
+Kept, with the conditions stated, because the condition is the useful part.
+
+- **`ConstrainingPoint = (0,0,0)` did not break the relation.** The field note (45 relations
+  on a mold base) said it leaves relations `Unsatisfied` and occurrences `OverDefined`. With
+  **one** planar relation between two blocks, `(0,0,0)` gave `DetailedStatus = 1 (Solved)`
+  and `Status = 4 (UnderDefined)` — same as real vertex points. Over-definition is a
+  phenomenon of the *set*; a meaningless point only matters when several relations compete
+  for the same degrees of freedom. Passing a real vertex is still good practice, but **not**
+  for the reason "otherwise it fails". Reproducing the failure needs a multi-relation case,
+  which was not done. → `assembly-relations.md`
+- **`NormalsAligned` is now marked DISPUTED.** The field note says the flag reads backwards
+  (`true` = contact); `api-signatures.md` still carried the opposite (`True = Align`). The
+  re-test used *perpendicular* faces, so the 90° result was correct either way and settled
+  nothing. Both readings are flagged in place, with a note on how to test it properly.
+- **The message filter's retry path was never exercised.** It registered and revoked
+  correctly across six runs, but all counters ended at zero — SE was idle. Keep it; do not
+  treat "it worked" as evidence the retry logic is right.
+
+### CONFIRMED with exact values
+
+Auto-ground on `Occurrences.AddByFilename` (0→1→2 `GroundRelation3d`, occurrence
+`Status = 2 Fixed`) · `igFeatureOK = 1216476310` compared as `uint` · `Face.Type = igFace
+(167551075)` vs `Face.Geometry.Type = igCylinder (-114972029)`, both from
+`GNTTypePropertyConstants` · `Face.Geometry.Radius` exact (Ø8 hole measured 8.000 mm) ·
+lengths in metres · `GetTransform` angles in radians (π/2 exactly) · collections 1-based ·
+`igQueryAll = 1` (not 0) · `Models.AddFiniteExtrudedProtrusion` needing a typed SAFEARRAY ·
+a new `PartDocument` being synchronous · `Relations3d.AddPlanar` having 5 parameters and
+**zero** optional ones · all of `Relation3dDetailedStatusConstants` and
+`OccurrenceStatusConstants`.
+
+### Known gaps, stated on purpose
+
+No sheet-metal feature was created (only the document shell). Weldment, frames and meshes
+are typelib-only — **`mesh-reverse.md` was deliberately left untouched**, because replacing
+21 KB of field-tested reverse-engineering with a thinner static summary would trade verified
+knowledge for weaker knowledge. Drawing views from a model, `AddAxial`, explicit `AddGround`
+and `Holes.AddSync` were not tested. `GetGlobalParameter` was not executed (its enum
+conflict is confirmed statically). A **.NET 10 comhost add-in was proven sound as a COM
+object** — `CoCreateInstance` and `QueryInterface(ISolidEdgeAddIn)` both succeed, .NET 10
+loads beside .NET Framework 4 — but SE never called `OnConnection`, and whether that is SE
+requiring manual approval of a new add-in or a rejection of the comhost specifically was
+**not determined**. Only one SE version and one UI language exist on the measured machine,
+so 2023-vs-2026 comparisons and the English-install property indices are unverifiable here.

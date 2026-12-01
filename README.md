@@ -1,0 +1,63 @@
+# solid-edge-skills
+
+Claude Code plugin marketplace with skills for automating **Solid Edge** (2023/2026) through COM.
+
+| Plugin | Skill | What it does |
+|---|---|---|
+| `solid-edge-com` | `solid-edge-com` | Discover the API from the machine's own type libraries instead of guessing signatures; measured recipes for parts, features, assemblies and relations, drafts (views, dimensions, GD&T, PDF), mesh reverse engineering, ribbon add-ins and COM error diagnosis. |
+
+Every rule in the skills was measured against a live Solid Edge. Where a behaviour was not reproduced, the
+skill says so and under which conditions it was tried.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add CarlosKeese/solid-edge-skills
+/plugin install solid-edge-com@solid-edge-skills
+```
+
+Update with `/plugin marketplace update solid-edge-skills` (or turn on auto-update in `/plugin` → Marketplaces).
+The skill is then available as `solid-edge-com:solid-edge-com` and loads by itself on Solid Edge tasks.
+
+To make a project suggest it to everyone who clones it, add to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "solid-edge-skills": { "source": { "source": "github", "repo": "CarlosKeese/solid-edge-skills" } }
+  },
+  "enabledPlugins": { "solid-edge-com@solid-edge-skills": true }
+}
+```
+
+## The API inventory (`apiq.py`)
+
+The skill ships a compact index of the Solid Edge 2026 type libraries, so `apiq.py` answers with no setup.
+For the full detail (parameter names, types and directions), build the inventory of the install in front of you
+with `scripts/ApiDump` (see `scripts/README.md`). `apiq.py` looks for `api.json` in this order: `--db`,
+`APIQ_DB`, `%LOCALAPPDATA%\solid-edge-com\api.json`, then `inventory/api.json` next to the skill.
+
+`apiq.py doc Type.Member` also prints the notes a project measured itself: it reads
+`docs/MEMORIA_SOLID_EDGE_COM.md`, `docs/INTER-PART.md` and `docs/sdk/` from the project in `APIQ_PROJECT`, or from
+the first folder above the current directory that has them.
+
+## Developing the skills
+
+Edit the clone, then refresh the installed copy. From a clone on a local disk you can test before pushing:
+
+```
+claude plugin marketplace add C:\path\to\solid-edge-skills   # once; Claude Code refuses network drives
+claude plugin marketplace update solid-edge-skills           # after each edit
+```
+
+A clone on a network drive goes through GitHub instead: push, then `/plugin marketplace update solid-edge-skills`.
+`claude plugin validate .` checks the manifests.
+
+Record each change in the skill's `CHANGELOG.md` and bump `version` in `plugins/<name>/.claude-plugin/plugin.json`:
+users only get an update when that string changes.
+
+## License
+
+MIT. Solid Edge is a trademark of Siemens; this project is not affiliated with Siemens.
