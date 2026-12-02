@@ -1,32 +1,34 @@
 #!/usr/bin/env python3
-"""apiq - consulta o inventario da API do Solid Edge.
+"""apiq - query the Solid Edge API inventory.
 
-Duas fontes, escolhidas sozinhas:
-  * api.json  (gerado pelo ApiDump, ~45 MB): detalhe completo, com direcao por parametro.
-  * index/*.txt (ja vem na skill): responde sem build e sem SE, com menos detalhe -
-    numero de parametros, DISPID, retorno e a marca OUT, mas nao o nome/tipo de cada parametro.
-Sem api.json o apiq usa os indices e avisa. Ordem de busca do api.json: --db, APIQ_DB,
-%LOCALAPPDATA%\\solid-edge-com\\api.json e, por ultimo, inventory/ ao lado da skill.
-Notas medidas do projeto ('doc'): APIQ_PROJECT ou a 1a pasta acima do diretorio atual com docs/.
+Two sources, picked automatically:
+  * api.json  (written by ApiDump, ~45 MB): full detail, with the direction of every parameter.
+  * index/*.txt (shipped with the skill): answers with no build and no SE, in less detail -
+    parameter count, DISPID, return type and the OUT mark, but not each parameter's name/type.
+Without an api.json apiq uses the indexes and says so. api.json is looked up in this order:
+--db, APIQ_DB, %LOCALAPPDATA%\\solid-edge-com\\api.json, then inventory/ next to the skill.
+If index/version-diff.txt exists, members, types and constants that the older build it names
+does not have are flagged (e.g. "[not in Solid Edge 2023]").
+Measured project notes ('doc'): APIQ_PROJECT, or the first folder above the current one with docs/.
 
-Comandos:
-  apiq type <regex>                 tipos cujo nome casa (interface, coclass, enum...)
-  apiq members <Tipo>               todos os membros de um tipo, com assinatura
-  apiq find <regex>                 membros (qualquer tipo) cujo nome casa
-  apiq sig <Tipo>.<Membro>          assinatura detalhada, com flags por parametro
-  apiq doc <Tipo>.<Membro>          sig + descricao oficial + notas medidas da skill + links
-                                    (pagina local em docs/sdk e pagina da Siemens)
-  apiq enum <regex>                 enums cujo nome casa, com valores
-  apiq const <regex>                constantes cujo nome casa (em qualquer enum)
-  apiq value <numero>               quais constantes tem esse valor (busca reversa)
-  apiq events                       coclasses e suas interfaces de evento (so com api.json)
-  apiq outparams [<regex>]          membros com parametro [out] / [in,out]
-  apiq stats                        totais por typelib
+Commands:
+  apiq type <regex>                 types whose name matches (interface, coclass, enum...)
+  apiq members <Type>               every member of a type, with its signature
+  apiq find <regex>                 members (of any type) whose name matches
+  apiq sig <Type>.<Member>          detailed signature, with flags per parameter
+  apiq doc <Type>.<Member>          sig + official description + the skill's measured notes + links
+                                    (local page in docs/sdk and the Siemens page)
+  apiq enum <regex>                 enums whose name matches, with their values
+  apiq const <regex>                constants whose name matches (in any enum)
+  apiq value <number>               which constants have this value (reverse lookup)
+  apiq events                       coclasses and their event interfaces (api.json only)
+  apiq outparams [<regex>]          members with an [out] / [in,out] parameter
+  apiq stats                        totals per typelib
 
-Flags: --lib <regex>  limita a uma typelib    --limit <n>  (padrao 60)
-       --json         saida JSON crua         --db <api.json>   --index <pasta>
+Flags: --lib <regex>  restrict to typelibs      --limit <n>  (default 60)
+       --json         raw JSON output           --db <api.json>   --index <folder>
 
-So usa a biblioteca padrao (Python 3.8+).
+Standard library only (Python 3.8+).
 """
 import json
 import os
@@ -39,8 +41,8 @@ DEFAULT_INDEX = HERE / "index"
 
 
 def default_db():
-    """api.json fora da skill (o cache do plugin e trocado a cada atualizacao):
-    %LOCALAPPDATA%\\solid-edge-com\\api.json; senao o inventory/ ao lado da skill (instalacao antiga)."""
+    """api.json outside the skill (the plugin cache is replaced on every update):
+    %LOCALAPPDATA%\\solid-edge-com\\api.json; otherwise inventory/ next to the skill (old installs)."""
     local = os.environ.get("LOCALAPPDATA")
     shared = Path(local) / "solid-edge-com" / "api.json" if local else Path.home() / ".solid-edge-com" / "api.json"
     return shared if shared.is_file() else HERE.parent / "inventory" / "api.json"
@@ -58,7 +60,7 @@ def main(argv):
         a = argv[i]
         if a in ("--limit", "--lib", "--db", "--index"):
             if i + 1 >= len(argv):
-                print(f"apiq: faltou o valor de {a}", file=sys.stderr)
+                print(f"apiq: missing value after {a}", file=sys.stderr)
                 return 2
             i += 1
             value = argv[i]
@@ -66,7 +68,7 @@ def main(argv):
                 try:
                     opts["limit"] = int(value)
                 except ValueError:
-                    print(f"apiq: --limit quer um numero inteiro, veio '{value}'", file=sys.stderr)
+                    print(f"apiq: --limit wants an integer, got '{value}'", file=sys.stderr)
                     return 2
             elif a == "--lib":
                 opts["lib"] = re.compile(value, re.I)
@@ -86,36 +88,38 @@ def main(argv):
         try:
             parse_int(arg)
         except ValueError:
-            print(f"apiq: 'value' quer um numero inteiro (decimal ou 0x...), veio '{arg}'", file=sys.stderr)
+            print(f"apiq: 'value' wants an integer (decimal or 0x...), got '{arg}'", file=sys.stderr)
             return 2
 
+    index_dir = Path(opts["index"]) if opts["index"] else DEFAULT_INDEX
+    versions = VersionDiff(index_dir)
     explicit_db = opts["db"] is not None
     db_path = Path(opts["db"]) if explicit_db else default_db()
     if opts["index"] is None and db_path.is_file():
-        backend = JsonBackend(db_path, opts)
+        backend = JsonBackend(db_path, opts, versions)
     elif explicit_db and opts["index"] is None:
-        print(f"apiq: api.json nao encontrado: {db_path}", file=sys.stderr)
+        print(f"apiq: api.json not found: {db_path}", file=sys.stderr)
         return 2
     else:
-        index_dir = Path(opts["index"]) if opts["index"] else DEFAULT_INDEX
         if not (index_dir / "members.txt").is_file():
-            print(f"apiq: sem api.json ({db_path}) e sem indices em {index_dir}.", file=sys.stderr)
+            print(f"apiq: no api.json ({db_path}) and no indexes in {index_dir}.", file=sys.stderr)
             return 2
-        backend = IndexBackend(index_dir, opts)
-        print(f"# fonte: indices em {index_dir} (sem api.json: sem nome/tipo por parametro)", file=sys.stderr)
+        backend = IndexBackend(index_dir, opts, versions)
+        source = f" - {backend.label}" if backend.label else ""
+        print(f"# source: indexes in {index_dir}{source} (no api.json: no per-parameter name/type)", file=sys.stderr)
 
     handler = getattr(backend, "cmd_" + command, None)
     if handler is None:
-        print(f"apiq: comando desconhecido: {command}", file=sys.stderr)
+        print(f"apiq: unknown command: {command}", file=sys.stderr)
         return 2
     if command in ("type", "members", "find", "sig", "doc", "enum", "const", "value") and not arg:
-        print(f"apiq: '{command}' precisa de um argumento.", file=sys.stderr)
+        print(f"apiq: '{command}' needs an argument.", file=sys.stderr)
         return 2
     return handler(arg) or 0
 
 
 def parse_int(text):
-    """Inteiro decimal ou com prefixo (0x...); '010' vale 10, nao erro."""
+    """A decimal integer or one with a prefix (0x...); '010' is 10, not an error."""
     text = text.strip()
     try:
         return int(text, 0)
@@ -123,9 +127,18 @@ def parse_int(text):
         return int(text, 10)
 
 
+def split_member(arg):
+    """'Type.Member' -> ('Type', 'Member'), split at the FIRST dot: type names have none, while a
+    member regex may ('Get.*'). A bare '*' means every member. Without a dot: ('', arg)."""
+    type_part, dot, member_part = arg.partition(".")
+    if not dot:
+        return "", arg
+    return type_part, (".*" if member_part == "*" else member_part)
+
+
 def same_value(candidate, target):
-    """Constantes COM aparecem como int32 com sinal; aceita tambem o equivalente sem sinal
-    (1216476310 nunca e negativo, mas igCylinder e - e o log pode trazer qualquer das formas)."""
+    """COM constants show up as signed int32; also accept the unsigned equivalent
+    (1216476310 is never negative, but igCylinder is - and a log may carry either form)."""
     try:
         c = int(candidate)
     except (TypeError, ValueError):
@@ -133,13 +146,83 @@ def same_value(candidate, target):
     return c == target or (c < 0 and c + 4294967296 == target) or (target < 0 and target + 4294967296 == c)
 
 
+class VersionDiff:
+    """index/version-diff.txt (make-index.py --compare): what this index's build has that an
+    older build lacks (added), what only the older build has (removed), and shapes that changed.
+    COM names are case-insensitive, so the keys are lower-case."""
+
+    def __init__(self, folder):
+        self.older, self.short = "", ""
+        self.added = {"member": set(), "type": set(), "const": set()}
+        self.removed = {"member": {}, "type": {}, "const": {}}
+        self.changed = {}
+        path = folder / "version-diff.txt"
+        if not path.is_file():
+            return
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("# older:"):
+                    self.older = line[len("# older:"):].strip()
+                    self.short = self.older.split(",")[0].strip()
+                if line.startswith("#") or not line.strip():
+                    continue
+                p = line.rstrip("\n").split("\t")
+                if len(p) < 3:
+                    continue
+                status, kind, name = p[0], p[1], p[2]
+                if status == "added":
+                    self.added.setdefault(kind, set()).add(name.lower())
+                elif status == "removed":
+                    self.removed.setdefault(kind, {})[name.lower()] = name
+                elif status == "changed":
+                    self.changed[(kind, name.lower())] = p[3] if len(p) > 3 else ""
+
+    def member(self, type_name, member):
+        """'' or a short note: absent in the older build / shape changed since it."""
+        if not self.short:
+            return ""
+        if type_name.lower() in self.added["type"]:
+            return f"not in {self.short}"
+        return self._note("member", f"{type_name}.{member}".lower())
+
+    def _note(self, kind, key):
+        if not self.short:
+            return ""
+        if key in self.added[kind]:
+            return f"not in {self.short}"
+        if (kind, key) in self.changed:
+            return f"differs in {self.short}: {self.changed[(kind, key)]}"
+        return ""
+
+    def type(self, name):
+        return self._note("type", name.lower())
+
+    def const(self, enum, name):
+        """Constants are compared by NAME (unnamed __MIDL enums are renumbered by every build)."""
+        return self._note("const", str(name).lower())
+
+    @staticmethod
+    def tag(note):
+        return f"  [{note}]" if note else ""
+
+    def removed_matching(self, kind, rx):
+        """Names of the older build only, for a lookup that found nothing here."""
+        return sorted(v for k, v in self.removed.get(kind, {}).items() if rx.search(v))
+
+    def explain_missing(self, kind, rx):
+        names = self.removed_matching(kind, rx)
+        if names:
+            shown = ", ".join(names[:8]) + (f" (+{len(names) - 8})" if len(names) > 8 else "")
+            print(f"  exists only in {self.older}: {shown}  (see scripts/index/version-diff.txt)")
+
+
 SIEMENS_SDK = "https://docs.sw.siemens.com/documentation/external/PL20211001099989437/en-US/api/"
 SKILL_DIR = HERE.parent
 
 
 def find_project_root():
-    """Projeto cujas notas medidas entram no 'doc': APIQ_PROJECT, ou a 1a pasta acima do diretorio atual
-    que tenha docs/MEMORIA_SOLID_EDGE_COM.md ou docs/sdk/ (o AutoEDM tem os dois)."""
+    """The project whose measured notes 'doc' includes: APIQ_PROJECT, or the first folder above the
+    current directory that has docs/MEMORIA_SOLID_EDGE_COM.md or docs/sdk/ (AutoEDM has both)."""
     env = os.environ.get("APIQ_PROJECT")
     if env:
         return Path(env).resolve()
@@ -156,8 +239,8 @@ NOTE_FILES = [SKILL_DIR / "SKILL.md", *sorted((SKILL_DIR / "references").glob("*
 
 
 def measured_notes(type_name, member):
-    """Linhas da skill (e da MEMORIA do AutoEDM, se existir) que citam Tipo.Membro."""
-    # qualificado (Tipo.Membro) em qualquer linha, ou `Membro` em crase num paragrafo que cita o Tipo
+    """Lines of the skill (and of the project's measured notes, if any) that cite Type.Member."""
+    # qualified (Type.Member) on any line, or `Member` in backticks in a paragraph that cites the Type
     qualified = re.compile(rf"\b{re.escape(type_name)}\.{re.escape(member)}\b")
     bare = re.compile(rf"`{re.escape(member)}`")
     type_here = re.compile(rf"\b{re.escape(type_name)}\.|`{re.escape(type_name)}`")
@@ -191,18 +274,19 @@ def measured_notes(type_name, member):
 
 
 class Backend:
-    def __init__(self, opts):
+    def __init__(self, opts, versions):
         self.opts = opts
+        self.versions = versions
 
     def lookup(self, type_rx, member_rx):
-        """[(lib, tipo, membro)] - cada backend sabe achar."""
+        """[(lib, type, member)] - each backend knows how to find them."""
         raise NotImplementedError
 
     def cmd_doc(self, arg):
-        """Assinatura + descricao oficial + notas medidas + onde ler mais."""
-        type_part, _, member_part = arg.rpartition(".")
+        """Signature + official description + measured notes + where to read more."""
+        type_part, member_part = split_member(arg)
         if not type_part:
-            print("apiq: 'doc' quer Tipo.Membro (ex.: doc HoleData.BottomAngle)", file=sys.stderr)
+            print("apiq: 'doc' wants Type.Member (e.g. doc HoleData.BottomAngle)", file=sys.stderr)
             return 2
         self.cmd_sig(arg)
         if self.opts["json"]:
@@ -217,20 +301,20 @@ class Backend:
             print(f"\n== {t}.{m}")
             notes = measured_notes(t, m)
             if notes:
-                print("  notas medidas (prevalecem sobre a descricao oficial):")
+                print("  measured notes (they win over the official description):")
                 for f, n, sec, snip in notes[:15]:
                     print(f"    {f}:{n}  [{sec}]\n      {snip}")
                 if len(notes) > 15:
-                    print(f"    ... e mais {len(notes) - 15}")
+                    print(f"    ... and {len(notes) - 15} more")
             else:
-                print("  notas medidas: nenhuma - comportamento ainda nao medido no projeto")
+                print("  measured notes: none - behaviour not measured yet")
             page = REPO_ROOT / "docs" / "sdk" / lib / f"{t}.md"
             if page.is_file():
-                print(f"  SDK local   : {page.relative_to(REPO_ROOT).as_posix()}#{m.lower()}")
+                print(f"  local SDK   : {page.relative_to(REPO_ROOT).as_posix()}#{m.lower()}")
             if not t.startswith("_"):
-                print(f"  SDK oficial : {SIEMENS_SDK}{lib}~{t}~{m}.html  (2023 online: Remarks, parametros, exemplo)")
+                print(f"  Siemens SDK : {SIEMENS_SDK}{lib}~{t}~{m}.html  (SE 2023 online: remarks, parameters, example)")
         if not seen:
-            print("(nada encontrado)")
+            print("(nothing found)")
 
     def lib_ok(self, *names):
         rx = self.opts["lib"]
@@ -242,11 +326,11 @@ class Backend:
             return
         limit = self.opts["limit"]
         for r in rows[:limit]:
-            print(fmt(r))
+            print(fmt(r) + VersionDiff.tag(r.get("versions")))
         if len(rows) > limit:
-            print(f"... {len(rows) - limit} a mais (use --limit)")
+            print(f"... {len(rows) - limit} more (use --limit)")
         if not rows:
-            print("(nada encontrado)")
+            print("(nothing found)")
 
     def emit_enums(self, rows):
         if self.opts["json"]:
@@ -254,20 +338,32 @@ class Backend:
             return
         limit = self.opts["limit"]
         for r in rows[:limit]:
-            print(f"\nenum {r['name']}   ({r['lib']}, {len(r['values'])} valores)")
+            print(f"\nenum {r['name']}   ({r['lib']}, {len(r['values'])} values){VersionDiff.tag(r.get('versions'))}")
             for v in r["values"]:
-                print(f"    {str(v['value']).rjust(12)}  {v['name']}")
+                print(f"    {str(v['value']).rjust(12)}  {v['name']}{VersionDiff.tag(v.get('versions'))}")
         if len(rows) > limit:
-            print(f"\n... {len(rows) - limit} enums a mais (use --limit)")
+            print(f"\n... {len(rows) - limit} more enums (use --limit)")
         if not rows:
-            print("(nada encontrado)")
+            print("(nothing found)")
+
+    def versioned(self, row, type_name, member):
+        note = self.versions.member(type_name, member)
+        if note:
+            row["versions"] = note
+        return row
+
+    def versioned_const(self, row):
+        note = self.versions.const(row["enum"], row["name"])
+        if note:
+            row["versions"] = note
+        return row
 
 
 class JsonBackend(Backend):
-    """Detalhe completo, a partir do api.json do ApiDump."""
+    """Full detail, from ApiDump's api.json."""
 
-    def __init__(self, path, opts):
-        super().__init__(opts)
+    def __init__(self, path, opts, versions):
+        super().__init__(opts, versions)
         with open(path, encoding="utf-8-sig") as f:
             self.db = json.load(f)
 
@@ -293,6 +389,8 @@ class JsonBackend(Backend):
                 extra.append("opt")
             if "retval" in flags:
                 extra.append("retval")
+            if "lcid" in flags:
+                extra.append("lcid")
             if p.get("default") is not None:
                 extra.append("=" + json.dumps(p["default"], ensure_ascii=False))
             tag = f"[{direction}{' ' + ' '.join(extra) if extra else ''}]"
@@ -307,14 +405,17 @@ class JsonBackend(Backend):
         for lib, t in self.types():
             if not rx.search(t["name"]):
                 continue
-            rows.append({
+            row = {
                 "lib": lib.get("name"), "file": lib.get("fileName"), "name": t["name"], "kind": t["kind"],
                 "guid": t.get("guid"), "members": len(t.get("members") or []), "vars": len(t.get("vars") or []),
                 "flags": t.get("flags"),
                 "implements": [i["name"] + (f"[{','.join(i['flags'])}]" if i.get("flags") else "")
                                for i in t.get("implements") or []],
-            })
-        self.emit(rows, lambda r: f"{r['kind']:<14} {r['name']:<42} {r['members']:>5} membros {r['vars']:>5} vars  "
+            }
+            if self.versions.type(t["name"]):
+                row["versions"] = self.versions.type(t["name"])
+            rows.append(row)
+        self.emit(rows, lambda r: f"{r['kind']:<14} {r['name']:<42} {r['members']:>5} members {r['vars']:>5} vars  "
                                   f"{r['lib']}{'  : ' + ', '.join(r['implements']) if r['implements'] else ''}")
 
     def cmd_members(self, arg):
@@ -324,8 +425,9 @@ class JsonBackend(Backend):
             if not rx.search(t["name"]):
                 continue
             for m in t.get("members") or []:
-                rows.append({"lib": lib.get("name"), "type": t["name"], "member": m["name"], "kind": m.get("kind"),
-                             "sig": self.signature(t, m), "flags": m.get("flags"), "doc": m.get("doc")})
+                rows.append(self.versioned({"lib": lib.get("name"), "type": t["name"], "member": m["name"],
+                                            "kind": m.get("kind"), "sig": self.signature(t, m),
+                                            "flags": m.get("flags"), "doc": m.get("doc")}, t["name"], m["name"]))
             for v in t.get("vars") or []:
                 value = f" = {v['value']}" if v.get("value") is not None else ""
                 rows.append({"lib": lib.get("name"), "type": t["name"], "member": v["name"],
@@ -333,6 +435,8 @@ class JsonBackend(Backend):
                              "sig": f"{t['name']}.{v['name']} : {v.get('type')}{value}  [dispid {v.get('dispId')}]",
                              "flags": v.get("flags"), "doc": v.get("doc")})
         self.emit(rows, lambda r: r["sig"] + ("  {" + ",".join(r["flags"]) + "}" if r.get("flags") else ""))
+        if not rows and not self.opts["json"]:
+            self.versions.explain_missing("type", rx)
 
     def cmd_find(self, arg):
         rx = re.compile(arg, re.I)
@@ -340,12 +444,12 @@ class JsonBackend(Backend):
         for lib, t in self.types():
             for m in t.get("members") or []:
                 if rx.search(m["name"]):
-                    rows.append({"lib": lib.get("name"), "type": t["name"], "kind": t["kind"],
-                                 "member": m["name"], "sig": self.signature(t, m)})
+                    rows.append(self.versioned({"lib": lib.get("name"), "type": t["name"], "kind": t["kind"],
+                                                "member": m["name"], "sig": self.signature(t, m)}, t["name"], m["name"]))
         self.emit(rows, lambda r: f"{r['sig']}   ({r['lib']})")
 
     def cmd_sig(self, arg):
-        type_part, _, member_part = arg.rpartition(".")
+        type_part, member_part = split_member(arg)
         type_rx = re.compile(f"^(?:{type_part})$", re.I)
         member_rx = re.compile(f"^(?:{member_part})$", re.I)
         rows = []
@@ -354,7 +458,8 @@ class JsonBackend(Backend):
                 continue
             for m in t.get("members") or []:
                 if member_rx.search(m["name"]):
-                    rows.append({"lib": lib.get("name"), "type": t["name"], **m, "signature": self.signature(t, m)})
+                    rows.append(self.versioned({"lib": lib.get("name"), "type": t["name"], **m,
+                                                "signature": self.signature(t, m)}, t["name"], m["name"]))
         if self.opts["json"]:
             print(json.dumps(rows, indent=2, ensure_ascii=False))
             return
@@ -368,21 +473,31 @@ class JsonBackend(Backend):
                 print(f"  flags       : {', '.join(r['flags'])}")
             if r.get("doc"):
                 print(f"  doc         : {r['doc']}")
-            effective = f"  (retval efetivo: {r['effectiveReturns']})" if r.get("effectiveReturns") else ""
-            print(f"  retorno     : {r.get('returns')}{effective}")
-            print(f"  params      : {len(params)} ({r.get('optionalParams')} opcionais)")
+            effective = f"  (effective retval: {r['effectiveReturns']})" if r.get("effectiveReturns") else ""
+            print(f"  returns     : {r.get('returns')}{effective}")
+            print(f"  params      : {len(params)} ({r.get('optionalParams')} optional)")
             for n, p in enumerate(params, 1):
                 default = f"  default={json.dumps(p['default'], ensure_ascii=False)}" if p.get("default") is not None else ""
                 print(f"    {n:>2}. {str(p.get('name')):<24} {str(p.get('type')):<30} "
                       f"[{','.join(p.get('flags') or [])}]{default}")
+            if r.get("versions"):
+                print(f"  versions    : {r['versions']}")
         if not rows:
-            print("(nada encontrado)")
+            print("(nothing found)")
+            self.versions.explain_missing("member", re.compile(f"^(?:{type_part})\\.(?:{member_part})$", re.I))
 
     def cmd_enum(self, arg):
         rx = re.compile(arg, re.I)
-        rows = [{"lib": lib.get("name"), "name": t["name"],
-                 "values": [{"name": v.get("name"), "value": v.get("value")} for v in t.get("vars") or []]}
-                for lib, t in self.types() if t["kind"] == "enum" and rx.search(t["name"])]
+        rows = []
+        for lib, t in self.types():
+            if t["kind"] == "enum" and rx.search(t["name"]):
+                values = [self.versioned_const({"enum": t["name"], "name": v.get("name"), "value": v.get("value")})
+                          for v in t.get("vars") or []]
+                row = {"lib": lib.get("name"), "name": t["name"],
+                       "values": [{k: v[k] for k in v if k != "enum"} for v in values]}
+                if self.versions.type(t["name"]):
+                    row["versions"] = self.versions.type(t["name"])
+                rows.append(row)
         self.emit_enums(rows)
 
     def cmd_const(self, arg):
@@ -393,7 +508,8 @@ class JsonBackend(Backend):
                 continue
             for v in t.get("vars") or []:
                 if rx.search(v.get("name") or ""):
-                    rows.append({"lib": lib.get("name"), "enum": t["name"], "name": v["name"], "value": v.get("value")})
+                    rows.append(self.versioned_const({"lib": lib.get("name"), "enum": t["name"], "name": v["name"],
+                                                      "value": v.get("value")}))
         self.emit(rows, lambda r: f"{str(r['value']).rjust(12)}  {r['name']:<42} {r['enum']}   ({r['lib']})")
 
     def cmd_value(self, arg):
@@ -404,7 +520,8 @@ class JsonBackend(Backend):
                 continue
             for v in t.get("vars") or []:
                 if same_value(v.get("value"), target):
-                    rows.append({"lib": lib.get("name"), "enum": t["name"], "name": v["name"], "value": v.get("value")})
+                    rows.append(self.versioned_const({"lib": lib.get("name"), "enum": t["name"], "name": v["name"],
+                                                      "value": v.get("value")}))
         self.emit(rows, lambda r: f"{r['name']:<44} {r['enum']:<40} ({r['lib']})")
 
     def cmd_events(self, arg):
@@ -423,11 +540,14 @@ class JsonBackend(Backend):
             if rx and not rx.search(t["name"]):
                 continue
             for m in t.get("members") or []:
-                outs = [p for p in m.get("params") or [] if "out" in (p.get("flags") or [])]
+                # a [retval] is the return value, not an out-parameter
+                outs = [p for p in m.get("params") or []
+                        if "out" in (p.get("flags") or []) and "retval" not in (p.get("flags") or [])]
                 if outs:
-                    rows.append({"lib": lib.get("name"), "type": t["name"], "member": m["name"],
-                                 "outs": [f"{p.get('name')}:{p.get('type')}[{','.join(p['flags'])}]" for p in outs],
-                                 "sig": self.signature(t, m)})
+                    rows.append(self.versioned({"lib": lib.get("name"), "type": t["name"], "member": m["name"],
+                                                "outs": [f"{p.get('name')}:{p.get('type')}[{','.join(p['flags'])}]"
+                                                         for p in outs],
+                                                "sig": self.signature(t, m)}, t["name"], m["name"]))
         self.emit(rows, lambda r: f"{r['type']}.{r['member']}  <-  {'  '.join(r['outs'])}")
 
     def cmd_stats(self, arg):
@@ -444,24 +564,34 @@ class JsonBackend(Backend):
                 "error": lib.get("error"),
             })
         if self.opts["json"]:
-            print(json.dumps({"totals": self.db.get("totals"), "typelibs": rows}, indent=2, ensure_ascii=False))
+            print(json.dumps({"solidEdge": self.db.get("solidEdge"), "totals": self.db.get("totals"),
+                              "typelibs": rows}, indent=2, ensure_ascii=False))
             return
-        print(f"totais: {json.dumps(self.db.get('totals'), ensure_ascii=False)}\n")
-        print("arquivo".ljust(28) + "typelib".ljust(28) + "tipos  itf  cocl  enum  membros")
+        if self.db.get("solidEdge"):
+            print(f"solid edge: {json.dumps(self.db['solidEdge'], ensure_ascii=False)}")
+        print(f"totals: {json.dumps(self.db.get('totals'), ensure_ascii=False)}\n")
+        print("file".ljust(28) + "typelib".ljust(28) + "types  itf  cocl  enum  members")
         for r in rows:
             print(str(r["file"]).ljust(28) + str(r["name"] or "-").ljust(28) + f"{r['types']:>5}{r['interfaces']:>5}"
-                  f"{r['coclasses']:>6}{r['enums']:>6}{r['members']:>9}" + (f"   ERRO: {r['error']}" if r["error"] else ""))
+                  f"{r['coclasses']:>6}{r['enums']:>6}{r['members']:>9}" + (f"   ERROR: {r['error']}" if r["error"] else ""))
 
 
 class IndexBackend(Backend):
-    """Resposta rapida a partir de index/{types,members,enums}.txt (ver make-index.py).
+    """Quick answers from index/{types,members,enums}.txt (see make-index.py).
 
-    O indice omite as interfaces duais _I...Auto, funde propget/propput numa linha e nao
-    guarda nome/tipo de cada parametro - para isso e preciso o api.json."""
+    The index leaves out the dual _I...Auto interfaces, merges propget/propput into one line and
+    does not keep each parameter's name/type - for that you need api.json."""
 
-    def __init__(self, folder, opts):
-        super().__init__(opts)
+    def __init__(self, folder, opts, versions):
+        super().__init__(opts, versions)
         self.folder = folder
+        self.label = ""
+        with open(folder / "members.txt", encoding="utf-8") as f:
+            for line in f:
+                if not line.startswith("#"):
+                    break
+                if line.startswith("# source:"):
+                    self.label = line[len("# source:"):].strip()
 
     def lookup(self, type_rx, member_rx):
         return [(m["lib"], m["type"], m["member"]) for m in self.members()
@@ -490,32 +620,43 @@ class IndexBackend(Backend):
 
     @staticmethod
     def line(m):
-        out = "   OUT: tem [out]/[in,out]" if m["out"] else ""
+        out = "   OUT: has [out]/[in,out]" if m["out"] else ""
         kind = "" if m["kind"] == "method" else f"{m['kind']} "
         return f"{kind}{m['type']}.{m['member']}({m['params']} params) -> {m['returns']}  [dispid {m['dispId']}]{out}"
 
     def cmd_type(self, arg):
         rx = re.compile(arg, re.I)
-        rows = [{"kind": p[0], "name": p[1], "lib": p[2], "members": int(p[3].rstrip("m")), "vars": int(p[4].rstrip("v")),
-                 "guid": p[5] if len(p) > 5 else None}
-                for p in self.rows("types.txt", 5) if rx.search(p[1]) and self.lib_ok(p[2])]
-        self.emit(rows, lambda r: f"{r['kind']:<14} {r['name']:<42} {r['members']:>5} membros {r['vars']:>5} vars  {r['lib']}")
+        rows = []
+        for p in self.rows("types.txt", 5):
+            if rx.search(p[1]) and self.lib_ok(p[2]):
+                row = {"kind": p[0], "name": p[1], "lib": p[2], "members": int(p[3].rstrip("m")),
+                       "vars": int(p[4].rstrip("v")), "guid": p[5] if len(p) > 5 else None}
+                if self.versions.type(p[1]):
+                    row["versions"] = self.versions.type(p[1])
+                rows.append(row)
+        self.emit(rows, lambda r: f"{r['kind']:<14} {r['name']:<42} {r['members']:>5} members {r['vars']:>5} vars  {r['lib']}")
+        if not rows and not self.opts["json"]:
+            self.versions.explain_missing("type", rx)
 
     def cmd_members(self, arg):
         rx = re.compile(f"^(?:{arg})$", re.I)
-        rows = [dict(m, sig=self.line(m)) for m in self.members() if rx.search(m["type"])]
+        rows = [self.versioned(dict(m, sig=self.line(m)), m["type"], m["member"])
+                for m in self.members() if rx.search(m["type"])]
         self.emit(rows, lambda r: f"{r['sig']}   ({r['lib']})")
+        if not rows and not self.opts["json"]:
+            self.versions.explain_missing("type", rx)
 
     def cmd_find(self, arg):
         rx = re.compile(arg, re.I)
-        rows = [dict(m, sig=self.line(m)) for m in self.members() if rx.search(m["member"])]
+        rows = [self.versioned(dict(m, sig=self.line(m)), m["type"], m["member"])
+                for m in self.members() if rx.search(m["member"])]
         self.emit(rows, lambda r: f"{r['sig']}   ({r['lib']})")
 
     def cmd_sig(self, arg):
-        type_part, _, member_part = arg.rpartition(".")
+        type_part, member_part = split_member(arg)
         type_rx = re.compile(f"^(?:{type_part})$", re.I)
         member_rx = re.compile(f"^(?:{member_part})$", re.I)
-        rows = [dict(m, sig=self.line(m)) for m in self.members()
+        rows = [self.versioned(dict(m, sig=self.line(m)), m["type"], m["member"]) for m in self.members()
                 if type_rx.search(m["type"]) and member_rx.search(m["member"])]
         if self.opts["json"]:
             print(json.dumps(rows, indent=2, ensure_ascii=False))
@@ -524,19 +665,33 @@ class IndexBackend(Backend):
             print(f"\n{r['sig']}")
             print(f"  typelib     : {r['lib']}")
             print(f"  kind        : {r['kind']}")
-            print(f"  retorno     : {r['returns']}")
-            print(f"  params      : {r['params']}" + ("  - ao menos um e [out] ou [in,out] (ver com-rules.md)" if r["out"] else ""))
+            print(f"  returns     : {r['returns']}")
+            print(f"  params      : {r['params']}" +
+                  ("  - at least one is [out] or [in,out] (see references/com-rules.md)" if r["out"] else ""))
+            if r.get("versions"):
+                print(f"  versions    : {r['versions']}")
         if rows:
-            print("\n(indice: sem nome, tipo e direcao por parametro - gere o api.json com o ApiDump para o detalhe)")
+            print("\n(index: no per-parameter name, type or direction - build api.json with ApiDump for the detail)")
         else:
-            print("(nada encontrado - o indice nao traz as interfaces duais _I...Auto)")
+            print("(nothing found - the index leaves out the dual _I...Auto interfaces)")
+            self.versions.explain_missing("member", re.compile(f"^(?:{type_part})\\.(?:{member_part})$", re.I))
 
     def grouped_enums(self, keep):
         groups = {}
         for e in self.enums():
             if keep(e):
-                groups.setdefault((e["enum"], e["lib"]), []).append({"name": e["name"], "value": int(e["value"])})
-        return [{"lib": lib, "name": name, "values": values} for (name, lib), values in groups.items()]
+                value = {"name": e["name"], "value": int(e["value"])}
+                note = self.versions.const(e["enum"], e["name"])
+                if note:
+                    value["versions"] = note
+                groups.setdefault((e["enum"], e["lib"]), []).append(value)
+        rows = []
+        for (name, lib), values in groups.items():
+            row = {"lib": lib, "name": name, "values": values}
+            if self.versions.type(name):
+                row["versions"] = self.versions.type(name)
+            rows.append(row)
+        return rows
 
     def cmd_enum(self, arg):
         rx = re.compile(arg, re.I)
@@ -544,21 +699,22 @@ class IndexBackend(Backend):
 
     def cmd_const(self, arg):
         rx = re.compile(arg, re.I)
-        rows = [e for e in self.enums() if rx.search(e["name"])]
+        rows = [self.versioned_const(e) for e in self.enums() if rx.search(e["name"])]
         self.emit(rows, lambda r: f"{r['value'].rjust(12)}  {r['name']:<42} {r['enum']}   ({r['lib']})")
 
     def cmd_value(self, arg):
         target = parse_int(arg)
-        rows = [e for e in self.enums() if same_value(e["value"], target)]
+        rows = [self.versioned_const(e) for e in self.enums() if same_value(e["value"], target)]
         self.emit(rows, lambda r: f"{r['name']:<44} {r['enum']:<40} ({r['lib']})")
 
     def cmd_events(self, arg):
-        print("apiq: 'events' precisa do api.json (o indice nao guarda as interfaces de evento).", file=sys.stderr)
+        print("apiq: 'events' needs api.json (the index does not keep the event interfaces).", file=sys.stderr)
         return 2
 
     def cmd_outparams(self, arg):
         rx = re.compile(arg, re.I) if arg else None
-        rows = [dict(m, sig=self.line(m)) for m in self.members() if m["out"] and (rx is None or rx.search(m["type"]))]
+        rows = [self.versioned(dict(m, sig=self.line(m)), m["type"], m["member"])
+                for m in self.members() if m["out"] and (rx is None or rx.search(m["type"]))]
         self.emit(rows, lambda r: f"{r['sig']}   ({r['lib']})")
 
     def cmd_stats(self, arg):
@@ -578,13 +734,17 @@ class IndexBackend(Backend):
         if self.opts["json"]:
             print(json.dumps(rows, indent=2, ensure_ascii=False))
             return
-        print("typelib".ljust(32) + "tipos  enum  membros (sem as duais _I...Auto)")
+        if self.label:
+            print(f"source: {self.label}")
+        if self.versions.older:
+            print(f"compared with: {self.versions.older} (scripts/index/version-diff.txt)\n")
+        print("typelib".ljust(32) + "types  enum  members (without the dual _I...Auto)")
         for r in rows:
             print(str(r["name"]).ljust(32) + f"{r['types']:>5}{r['enums']:>6}{r['members']:>9}")
 
 
 if __name__ == "__main__":
-    # O console do Windows nem sempre e UTF-8; sem isto um acento num 'doc' derruba o print.
+    # The Windows console is not always UTF-8; without this an accent in a 'doc' breaks print.
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure:
@@ -597,5 +757,6 @@ if __name__ == "__main__":
     except BrokenPipeError:
         sys.exit(0)
     except re.error as e:
-        print(f"apiq: expressao regular invalida: {e}", file=sys.stderr)
+        print(f"apiq: invalid regular expression: {e} (patterns are regular expressions: '.*Angle', not '*Angle')",
+              file=sys.stderr)
         sys.exit(2)

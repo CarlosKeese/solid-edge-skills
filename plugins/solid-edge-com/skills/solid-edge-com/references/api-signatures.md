@@ -4,11 +4,18 @@ Verify every numeric value against the dump for your own version before trusting
 
 ## Contents
 - Confirmed facts: connecting, face color, face traversal, bbox, occurrence transforms, in-place editing
-- Surfaces: `Constructions` vs `Model`
-- What the live Model actually exposes (163 members)
-- SAFEARRAY marshaling
-- Reference planes, topology-query enums, robust bounding box, assembly mates
-- Undo, "preview", and what silently empties the user's undo stack (end of file)
+- Modeling the electrode: surface features, the live `Model` (163 members), stale-PIA checks, `Model.Holes` adders,
+  global options, the two geometry enums, `Face`/`Edge` geometry and IDs, face style, profile plane, cutouts,
+  revolve axis, robust bounding boxes, derived curves, positioning by mates
+- Ordered-tree GROUPS, feature faces, and the revision property
+- Rounds / Chamfers / in-context part
+- Standardising the saved view (the file thumbnail)
+- Reading assembly links WITHOUT Solid Edge
+- Physical properties and occurrence moves
+- Scale body
+- Multi-body in an ordered part
+- Undo, "preview", and what silently EMPTIES the user's undo stack
+- Foreign import, facets from Python, and assembly picks
 
 ## Confirmed facts (SE 2023, v223.00.13.05) — verify against the dump for other versions
 
@@ -153,7 +160,7 @@ the live object** (`ComDiagnostics.LogMembers`/`DumpObject`) before you build on
 
 **…and check the typelib dump for WHICH object owns it before declaring it missing (2026-09-21).**
 `ExtendSurfaces` does exist live — on **`ConstructionModel`**, i.e. `partDoc.Constructions.Item(i)`
-(`docs/api/SolidEdgePart.md`, section `ConstructionModel`). `partDoc.Constructions.ExtendSurfaces`
+(`python scripts/apiq.py members ConstructionModel`). `partDoc.Constructions.ExtendSurfaces`
 and `Model.ExtendSurfaces` both give `DISP_E_UNKNOWNNAME`; the old probe only looked at those two
 and concluded "doesn't exist". The collection is shared (every `Item(i)` lists the same features).
 But **`ExtendSurfaces.AddEx` in a SYNCHRONOUS part failed for every input** — types 1/2/3, 0,5/1/2 mm,
@@ -169,9 +176,9 @@ AutoEDM button only warns when the rim stops below the block.
 | Op | Real call |
 |---|---|
 | Thicken a surface's faces into a solid | `partDoc.Models.AddThickenFeature(Side FeaturePropertyConstants, offset double, nFaces int, Faces SAFEARRAY(IDispatch)) → Model` |
-| Boolean unite bodies (**Ordered-only in practice — see caveat**) | `Model.Unions.Add(nTargets, TargetArray SAFEARRAY(IDispatch), nTools, ToolsArray SAFEARRAY(IDispatch), SETargetDesignBodyOption, SETargetConstructionBodyOption)` (igCreateSingleDesignBodyOnNonManifold=2, igCreateSingleConstructionGeneralBody=1; both enums also have a `0` = igCreateMultiple…OnNonManifoldOption — safer default, doesn't fail the op on a non-manifold result). **`Unions` IS in the stale PIA** (unlike `FaceOffsets.AddEx`, below) — `(SolidEdgePart.Unions)model.Unions` compiles, and tlbimp generated its SAFEARRAY params as `ref Array` (not a plain array) — pass `ref targets, ref tools`. **Array element type is NOT one-size-fits-all — cast each side to what it actually IS, not to a generic `Body`:** a solid Model's target casts fine to `SolidEdgeGeometry.Body[]` (`model.Body`), but a **`CopySurface` tool does NOT implement `SolidEdgeGeometry.Body`** — casting it throws `E_NOINTERFACE` on IID `{09FCA073-DFBF-11D0-A275-080036C5ED02}` (confirmed live, 2026-07-17). A `CopySurface` is already a valid `IDispatch`; type its array element as `SolidEdgePart.CopySurface[]` instead (`new SolidEdgePart.CopySurface[] { (SolidEdgePart.CopySurface)surf }`) — `Unions.Add`'s `SAFEARRAY(IDispatch)` doesn't care that target/tool are different concrete interop types, it just needs each element to genuinely implement *some* real COM interface, not `object`. **CAVEAT (2026-07-20, 2 more real tests, correctly-typed target AND tool):** for a raw/un-stitched surface merging into a solid, `Unions.Add` reliably threw `E_FAIL` when the document was actually in SYNCHRONOUS mode — for that specific surface→solid "attach" use case, use `Model.Attach` or `Model.BooleanFeatures.Add` (next rows), NOT `Unions.Add`. `Unions.Add` may still be the right call for solid+solid merges (e.g. two design bodies) — not re-tested for that case. |
+| Boolean unite bodies (**Ordered-only in practice — see caveat**) | `Model.Unions.Add(nTargets, TargetArray SAFEARRAY(IDispatch), nTools, ToolsArray SAFEARRAY(IDispatch), SETargetDesignBodyOption, SETargetConstructionBodyOption)` (`igCreateSingleDesignBodyOnNonManifoldOption=2` in `SETargetDesignBodyOption`, `igCreateSingleConstructionGeneralBodyOnNonManifoldOption=1` in `SETargetConstructionBodyOption`; both enums also have a `0` = `igCreateMultipleDesignBodiesOnNonManifoldOption` / `igCreateMultipleConstructionBodiesOnNonManifoldOption` — safer default, doesn't fail the op on a non-manifold result). **`Unions` IS in the stale PIA** (unlike `FaceOffsets.AddEx`, below) — `(SolidEdgePart.Unions)model.Unions` compiles, and tlbimp generated its SAFEARRAY params as `ref Array` (not a plain array) — pass `ref targets, ref tools`. **Array element type is NOT one-size-fits-all — cast each side to what it actually IS, not to a generic `Body`:** a solid Model's target casts fine to `SolidEdgeGeometry.Body[]` (`model.Body`), but a **`CopySurface` tool does NOT implement `SolidEdgeGeometry.Body`** — casting it throws `E_NOINTERFACE` on IID `{09FCA073-DFBF-11D0-A275-080036C5ED02}` (confirmed live, 2026-07-17). A `CopySurface` is already a valid `IDispatch`; type its array element as `SolidEdgePart.CopySurface[]` instead (`new SolidEdgePart.CopySurface[] { (SolidEdgePart.CopySurface)surf }`) — `Unions.Add`'s `SAFEARRAY(IDispatch)` doesn't care that target/tool are different concrete interop types, it just needs each element to genuinely implement *some* real COM interface, not `object`. **CAVEAT (2026-07-20, 2 more real tests, correctly-typed target AND tool):** for a raw/un-stitched surface merging into a solid, `Unions.Add` reliably threw `E_FAIL` when the document was actually in SYNCHRONOUS mode — for that specific surface→solid "attach" use case, use `Model.Attach` or `Model.BooleanFeatures.Add` (next rows), NOT `Unions.Add`. `Unions.Add` may still be the right call for solid+solid merges (e.g. two design bodies) — not re-tested for that case. |
 | **Attach a surface directly onto a solid ("anexar"), SYNCHRONOUS, no tree feature created** | `Model.Attach(NumOfObjects: int, psaObjects: SAFEARRAY(IDispatch)*, bAdd: bool, fpcSide: FeaturePropertyConstants) -> void`. Confirmed live 2026-07-20 (AutoEDM). Returns `void` — no new feature registers anywhere; the only trace is the SOURCE `CopySurface`/`StitchSurface` migrating into `Model.Features` (previously only in `Constructions.CopySurfaces`). `fpcSide` is **required** (no `[opt]` in the dump) — try `igRight=2` then `igLeft=1`. **Pass the surface's BODY, not the feature (2026-09-21, 2 parts):** `new SolidEdgeGeometry.Body[] { body }` where `body = surf.Faces[1].Item(1).Body` (Copy/Stitch/SurfaceByBoundary features expose no `.Body`) — with `StitchSurface[]` it was `E_FAIL` on both sides, with the `Body[]` of the SAME surface it attached first try (fpcSide=2; 20→37 and 14→27 faces). The feature array (`CopySurface[]`) worked once in older logs and is kept as fallback. Pass the array by-ref (`ParameterModifier`). A rim lying EXACTLY on the block face (same Z) is enough — no need to penetrate. **Attach the surface the user prepared, not a copy of its faces:** a `CopySurface` of a `StitchSurface`'s faces lies on top of the original and `Attach` gives `E_FAIL`. **Must run in Sync mode** — same silent-no-op-outside-native-mode risk as `AddThickenFeature` if the doc is already Ordered from a previous step. |
-| Boolean unite, SYNCHRONOUS-capable alternative to `Unions` | `Model.BooleanFeatures.Add(NumberOfTools: int, Tools: VARIANT, Function: BooleanFeatureConstants, [opt]PlaneSide: VARIANT) -> BooleanFeature`. **With a construction SURFACE as tool it gave `E_NOINTERFACE` in EVERY AutoEDM run (2026-09-10 → 09-21)** — it is a body-vs-body boolean; for surface→solid use `Attach` with `Body[]`. No explicit Target param (implicit = the Model's own body). `Function=3` = `seBooleanUnite` (`1`=Intersect, `2`=Subtract, `4`=PlaneFront — `docs/api/constants.md`). Less field-tested than `Attach` (found in the same 2026-07-20 sondagem, not yet the primary path in AutoEDM). **Fetch the collection via `Type.InvokeMember("BooleanFeatures", BindingFlags.GetProperty, ...)`, not dynamic property access** — `model.BooleanFeatures` threw `E_NOINTERFACE` even though the collection genuinely exists live (PIA-version mismatch, see error table). |
+| Boolean unite, SYNCHRONOUS-capable alternative to `Unions` | `Model.BooleanFeatures.Add(NumberOfTools: int, Tools: VARIANT, Function: BooleanFeatureConstants, [opt]PlaneSide: VARIANT) -> BooleanFeature`. **With a construction SURFACE as tool it gave `E_NOINTERFACE` in EVERY AutoEDM run (2026-09-10 → 09-21)** — it is a body-vs-body boolean; for surface→solid use `Attach` with `Body[]`. No explicit Target param (implicit = the Model's own body). `Function=3` = `seBooleanUnite` (`1`=Intersect, `2`=Subtract, `4`=PlaneFront, `5`=PlaneBack — `python scripts/apiq.py enum BooleanFeatureConstants`). Less field-tested than `Attach` (found in the same 2026-07-20 probe run, not yet the primary path in AutoEDM). **Fetch the collection via `Type.InvokeMember("BooleanFeatures", BindingFlags.GetProperty, ...)`, not dynamic property access** — `model.BooleanFeatures` threw `E_NOINTERFACE` even though the collection genuinely exists live (PIA-version mismatch, see error table). |
 | Boolean subtract (also a hole workaround) | `Model.Subtracts.Add(nTargets, TargetArray, nTools, ToolsArray, DirectionArray SAFEARRAY(SESubtractDirection), targetOpt, constrOpt)` |
 | Boolean intersect | `Model.Intersects.Add(nTargets, TargetArray, nTools, ToolsArray, targetOpt, constrOpt)` |
 | Redefine/replace solid faces with a surface | `Model.RedefineFaces.Add(nFaces, [in,out] FacesArray, nEdges, [in,out] NonLaminarEdgesArray, [in,out] TangencyTypeArray, FaceMerge SurfaceByBoundaryPatchTopology, ReplaceFacesOnSolidBody bool) → RedefineFace` |
@@ -296,7 +303,7 @@ they share values; the dump says otherwise, and the mistake silently breaks face
 
 | Use | Enum | Values |
 |---|---|---|
-| **Indexing** `Body.Faces[…]` / `Feature.Faces[…]` / `Edges[…]` | `FeatureTopologyQueryTypeConstants` | small ints — `igQueryAll=1`, `igQueryPlane=6`, `igCone=7`, `igTorus=8`, `igSphere=9`, `igQueryCylinder=10` |
+| **Indexing** `Body.Faces[…]` / `Feature.Faces[…]` / `Edges[…]` | `FeatureTopologyQueryTypeConstants` | small ints — `igQueryAll=1`, `igQueryPlane=6`, `igQueryCone=7`, `igQueryTorus=8`, `igQuerySphere=9`, `igQueryCylinder=10` |
 | **Reading** any object's `.Type` | `GNTTypePropertyConstants` | big magic numbers — topology `igBody=167551091`, `igFace=167551075`, `igEdge=167551093`, `igVertex=167551101`; surfaces `igPlane=-1909484335`, `igCylinder=-114972029`, `igCone=-114972031`, `igSphere=-114972027`, `igTorus=-114972025`, `igBSplineSurface=1465959633`; curves `igCircle=167551105`, `igEllipse=167551107`, `igLine=167551109`, `igBSplineCurve=167551103` |
 
 So `Body.Faces[10]` gets the cylinders, but a cylindrical face's *surface* type reads
@@ -353,7 +360,7 @@ a body face against a feature face *in one pass* (above), but it is not a durabl
 2026-09-11 the same two R0,277 mm faces came back as IDs 253/218 before an edit and 636/550 after.
 Anything that must survive an edit wants `Face.GetReferenceKey([out] ReferenceKey, [opt][out] KeySize)`.
 
-**The live object exposes more than `docs/api/` lists.** Introspecting a real `Face` on SE 2023
+**The live object exposes more than the generated reference lists** (AutoEDM's `docs/api/`, built from a reflection dump). Introspecting a real `Face` on SE 2023
 printed **42** members, including `GetFacetDataEx`, `GetRenderLineData` and `FeatureIDsAndNames` —
 none of which appear in `docs/api/SolidEdgeGeometry.md`. The generated reference is a floor, not a
 ceiling: when something you need seems absent, dump the live member list before concluding it
@@ -583,26 +590,26 @@ and appends the unknown id) — it is not an XML error, and re-registering alone
   assembly with `InPlaceActivated == True` found NONE — don't rely on the assembly's flag; use
   `PartDocument.GetInContextAssemblyNameForInterpartLinks` (out BSTR) to name it (result not yet seen live).
 
-## Padronizar a vista salva (miniatura do arquivo) — confirmado 2026-10-22, SE 2023 (223.00.13.05) pt-BR, ao vivo
+## Standardising the saved view (the file thumbnail) — confirmed live 2026-10-22, SE 2023 (223.00.13.05) pt-BR
 
-Uso: regravar a miniatura de `.par`/`.asm` de biblioteca (projeto Catalogos, `SolidEdge/PadronizadorVistas.cs`).
-Sequência que funcionou em peça e montagem (≈1,3–2 s por arquivo, incluindo Open/Save/Close):
+Use: re-save the thumbnail of library `.par`/`.asm` files (author's Catalogos project, `SolidEdge/PadronizadorVistas.cs`).
+Sequence that worked on parts and assemblies (≈1.3–2 s per file, Open/Save/Close included):
 
 ```csharp
-dynamic doc = app.Documents.Open(path);           // 1 argumento basta (os outros 5 são [opt])
+dynamic doc = app.Documents.Open(path);           // 1 argument is enough (the other 5 are [opt])
 dynamic view = app.ActiveWindow.View;
-doc.CoordinateSystems.Visible = false;            // é ISTO o "triedro" que aparece na miniatura
-for (i = 1..doc.RefPlanes.Count) doc.RefPlanes.Item(i).Visible = false;       // peça; montagem: AsmRefPlanes
-doc.PMI.Show = false; doc.PMI.ShowDimensions = false; doc.PMI.ShowAnnotations = false; // peça; na montagem PMI → 0x80004003
-view.RenderModeType = 11;                         // seRenderModeSmoothBoundary (o padrão lido era 10, SmoothVHL)
+doc.CoordinateSystems.Visible = false;            // THIS is the "triad" that shows in the thumbnail
+for (i = 1..doc.RefPlanes.Count) doc.RefPlanes.Item(i).Visible = false;       // part; assembly: AsmRefPlanes
+doc.PMI.Show = false; doc.PMI.ShowDimensions = false; doc.PMI.ShowAnnotations = false; // part; on an assembly PMI → 0x80004003
+view.RenderModeType = 11;                         // seRenderModeSmoothBoundary (the value read before was 10, seRenderModeSmoothVHL)
 view.ApplyNamedView("Iso");  view.Fit();  view.Update();
-doc.Save();  doc.Close(false);                    // o Save regrava a miniatura (conferido pelo IShellItemImageFactory)
+doc.Save();  doc.Close(false);                    // Save rewrites the thumbnail (checked with IShellItemImageFactory)
 ```
 
-- **`ApplyNamedView` aceita os nomes em INGLÊS mesmo no SE em português**: `"Iso"`, `"iso"`, `"Dimetric"`,
-  `"Trimetric"` funcionam; `"Isométrica"`, `"Isometric"`, `"Dimétrica"`, `"Trimétrica"` → `E_INVALIDARG 0x80070057`.
-  (Exceção à regra geral de BSTR localizados de `localization.md`.)
-- Montagem: `doc.RefPlanes` não existe (`0x80131500` RuntimeBinder); use `AsmRefPlanes`.
+- **`ApplyNamedView` takes the ENGLISH names even on a Portuguese SE**: `"Iso"`, `"iso"`, `"Dimetric"`,
+  `"Trimetric"` work; `"Isométrica"`, `"Isometric"`, `"Dimétrica"`, `"Trimétrica"` → `E_INVALIDARG 0x80070057`.
+  (An exception to the general rule of localized BSTR keys in `localization.md`.)
+- Assembly: `doc.RefPlanes` does not exist (`0x80131500` RuntimeBinder); use `AsmRefPlanes`.
 
 ## Reading assembly links WITHOUT Solid Edge — Revision Manager (measured 2026-10-23, SE 2023)
 

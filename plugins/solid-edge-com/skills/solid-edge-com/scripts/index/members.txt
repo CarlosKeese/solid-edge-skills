@@ -1,7 +1,9 @@
-# Membros.  TIPO.MEMBRO <tab> kind <tab> Nparams <tab> dDISPID <tab> retorno <tab> typelib [<tab>OUT]
+# source: Solid Edge 2026, build 226.00.08.004 x64, language 1046 (pt-BR)
+# Members.  TYPE.MEMBER <tab> kind <tab> Nparams <tab> dDISPID <tab> return <tab> typelib [<tab>OUT]
 # kind = method | prop r | prop w | prop rw
-# OUT  = tem parametro [out]/[in,out] -> cuidado com marshaling (ver com-rules.md)
-# As interfaces duais _I...Auto NAO entram (duplicam as publicas).
+# Nparams = parameters the caller passes ([retval] and [lcid] are not counted)
+# OUT  = has an [out]/[in,out] parameter -> marshaling hazard (see references/com-rules.md)
+# The dual _I...Auto interfaces are NOT included (they duplicate the public ones).
 #   grep -P '^Face\.' members.txt        |   grep -P 'OUT$' members.txt
 Parts.Item	method	1p	d0	Part*	SolidEdgeAssembly
 Parts.AddByFilename	method	1p	d4	Part*	SolidEdgeAssembly
@@ -5832,16 +5834,16 @@ CommandBars.DisplayTooltips	prop rw	0p	d4	VARIANT_BOOL	SolidEdgeFramework
 CommandBars.LargeButtons	prop rw	0p	d5	VARIANT_BOOL	SolidEdgeFramework
 CommandBars.Parent	prop r	0p	d6	IDispatch	SolidEdgeFramework
 CommandBars._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISECommandBars.Add	method	5p	d7	CommandBar	SolidEdgeFramework	OUT
-ISECommandBars.FindControl	method	5p	d8	CommandBarControl	SolidEdgeFramework	OUT
-ISECommandBars.Item	method	2p	d0	CommandBar	SolidEdgeFramework	OUT
-ISECommandBars.ActiveMenuBar	prop r	1p	d1	CommandBar	SolidEdgeFramework	OUT
-ISECommandBars.Application	prop r	1p	d2	IDispatch	SolidEdgeFramework	OUT
-ISECommandBars.Count	prop r	1p	d3	int	SolidEdgeFramework	OUT
-ISECommandBars.DisplayTooltips	prop rw	1p	d4	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBars.LargeButtons	prop rw	1p	d5	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBars.Parent	prop r	1p	d6	IDispatch	SolidEdgeFramework	OUT
-ISECommandBars._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISECommandBars.Add	method	4p	d7	CommandBar	SolidEdgeFramework
+ISECommandBars.FindControl	method	4p	d8	CommandBarControl	SolidEdgeFramework
+ISECommandBars.Item	method	1p	d0	CommandBar	SolidEdgeFramework
+ISECommandBars.ActiveMenuBar	prop r	0p	d1	CommandBar	SolidEdgeFramework
+ISECommandBars.Application	prop r	0p	d2	IDispatch	SolidEdgeFramework
+ISECommandBars.Count	prop r	0p	d3	int	SolidEdgeFramework
+ISECommandBars.DisplayTooltips	prop rw	0p	d4	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBars.LargeButtons	prop rw	0p	d5	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBars.Parent	prop r	0p	d6	IDispatch	SolidEdgeFramework
+ISECommandBars._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 CommandBar.Delete	method	0p	d16	void	SolidEdgeFramework
 CommandBar.FindControl	method	5p	d17	CommandBarControl*	SolidEdgeFramework
 CommandBar.Reset	method	0p	d18	void	SolidEdgeFramework
@@ -5862,36 +5864,36 @@ CommandBar.Type	prop r	0p	d13	SeBarType	SolidEdgeFramework
 CommandBar.Visible	prop rw	0p	d14	VARIANT_BOOL	SolidEdgeFramework
 CommandBar.Width	prop rw	0p	d15	int	SolidEdgeFramework
 ISECommandBar.Delete	method	0p	d16	HRESULT	SolidEdgeFramework
-ISECommandBar.FindControl	method	6p	d17	CommandBarControl	SolidEdgeFramework	OUT
+ISECommandBar.FindControl	method	5p	d17	CommandBarControl	SolidEdgeFramework
 ISECommandBar.Reset	method	0p	d18	HRESULT	SolidEdgeFramework
 ISECommandBar.ShowPopup	method	2p	d19	HRESULT	SolidEdgeFramework
-ISECommandBar.Application	prop r	1p	d1	IDispatch	SolidEdgeFramework	OUT
-ISECommandBar.BuiltIn	prop r	1p	d2	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBar.Controls	prop r	1p	d3	CommandBarControls	SolidEdgeFramework	OUT
-ISECommandBar.Enabled	prop rw	1p	d4	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBar.Height	prop rw	1p	d5	int	SolidEdgeFramework	OUT
-ISECommandBar.Index	prop r	1p	d6	int	SolidEdgeFramework	OUT
-ISECommandBar.Left	prop rw	1p	d7	int	SolidEdgeFramework	OUT
-ISECommandBar.Name	prop r	1p	d8	BSTR	SolidEdgeFramework	OUT
-ISECommandBar.NameLocal	prop rw	1p	d9	BSTR	SolidEdgeFramework	OUT
-ISECommandBar.Parent	prop r	1p	d10	Environment	SolidEdgeFramework	OUT
-ISECommandBar.Position	prop rw	1p	d11	SeBarPosition	SolidEdgeFramework	OUT
-ISECommandBar.Top	prop rw	1p	d12	int	SolidEdgeFramework	OUT
-ISECommandBar.Type	prop r	1p	d13	SeBarType	SolidEdgeFramework	OUT
-ISECommandBar.Visible	prop rw	1p	d14	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBar.Width	prop rw	1p	d15	int	SolidEdgeFramework	OUT
+ISECommandBar.Application	prop r	0p	d1	IDispatch	SolidEdgeFramework
+ISECommandBar.BuiltIn	prop r	0p	d2	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBar.Controls	prop r	0p	d3	CommandBarControls	SolidEdgeFramework
+ISECommandBar.Enabled	prop rw	0p	d4	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBar.Height	prop rw	0p	d5	int	SolidEdgeFramework
+ISECommandBar.Index	prop r	0p	d6	int	SolidEdgeFramework
+ISECommandBar.Left	prop rw	0p	d7	int	SolidEdgeFramework
+ISECommandBar.Name	prop r	0p	d8	BSTR	SolidEdgeFramework
+ISECommandBar.NameLocal	prop rw	0p	d9	BSTR	SolidEdgeFramework
+ISECommandBar.Parent	prop r	0p	d10	Environment	SolidEdgeFramework
+ISECommandBar.Position	prop rw	0p	d11	SeBarPosition	SolidEdgeFramework
+ISECommandBar.Top	prop rw	0p	d12	int	SolidEdgeFramework
+ISECommandBar.Type	prop r	0p	d13	SeBarType	SolidEdgeFramework
+ISECommandBar.Visible	prop rw	0p	d14	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBar.Width	prop rw	0p	d15	int	SolidEdgeFramework
 CommandBarControls.Add	method	4p	d4	CommandBarControl*	SolidEdgeFramework
 CommandBarControls.Item	method	1p	d0	CommandBarControl*	SolidEdgeFramework
 CommandBarControls.Application	prop r	0p	d1	IDispatch	SolidEdgeFramework
 CommandBarControls.Count	prop r	0p	d2	int	SolidEdgeFramework
 CommandBarControls.Parent	prop r	0p	d3	CommandBar*	SolidEdgeFramework
 CommandBarControls._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISECommandBarControls.Add	method	5p	d4	CommandBarControl	SolidEdgeFramework	OUT
-ISECommandBarControls.Item	method	2p	d0	CommandBarControl	SolidEdgeFramework	OUT
-ISECommandBarControls.Application	prop r	1p	d1	IDispatch	SolidEdgeFramework	OUT
-ISECommandBarControls.Count	prop r	1p	d2	int	SolidEdgeFramework	OUT
-ISECommandBarControls.Parent	prop r	1p	d3	CommandBar	SolidEdgeFramework	OUT
-ISECommandBarControls._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISECommandBarControls.Add	method	4p	d4	CommandBarControl	SolidEdgeFramework
+ISECommandBarControls.Item	method	1p	d0	CommandBarControl	SolidEdgeFramework
+ISECommandBarControls.Application	prop r	0p	d1	IDispatch	SolidEdgeFramework
+ISECommandBarControls.Count	prop r	0p	d2	int	SolidEdgeFramework
+ISECommandBarControls.Parent	prop r	0p	d3	CommandBar	SolidEdgeFramework
+ISECommandBarControls._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 CommandBarControl.Delete	method	1p	d268501017	void	SolidEdgeFramework
 CommandBarControl.Execute	method	0p	d268501018	void	SolidEdgeFramework
 CommandBarControl.Help	method	0p	d268501019	void	SolidEdgeFramework
@@ -5924,38 +5926,38 @@ ISECommandBarControl.Delete	method	1p	d268501017	HRESULT	SolidEdgeFramework
 ISECommandBarControl.Execute	method	0p	d268501018	HRESULT	SolidEdgeFramework
 ISECommandBarControl.Help	method	0p	d268501019	HRESULT	SolidEdgeFramework
 ISECommandBarControl.LoadFace	method	1p	d268501020	HRESULT	SolidEdgeFramework
-ISECommandBarControl.Application	prop r	1p	d268500993	IDispatch	SolidEdgeFramework	OUT
-ISECommandBarControl.BeginGroup	prop rw	1p	d268500994	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBarControl.BuiltIn	prop r	1p	d268500995	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBarControl.BuiltInFace	prop rw	1p	d268500996	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBarControl.Caption	prop rw	1p	d268500997	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.DescriptionText	prop rw	1p	d268500998	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.Enabled	prop rw	1p	d268500999	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBarControl.FaceId	prop rw	1p	d268501000	int	SolidEdgeFramework	OUT
-ISECommandBarControl.Height	prop r	1p	d268501001	int	SolidEdgeFramework	OUT
-ISECommandBarControl.HelpContextId	prop rw	1p	d268501002	int	SolidEdgeFramework	OUT
-ISECommandBarControl.HelpFile	prop rw	1p	d268501003	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.Id	prop r	1p	d268501004	int	SolidEdgeFramework	OUT
-ISECommandBarControl.Index	prop r	1p	d268501005	int	SolidEdgeFramework	OUT
-ISECommandBarControl.Left	prop r	1p	d268501006	int	SolidEdgeFramework	OUT
-ISECommandBarControl.OnAction	prop rw	1p	d268501007	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.ParameterText	prop rw	1p	d268501008	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.Parent	prop r	1p	d268501009	CommandBar	SolidEdgeFramework	OUT
-ISECommandBarControl.ShortcutText	prop rw	1p	d268501010	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.Tag	prop rw	1p	d268501011	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.TooltipText	prop rw	1p	d268501012	BSTR	SolidEdgeFramework	OUT
-ISECommandBarControl.Top	prop r	1p	d268501013	int	SolidEdgeFramework	OUT
-ISECommandBarControl.Type	prop r	1p	d268501014	SeControlType	SolidEdgeFramework	OUT
-ISECommandBarControl.Visible	prop rw	1p	d268501015	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandBarControl.Width	prop r	1p	d268501016	int	SolidEdgeFramework	OUT
+ISECommandBarControl.Application	prop r	0p	d268500993	IDispatch	SolidEdgeFramework
+ISECommandBarControl.BeginGroup	prop rw	0p	d268500994	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBarControl.BuiltIn	prop r	0p	d268500995	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBarControl.BuiltInFace	prop rw	0p	d268500996	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBarControl.Caption	prop rw	0p	d268500997	BSTR	SolidEdgeFramework
+ISECommandBarControl.DescriptionText	prop rw	0p	d268500998	BSTR	SolidEdgeFramework
+ISECommandBarControl.Enabled	prop rw	0p	d268500999	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBarControl.FaceId	prop rw	0p	d268501000	int	SolidEdgeFramework
+ISECommandBarControl.Height	prop r	0p	d268501001	int	SolidEdgeFramework
+ISECommandBarControl.HelpContextId	prop rw	0p	d268501002	int	SolidEdgeFramework
+ISECommandBarControl.HelpFile	prop rw	0p	d268501003	BSTR	SolidEdgeFramework
+ISECommandBarControl.Id	prop r	0p	d268501004	int	SolidEdgeFramework
+ISECommandBarControl.Index	prop r	0p	d268501005	int	SolidEdgeFramework
+ISECommandBarControl.Left	prop r	0p	d268501006	int	SolidEdgeFramework
+ISECommandBarControl.OnAction	prop rw	0p	d268501007	BSTR	SolidEdgeFramework
+ISECommandBarControl.ParameterText	prop rw	0p	d268501008	BSTR	SolidEdgeFramework
+ISECommandBarControl.Parent	prop r	0p	d268501009	CommandBar	SolidEdgeFramework
+ISECommandBarControl.ShortcutText	prop rw	0p	d268501010	BSTR	SolidEdgeFramework
+ISECommandBarControl.Tag	prop rw	0p	d268501011	BSTR	SolidEdgeFramework
+ISECommandBarControl.TooltipText	prop rw	0p	d268501012	BSTR	SolidEdgeFramework
+ISECommandBarControl.Top	prop r	0p	d268501013	int	SolidEdgeFramework
+ISECommandBarControl.Type	prop r	0p	d268501014	SeControlType	SolidEdgeFramework
+ISECommandBarControl.Visible	prop rw	0p	d268501015	VARIANT_BOOL	SolidEdgeFramework
+ISECommandBarControl.Width	prop r	0p	d268501016	int	SolidEdgeFramework
 Accelerators.Item	method	1p	d0	Accelerator*	SolidEdgeFramework
 Accelerators.Count	prop r	0p	d5	int	SolidEdgeFramework
 Accelerators.Parent	prop r	0p	d4	IDispatch	SolidEdgeFramework
 Accelerators._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISEAccelerators.Item	method	2p	d0	Accelerator	SolidEdgeFramework	OUT
-ISEAccelerators.Count	prop r	1p	d5	int	SolidEdgeFramework	OUT
-ISEAccelerators.Parent	prop r	1p	d4	IDispatch	SolidEdgeFramework	OUT
-ISEAccelerators._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISEAccelerators.Item	method	1p	d0	Accelerator	SolidEdgeFramework
+ISEAccelerators.Count	prop r	0p	d5	int	SolidEdgeFramework
+ISEAccelerators.Parent	prop r	0p	d4	IDispatch	SolidEdgeFramework
+ISEAccelerators._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 Accelerator.Item	method	1p	d0	KeyBinding*	SolidEdgeFramework
 Accelerator.Reset	method	0p	d10	void	SolidEdgeFramework
 Accelerator.Remove	method	1p	d11	void	SolidEdgeFramework
@@ -5966,42 +5968,42 @@ Accelerator.Count	prop r	0p	d5	int	SolidEdgeFramework
 Accelerator.Parent	prop r	0p	d4	IDispatch	SolidEdgeFramework
 Accelerator._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 Accelerator.Type	prop r	0p	d15	AcceleratorTypeConstants	SolidEdgeFramework
-ISEAccelerator.Item	method	2p	d0	KeyBinding	SolidEdgeFramework	OUT
+ISEAccelerator.Item	method	1p	d0	KeyBinding	SolidEdgeFramework
 ISEAccelerator.Reset	method	0p	d10	HRESULT	SolidEdgeFramework
 ISEAccelerator.Remove	method	1p	d11	HRESULT	SolidEdgeFramework
-ISEAccelerator.Add	method	3p	d12	KeyBinding	SolidEdgeFramework	OUT
-ISEAccelerator.KeyBinding	method	2p	d13	KeyBinding	SolidEdgeFramework	OUT
-ISEAccelerator.BuildKeyCode	method	3p	d14	int	SolidEdgeFramework	OUT
-ISEAccelerator.Count	prop r	1p	d5	int	SolidEdgeFramework	OUT
-ISEAccelerator.Parent	prop r	1p	d4	IDispatch	SolidEdgeFramework	OUT
-ISEAccelerator._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
-ISEAccelerator.Type	prop r	1p	d15	AcceleratorTypeConstants	SolidEdgeFramework	OUT
+ISEAccelerator.Add	method	2p	d12	KeyBinding	SolidEdgeFramework
+ISEAccelerator.KeyBinding	method	1p	d13	KeyBinding	SolidEdgeFramework
+ISEAccelerator.BuildKeyCode	method	2p	d14	int	SolidEdgeFramework
+ISEAccelerator.Count	prop r	0p	d5	int	SolidEdgeFramework
+ISEAccelerator.Parent	prop r	0p	d4	IDispatch	SolidEdgeFramework
+ISEAccelerator._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
+ISEAccelerator.Type	prop r	0p	d15	AcceleratorTypeConstants	SolidEdgeFramework
 KeyBinding.Parent	prop r	0p	d10	IDispatch	SolidEdgeFramework
 KeyBinding.CommandID	prop r	0p	d11	int	SolidEdgeFramework
 KeyBinding.CommandString	prop r	0p	d12	BSTR	SolidEdgeFramework
 KeyBinding.KeyString	prop r	0p	d13	BSTR	SolidEdgeFramework
 KeyBinding.KeyCode	prop r	0p	d14	int	SolidEdgeFramework
-ISEKeyBinding.Parent	prop r	1p	d10	IDispatch	SolidEdgeFramework	OUT
-ISEKeyBinding.CommandID	prop r	1p	d11	int	SolidEdgeFramework	OUT
-ISEKeyBinding.CommandString	prop r	1p	d12	BSTR	SolidEdgeFramework	OUT
-ISEKeyBinding.KeyString	prop r	1p	d13	BSTR	SolidEdgeFramework	OUT
-ISEKeyBinding.KeyCode	prop r	1p	d14	int	SolidEdgeFramework	OUT
+ISEKeyBinding.Parent	prop r	0p	d10	IDispatch	SolidEdgeFramework
+ISEKeyBinding.CommandID	prop r	0p	d11	int	SolidEdgeFramework
+ISEKeyBinding.CommandString	prop r	0p	d12	BSTR	SolidEdgeFramework
+ISEKeyBinding.KeyString	prop r	0p	d13	BSTR	SolidEdgeFramework
+ISEKeyBinding.KeyCode	prop r	0p	d14	int	SolidEdgeFramework
 CommandCategories.Item	method	1p	d0	CommandCategory*	SolidEdgeFramework
 CommandCategories.Parent	prop r	0p	d1	IDispatch	SolidEdgeFramework
 CommandCategories.Count	prop r	0p	d2	int	SolidEdgeFramework
 CommandCategories._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISECommandCategories.Item	method	2p	d0	CommandCategory	SolidEdgeFramework	OUT
-ISECommandCategories.Parent	prop r	1p	d1	IDispatch	SolidEdgeFramework	OUT
-ISECommandCategories.Count	prop r	1p	d2	int	SolidEdgeFramework	OUT
-ISECommandCategories._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISECommandCategories.Item	method	1p	d0	CommandCategory	SolidEdgeFramework
+ISECommandCategories.Parent	prop r	0p	d1	IDispatch	SolidEdgeFramework
+ISECommandCategories.Count	prop r	0p	d2	int	SolidEdgeFramework
+ISECommandCategories._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 CommandCategory.Item	method	1p	d0	CommandInfo*	SolidEdgeFramework
 CommandCategory.Caption	prop r	0p	d1	BSTR	SolidEdgeFramework
 CommandCategory.Count	prop r	0p	d2	int	SolidEdgeFramework
 CommandCategory._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISECommandCategory.Item	method	2p	d0	CommandInfo	SolidEdgeFramework	OUT
-ISECommandCategory.Caption	prop r	1p	d1	BSTR	SolidEdgeFramework	OUT
-ISECommandCategory.Count	prop r	1p	d2	int	SolidEdgeFramework	OUT
-ISECommandCategory._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISECommandCategory.Item	method	1p	d0	CommandInfo	SolidEdgeFramework
+ISECommandCategory.Caption	prop r	0p	d1	BSTR	SolidEdgeFramework
+ISECommandCategory.Count	prop r	0p	d2	int	SolidEdgeFramework
+ISECommandCategory._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 CommandInfo.SaveImage	method	2p	d7	void	SolidEdgeFramework
 CommandInfo.Caption	prop r	0p	d1	BSTR	SolidEdgeFramework
 CommandInfo.Id	prop r	0p	d2	int	SolidEdgeFramework
@@ -6010,12 +6012,12 @@ CommandInfo.Description	prop r	0p	d4	BSTR	SolidEdgeFramework
 CommandInfo.BuiltIn	prop r	0p	d5	VARIANT_BOOL	SolidEdgeFramework
 CommandInfo.Icon	prop r	0p	d6	int	SolidEdgeFramework
 ISECommandInfo.SaveImage	method	2p	d7	HRESULT	SolidEdgeFramework
-ISECommandInfo.Caption	prop r	1p	d1	BSTR	SolidEdgeFramework	OUT
-ISECommandInfo.Id	prop r	1p	d2	int	SolidEdgeFramework	OUT
-ISECommandInfo.Tooltip	prop r	1p	d3	BSTR	SolidEdgeFramework	OUT
-ISECommandInfo.Description	prop r	1p	d4	BSTR	SolidEdgeFramework	OUT
-ISECommandInfo.BuiltIn	prop r	1p	d5	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommandInfo.Icon	prop r	1p	d6	int	SolidEdgeFramework	OUT
+ISECommandInfo.Caption	prop r	0p	d1	BSTR	SolidEdgeFramework
+ISECommandInfo.Id	prop r	0p	d2	int	SolidEdgeFramework
+ISECommandInfo.Tooltip	prop r	0p	d3	BSTR	SolidEdgeFramework
+ISECommandInfo.Description	prop r	0p	d4	BSTR	SolidEdgeFramework
+ISECommandInfo.BuiltIn	prop r	0p	d5	VARIANT_BOOL	SolidEdgeFramework
+ISECommandInfo.Icon	prop r	0p	d6	int	SolidEdgeFramework
 Windows.Item	method	1p	d0	IDispatch	SolidEdgeFramework
 Windows.Application	prop r	0p	d1	Application*	SolidEdgeFramework
 Windows.Count	prop r	0p	d3	int	SolidEdgeFramework
@@ -6076,11 +6078,11 @@ DISECommand.Done	prop rw	0p	d1610678274	VARIANT_BOOL	SolidEdgeFramework
 DISECommand.OnEditOwnerChange	prop rw	0p	d1610678276	int	SolidEdgeFramework
 DISECommand.OnEnvironmentChange	prop rw	0p	d1610678278	int	SolidEdgeFramework
 ISECommand.Start	method	0p	d1610678280	HRESULT	SolidEdgeFramework
-ISECommand.Mouse	prop r	1p	d1610678272	Mouse	SolidEdgeFramework	OUT
-ISECommand.Window	prop r	1p	d1610678273	CommandWindow	SolidEdgeFramework	OUT
-ISECommand.Done	prop rw	1p	d1610678274	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISECommand.OnEditOwnerChange	prop rw	1p	d1610678276	int	SolidEdgeFramework	OUT
-ISECommand.OnEnvironmentChange	prop rw	1p	d1610678278	int	SolidEdgeFramework	OUT
+ISECommand.Mouse	prop r	0p	d1610678272	Mouse	SolidEdgeFramework
+ISECommand.Window	prop r	0p	d1610678273	CommandWindow	SolidEdgeFramework
+ISECommand.Done	prop rw	0p	d1610678274	VARIANT_BOOL	SolidEdgeFramework
+ISECommand.OnEditOwnerChange	prop rw	0p	d1610678276	int	SolidEdgeFramework
+ISECommand.OnEnvironmentChange	prop rw	0p	d1610678278	int	SolidEdgeFramework
 DISEMouse.ClearLocateFilter	method	0p	d1610678311	void	SolidEdgeFramework
 DISEMouse.AddToLocateFilter	method	1p	d1610678312	void	SolidEdgeFramework
 DISEMouse.PointOnGraphic	method	4p	d1610743808	void	SolidEdgeFramework	OUT
@@ -6119,44 +6121,44 @@ DISEMouse.PauseLocate	prop rw	0p	d1610678309	int	SolidEdgeFramework
 DISEMouse.InterDocumentLocate	prop rw	0p	d1610743809	VARIANT_BOOL	SolidEdgeFramework
 DISEMouse.LocateFrontToBack	prop rw	0p	d1610809344	VARIANT_BOOL	SolidEdgeFramework
 DISEMouse.PathfinderLocate	prop rw	0p	d1610874880	VARIANT_BOOL	SolidEdgeFramework
-ISEMouseEx3.PathfinderLocate	prop rw	1p	d1610874880	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISEMouseEx2.LocateFrontToBack	prop rw	1p	d1610809344	VARIANT_BOOL	SolidEdgeFramework	OUT
+ISEMouseEx3.PathfinderLocate	prop rw	0p	d1610874880	VARIANT_BOOL	SolidEdgeFramework
+ISEMouseEx2.LocateFrontToBack	prop rw	0p	d1610809344	VARIANT_BOOL	SolidEdgeFramework
 ISEMouseEx.PointOnGraphic	method	4p	d1610743808	HRESULT	SolidEdgeFramework	OUT
-ISEMouseEx.InterDocumentLocate	prop rw	1p	d1610743809	VARIANT_BOOL	SolidEdgeFramework	OUT
+ISEMouseEx.InterDocumentLocate	prop rw	0p	d1610743809	VARIANT_BOOL	SolidEdgeFramework
 ISEMouse.ClearLocateFilter	method	0p	d1610678311	HRESULT	SolidEdgeFramework
 ISEMouse.AddToLocateFilter	method	1p	d1610678312	HRESULT	SolidEdgeFramework
-ISEMouse.ScaleMode	prop rw	1p	d1610678272	int	SolidEdgeFramework	OUT
-ISEMouse.EnabledMove	prop rw	1p	d1610678274	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISEMouse.LastEventWindow	prop r	1p	d1610678276	IDispatch	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventWindow	prop r	1p	d1610678277	IDispatch	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventWindow	prop r	1p	d1610678278	IDispatch	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventWindow	prop r	1p	d1610678279	IDispatch	SolidEdgeFramework	OUT
-ISEMouse.LastEventShift	prop r	1p	d1610678280	short	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventShift	prop r	1p	d1610678281	short	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventShift	prop r	1p	d1610678282	short	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventShift	prop r	1p	d1610678283	short	SolidEdgeFramework	OUT
-ISEMouse.LastEventButton	prop r	1p	d1610678284	short	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventButton	prop r	1p	d1610678285	short	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventButton	prop r	1p	d1610678286	short	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventButton	prop r	1p	d1610678287	short	SolidEdgeFramework	OUT
-ISEMouse.LastEventX	prop r	1p	d1610678288	double	SolidEdgeFramework	OUT
-ISEMouse.LastEventY	prop r	1p	d1610678289	double	SolidEdgeFramework	OUT
-ISEMouse.LastEventZ	prop r	1p	d1610678290	double	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventX	prop r	1p	d1610678291	double	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventY	prop r	1p	d1610678292	double	SolidEdgeFramework	OUT
-ISEMouse.LastUpEventZ	prop r	1p	d1610678293	double	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventX	prop r	1p	d1610678294	double	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventY	prop r	1p	d1610678295	double	SolidEdgeFramework	OUT
-ISEMouse.LastDownEventZ	prop r	1p	d1610678296	double	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventX	prop r	1p	d1610678297	double	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventY	prop r	1p	d1610678298	double	SolidEdgeFramework	OUT
-ISEMouse.LastMoveEventZ	prop r	1p	d1610678299	double	SolidEdgeFramework	OUT
-ISEMouse.WindowTypes	prop rw	1p	d1610678300	int	SolidEdgeFramework	OUT
-ISEMouse.LastEventType	prop r	1p	d1610678302	int	SolidEdgeFramework	OUT
-ISEMouse.EnabledDrag	prop rw	1p	d1610678303	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISEMouse.LocateMode	prop rw	1p	d1610678305	int	SolidEdgeFramework	OUT
-ISEMouse.DynamicsMode	prop rw	1p	d1610678307	int	SolidEdgeFramework	OUT
-ISEMouse.PauseLocate	prop rw	1p	d1610678309	int	SolidEdgeFramework	OUT
+ISEMouse.ScaleMode	prop rw	0p	d1610678272	int	SolidEdgeFramework
+ISEMouse.EnabledMove	prop rw	0p	d1610678274	VARIANT_BOOL	SolidEdgeFramework
+ISEMouse.LastEventWindow	prop r	0p	d1610678276	IDispatch	SolidEdgeFramework
+ISEMouse.LastUpEventWindow	prop r	0p	d1610678277	IDispatch	SolidEdgeFramework
+ISEMouse.LastDownEventWindow	prop r	0p	d1610678278	IDispatch	SolidEdgeFramework
+ISEMouse.LastMoveEventWindow	prop r	0p	d1610678279	IDispatch	SolidEdgeFramework
+ISEMouse.LastEventShift	prop r	0p	d1610678280	short	SolidEdgeFramework
+ISEMouse.LastUpEventShift	prop r	0p	d1610678281	short	SolidEdgeFramework
+ISEMouse.LastDownEventShift	prop r	0p	d1610678282	short	SolidEdgeFramework
+ISEMouse.LastMoveEventShift	prop r	0p	d1610678283	short	SolidEdgeFramework
+ISEMouse.LastEventButton	prop r	0p	d1610678284	short	SolidEdgeFramework
+ISEMouse.LastUpEventButton	prop r	0p	d1610678285	short	SolidEdgeFramework
+ISEMouse.LastDownEventButton	prop r	0p	d1610678286	short	SolidEdgeFramework
+ISEMouse.LastMoveEventButton	prop r	0p	d1610678287	short	SolidEdgeFramework
+ISEMouse.LastEventX	prop r	0p	d1610678288	double	SolidEdgeFramework
+ISEMouse.LastEventY	prop r	0p	d1610678289	double	SolidEdgeFramework
+ISEMouse.LastEventZ	prop r	0p	d1610678290	double	SolidEdgeFramework
+ISEMouse.LastUpEventX	prop r	0p	d1610678291	double	SolidEdgeFramework
+ISEMouse.LastUpEventY	prop r	0p	d1610678292	double	SolidEdgeFramework
+ISEMouse.LastUpEventZ	prop r	0p	d1610678293	double	SolidEdgeFramework
+ISEMouse.LastDownEventX	prop r	0p	d1610678294	double	SolidEdgeFramework
+ISEMouse.LastDownEventY	prop r	0p	d1610678295	double	SolidEdgeFramework
+ISEMouse.LastDownEventZ	prop r	0p	d1610678296	double	SolidEdgeFramework
+ISEMouse.LastMoveEventX	prop r	0p	d1610678297	double	SolidEdgeFramework
+ISEMouse.LastMoveEventY	prop r	0p	d1610678298	double	SolidEdgeFramework
+ISEMouse.LastMoveEventZ	prop r	0p	d1610678299	double	SolidEdgeFramework
+ISEMouse.WindowTypes	prop rw	0p	d1610678300	int	SolidEdgeFramework
+ISEMouse.LastEventType	prop r	0p	d1610678302	int	SolidEdgeFramework
+ISEMouse.EnabledDrag	prop rw	0p	d1610678303	VARIANT_BOOL	SolidEdgeFramework
+ISEMouse.LocateMode	prop rw	0p	d1610678305	int	SolidEdgeFramework
+ISEMouse.DynamicsMode	prop rw	0p	d1610678307	int	SolidEdgeFramework
+ISEMouse.PauseLocate	prop rw	0p	d1610678309	int	SolidEdgeFramework
 DISEMouseEvents.MouseDown	method	8p	d1	void	SolidEdgeFramework
 DISEMouseEvents.MouseUp	method	8p	d2	void	SolidEdgeFramework
 DISEMouseEvents.MouseMove	method	8p	d3	void	SolidEdgeFramework
@@ -6170,7 +6172,7 @@ ISEMouseEvents.MouseClick	method	8p	d1610678275	HRESULT	SolidEdgeFramework
 ISEMouseEvents.MouseDblClick	method	8p	d1610678276	HRESULT	SolidEdgeFramework
 ISEMouseEvents.MouseDrag	method	9p	d1610678277	HRESULT	SolidEdgeFramework
 DISECommandWindowEvents.WindowProc	method	6p	d1	void	SolidEdgeFramework	OUT
-ISECommandWindowEvents.WindowProc	method	6p	d1	LONG_PTR	SolidEdgeFramework	OUT
+ISECommandWindowEvents.WindowProc	method	5p	d1	LONG_PTR	SolidEdgeFramework
 DISECommandEvents.Activate	method	0p	d1	void	SolidEdgeFramework
 DISECommandEvents.Deactivate	method	0p	d2	void	SolidEdgeFramework
 DISECommandEvents.Terminate	method	0p	d3	void	SolidEdgeFramework
@@ -6190,11 +6192,11 @@ AddIns.Update	method	0p	d4	void	SolidEdgeFramework
 AddIns.Application	prop r	0p	d2	IDispatch	SolidEdgeFramework
 AddIns.Count	prop r	0p	d3	int	SolidEdgeFramework
 AddIns._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
-ISEAddIns.Item	method	2p	d0	AddIn	SolidEdgeFramework	OUT
+ISEAddIns.Item	method	1p	d0	AddIn	SolidEdgeFramework
 ISEAddIns.Update	method	0p	d4	HRESULT	SolidEdgeFramework
-ISEAddIns.Application	prop r	1p	d2	IDispatch	SolidEdgeFramework	OUT
-ISEAddIns.Count	prop r	1p	d3	int	SolidEdgeFramework	OUT
-ISEAddIns._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeFramework	OUT
+ISEAddIns.Application	prop r	0p	d2	IDispatch	SolidEdgeFramework
+ISEAddIns.Count	prop r	0p	d3	int	SolidEdgeFramework
+ISEAddIns._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeFramework
 AddIn.SetAddInInfo	method	10p	d9	void	SolidEdgeFramework	OUT
 AddIn.AddCommand	method	3p	d10	int	SolidEdgeFramework
 AddIn.AddCommandBarButton	method	3p	d11	CommandBarButton*	SolidEdgeFramework
@@ -6208,17 +6210,17 @@ AddIn.Object	prop rw	0p	d6	IDispatch	SolidEdgeFramework
 AddIn.ProgID	prop r	0p	d7	BSTR	SolidEdgeFramework
 AddIn.Visible	prop rw	0p	d8	VARIANT_BOOL	SolidEdgeFramework
 ISEAddIn.SetAddInInfo	method	10p	d9	HRESULT	SolidEdgeFramework	OUT
-ISEAddIn.AddCommand	method	4p	d10	int	SolidEdgeFramework	OUT
-ISEAddIn.AddCommandBarButton	method	4p	d11	CommandBarButton	SolidEdgeFramework	OUT
-ISEAddIn.Application	prop r	1p	d1	IDispatch	SolidEdgeFramework	OUT
-ISEAddIn.AddInEvents	prop r	1p	d268632066	AddInEvents	SolidEdgeFramework	OUT
-ISEAddIn.Connect	prop rw	1p	d2	VARIANT_BOOL	SolidEdgeFramework	OUT
-ISEAddIn.Description	prop rw	1p	d3	BSTR	SolidEdgeFramework	OUT
-ISEAddIn.GUID	prop r	1p	d4	BSTR	SolidEdgeFramework	OUT
-ISEAddIn.GuiVersion	prop rw	1p	d5	int	SolidEdgeFramework	OUT
-ISEAddIn.Object	prop rw	1p	d6	IDispatch	SolidEdgeFramework	OUT
-ISEAddIn.ProgID	prop r	1p	d7	BSTR	SolidEdgeFramework	OUT
-ISEAddIn.Visible	prop rw	1p	d8	VARIANT_BOOL	SolidEdgeFramework	OUT
+ISEAddIn.AddCommand	method	3p	d10	int	SolidEdgeFramework
+ISEAddIn.AddCommandBarButton	method	3p	d11	CommandBarButton	SolidEdgeFramework
+ISEAddIn.Application	prop r	0p	d1	IDispatch	SolidEdgeFramework
+ISEAddIn.AddInEvents	prop r	0p	d268632066	AddInEvents	SolidEdgeFramework
+ISEAddIn.Connect	prop rw	0p	d2	VARIANT_BOOL	SolidEdgeFramework
+ISEAddIn.Description	prop rw	0p	d3	BSTR	SolidEdgeFramework
+ISEAddIn.GUID	prop r	0p	d4	BSTR	SolidEdgeFramework
+ISEAddIn.GuiVersion	prop rw	0p	d5	int	SolidEdgeFramework
+ISEAddIn.Object	prop rw	0p	d6	IDispatch	SolidEdgeFramework
+ISEAddIn.ProgID	prop r	0p	d7	BSTR	SolidEdgeFramework
+ISEAddIn.Visible	prop rw	0p	d8	VARIANT_BOOL	SolidEdgeFramework
 ISEAddInEvents.OnCommand	method	1p	d1610678272	HRESULT	SolidEdgeFramework
 ISEAddInEvents.OnCommandHelp	method	3p	d1610678273	HRESULT	SolidEdgeFramework
 ISEAddInEvents.OnCommandUpdateUI	method	4p	d1610678274	HRESULT	SolidEdgeFramework	OUT
@@ -6256,9 +6258,9 @@ CommandBarButton.Width	prop r	0p	d268501016	int	SolidEdgeFramework
 CommandBarButton.CommandBarButtonEvents	prop r	0p	d268632066	CommandBarButtonEvents*	SolidEdgeFramework
 CommandBarButton.State	prop rw	0p	d268632070	SeButtonState	SolidEdgeFramework
 CommandBarButton.Style	prop rw	0p	d268632071	SeButtonStyle	SolidEdgeFramework
-ISECommandBarButton.CommandBarButtonEvents	prop r	1p	d268632066	CommandBarButtonEvents	SolidEdgeFramework	OUT
-ISECommandBarButton.State	prop rw	1p	d268632070	SeButtonState	SolidEdgeFramework	OUT
-ISECommandBarButton.Style	prop rw	1p	d268632071	SeButtonStyle	SolidEdgeFramework	OUT
+ISECommandBarButton.CommandBarButtonEvents	prop r	0p	d268632066	CommandBarButtonEvents	SolidEdgeFramework
+ISECommandBarButton.State	prop rw	0p	d268632070	SeButtonState	SolidEdgeFramework
+ISECommandBarButton.Style	prop rw	0p	d268632071	SeButtonStyle	SolidEdgeFramework
 ISECommandBarButtonEvents.Click	method	0p	d1610678272	HRESULT	SolidEdgeFramework
 ISECommandBarButtonEvents.Help	method	2p	d1610678273	HRESULT	SolidEdgeFramework
 ISECommandBarButtonEvents.UpdateUI	method	0p	d1610678274	HRESULT	SolidEdgeFramework
@@ -6843,8 +6845,8 @@ CommandBarPopup.Visible	prop rw	0p	d268501015	VARIANT_BOOL	SolidEdgeFramework
 CommandBarPopup.Width	prop r	0p	d268501016	int	SolidEdgeFramework
 CommandBarPopup.CommandBar	prop r	0p	d268566529	CommandBar*	SolidEdgeFramework
 CommandBarPopup.Controls	prop r	0p	d268566530	CommandBarControls*	SolidEdgeFramework
-ISECommandBarPopup.CommandBar	prop r	1p	d268566529	CommandBar	SolidEdgeFramework	OUT
-ISECommandBarPopup.Controls	prop r	1p	d268566530	CommandBarControls	SolidEdgeFramework	OUT
+ISECommandBarPopup.CommandBar	prop r	0p	d268566529	CommandBar	SolidEdgeFramework
+ISECommandBarPopup.Controls	prop r	0p	d268566530	CommandBarControls	SolidEdgeFramework
 DISEBendTableEvents.BendTableStart	method	0p	d1	HRESULT	SolidEdgeFramework
 DISEBendTableEvents.BendTableEnd	method	0p	d2	HRESULT	SolidEdgeFramework
 DISEBendTableEvents.BendSelect	method	2p	d3	HRESULT	SolidEdgeFramework
@@ -6934,7 +6936,7 @@ DISEDocumentEvents.BeforeClose	method	0p	d1	void	SolidEdgeFramework
 DISEDocumentEvents.BeforeSave	method	0p	d2	void	SolidEdgeFramework
 DISEDocumentEvents.AfterSave	method	0p	d3	void	SolidEdgeFramework
 DISEDocumentEvents.SelectSetChanged	method	1p	d4	void	SolidEdgeFramework
-ISECommandInfoEx.imageID	prop r	1p	d8	int	SolidEdgeFramework	OUT
+ISECommandInfoEx.imageID	prop r	0p	d8	int	SolidEdgeFramework
 ISEAssemblyPhysicalPropertiesChangeEvents.OnAfterAssemblyPhysicalPropertiesChange	method	1p	d1	HRESULT	SolidEdgeFramework
 ISEAssemblyPhysicalPropertiesChangeEvents.OnBeforeAssemblyPhysicalPropertiesChange	method	1p	d2	HRESULT	SolidEdgeFramework
 DISEAssemblyPhysicalPropertiesChangeEvents.OnAfterAssemblyPhysicalPropertiesChange	method	1p	d1	void	SolidEdgeFramework
@@ -6954,24 +6956,24 @@ DISEAddInEventsEx2.OnCommandHelp	method	3p	d2	void	SolidEdgeFramework
 DISEAddInEventsEx2.OnCommandUpdateUI	method	9p	d3	void	SolidEdgeFramework	OUT
 DISEAddInEventsEx2.OnCommandOnLineHelp	method	3p	d4	void	SolidEdgeFramework	OUT
 ISEAddInEx.SetAddInInfoEx	method	10p	d12	HRESULT	SolidEdgeFramework	OUT
-ISEAddInEx.AddInEdgeBarEvents	prop r	1p	d13	AddInEdgeBarEvents	SolidEdgeFramework	OUT
+ISEAddInEx.AddInEdgeBarEvents	prop r	0p	d13	AddInEdgeBarEvents	SolidEdgeFramework
 ISEAddInEx2.SetAddInInfoEx2	method	11p	d14	HRESULT	SolidEdgeFramework	OUT
 ISEAddInSaveAsTranslatorEvents.OnOptions	method	2p	d1610678272	HRESULT	SolidEdgeFramework
 ISEAddInSaveAsTranslatorEvents.OnOptionsUpdateUI	method	3p	d1610678273	HRESULT	SolidEdgeFramework	OUT
 ISEAddInSaveAsTranslatorEvents.OnSaveAs	method	3p	d1610678274	HRESULT	SolidEdgeFramework	OUT
 ISEAddInSaveAsTranslator.SetSaveAsTranlatorInfo	method	2p	d15	HRESULT	SolidEdgeFramework
-ISEAddInSaveAsTranslator.AddInSaveAsTranslatorEvents	prop r	1p	d1	AddInSaveAsTranslatorEvents	SolidEdgeFramework	OUT
+ISEAddInSaveAsTranslator.AddInSaveAsTranslatorEvents	prop r	0p	d1	AddInSaveAsTranslatorEvents	SolidEdgeFramework
 ISolidEdgeAddIn.OnConnection	method	3p	d1610678272	HRESULT	SolidEdgeFramework
 ISolidEdgeAddIn.OnConnectToEnvironment	method	3p	d1610678273	HRESULT	SolidEdgeFramework
 ISolidEdgeAddIn.OnDisconnection	method	1p	d1610678274	HRESULT	SolidEdgeFramework
-ISolidEdgeBar.AddPage	method	6p	d1610678272	int	SolidEdgeFramework	OUT
+ISolidEdgeBar.AddPage	method	5p	d1610678272	int	SolidEdgeFramework
 ISolidEdgeBar.RemovePage	method	3p	d1610678273	HRESULT	SolidEdgeFramework
 ISolidEdgeBar.SetActivePage	method	3p	d1610678274	HRESULT	SolidEdgeFramework
-ISolidEdgeBarEx.AddPageEx	method	6p	d1610743808	int	SolidEdgeFramework	OUT
-ISolidEdgeBarEx2.AddPageEx2	method	12p	d1610809344	int	SolidEdgeFramework	OUT
+ISolidEdgeBarEx.AddPageEx	method	5p	d1610743808	int	SolidEdgeFramework
+ISolidEdgeBarEx2.AddPageEx2	method	11p	d1610809344	int	SolidEdgeFramework
 ISolidEdgeBarEx2.RemovePageEx2	method	4p	d1610809345	HRESULT	SolidEdgeFramework
 ISolidEdgeBarEx2.SetActivePageEx2	method	4p	d1610809346	HRESULT	SolidEdgeFramework
-ISolidEdgeRibbonBar.AddRibbon	method	3p	d1610678272	int	SolidEdgeFramework	OUT
+ISolidEdgeRibbonBar.AddRibbon	method	2p	d1610678272	int	SolidEdgeFramework
 ISolidEdgeRibbonBar.ShowRibbon	method	0p	d1610678273	HRESULT	SolidEdgeFramework
 ISolidEdgeRibbonBar.HideRibbon	method	0p	d1610678274	HRESULT	SolidEdgeFramework
 ISolidEdgeRibbonBar.RemoveRibbon	method	0p	d1610678275	HRESULT	SolidEdgeFramework
@@ -6980,17 +6982,17 @@ ISolidEdgeRibbonBar.SetCurrentFocus	method	0p	d1610678277	HRESULT	SolidEdgeFrame
 ISolidEdgeRibbonBar.GetCurrentFocus	method	1p	d1610678278	HRESULT	SolidEdgeFramework	OUT
 ISolidEdgeRibbonBar.NextFocus	method	0p	d1610678279	HRESULT	SolidEdgeFramework
 ISolidEdgeRibbonBar.SetAccelerators	method	1p	d1610678280	HRESULT	SolidEdgeFramework
-ISolidEdgeRibbonBarEx.AddRibbonEx	method	3p	d1610743808	int	SolidEdgeFramework	OUT
-ISolidEdgeCommandBar.AddGroup	method	9p	d1610678272	int	SolidEdgeFramework	OUT
+ISolidEdgeRibbonBarEx.AddRibbonEx	method	2p	d1610743808	int	SolidEdgeFramework
+ISolidEdgeCommandBar.AddGroup	method	8p	d1610678272	int	SolidEdgeFramework
 ISolidEdgeCommandBar.AddCommandBarHeader	method	4p	d1610678273	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.SetCommandBarHeaderText	method	2p	d1610678274	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.RemoveGroup	method	2p	d1610678275	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.ShowGroup	method	2p	d1610678276	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.HideGroup	method	2p	d1610678277	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.EnableGroup	method	3p	d1610678278	HRESULT	SolidEdgeFramework
-ISolidEdgeCommandBar.IsGroupEnabled	method	2p	d1610678279	VARIANT_BOOL	SolidEdgeFramework	OUT
+ISolidEdgeCommandBar.IsGroupEnabled	method	1p	d1610678279	VARIANT_BOOL	SolidEdgeFramework
 ISolidEdgeCommandBar.ExpandGroup	method	3p	d1610678280	HRESULT	SolidEdgeFramework
-ISolidEdgeCommandBar.IsGroupExpanded	method	2p	d1610678281	VARIANT_BOOL	SolidEdgeFramework	OUT
+ISolidEdgeCommandBar.IsGroupExpanded	method	1p	d1610678281	VARIANT_BOOL	SolidEdgeFramework
 ISolidEdgeCommandBar.EnsureVisible	method	2p	d1610678282	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.ShowGroups	method	0p	d1610678283	HRESULT	SolidEdgeFramework
 ISolidEdgeCommandBar.HideGroups	method	0p	d1610678284	HRESULT	SolidEdgeFramework
@@ -11178,27 +11180,27 @@ CurveBody.CurveVertices	prop r	0p	d16	CurveVertices*	SolidEdgeGeometry
 _IDMDCurveBody.GetRange	method	2p	d9	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurveBody.GetExactRange	method	2p	d15	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurveBody.GetReferenceKey	method	2p	d12	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Application	prop r	1p	d3	Application	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Parent	prop r	1p	d4	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurveBody.CurvePaths	prop r	1p	d5	CurvePaths	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Curves	prop r	1p	d6	Curves	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Document	prop r	1p	d7	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurveBody.HasArea	prop r	1p	d8	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Area	prop r	1p	d10	double	SolidEdgeGeometry	OUT
-_IDMDCurveBody.GeometryForm	prop r	1p	d11	int	SolidEdgeGeometry	OUT
-_IDMDCurveBody.UpdatesCounter	prop r	1p	d13	int	SolidEdgeGeometry	OUT
-_IDMDCurveBody.Type	prop r	1p	d14	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDCurveBody.CurveVertices	prop r	1p	d16	CurveVertices	SolidEdgeGeometry	OUT
+_IDMDCurveBody.Application	prop r	0p	d3	Application	SolidEdgeGeometry
+_IDMDCurveBody.Parent	prop r	0p	d4	IDispatch	SolidEdgeGeometry
+_IDMDCurveBody.CurvePaths	prop r	0p	d5	CurvePaths	SolidEdgeGeometry
+_IDMDCurveBody.Curves	prop r	0p	d6	Curves	SolidEdgeGeometry
+_IDMDCurveBody.Document	prop r	0p	d7	IDispatch	SolidEdgeGeometry
+_IDMDCurveBody.HasArea	prop r	0p	d8	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurveBody.Area	prop r	0p	d10	double	SolidEdgeGeometry
+_IDMDCurveBody.GeometryForm	prop r	0p	d11	int	SolidEdgeGeometry
+_IDMDCurveBody.UpdatesCounter	prop r	0p	d13	int	SolidEdgeGeometry
+_IDMDCurveBody.Type	prop r	0p	d14	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDCurveBody.CurveVertices	prop r	0p	d16	CurveVertices	SolidEdgeGeometry
 CurvePaths.Item	method	1p	d0	CurvePath*	SolidEdgeGeometry
 CurvePaths.Application	prop r	0p	d21	Application*	SolidEdgeGeometry
 CurvePaths.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
 CurvePaths.Count	prop r	0p	d23	int	SolidEdgeGeometry
 CurvePaths._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
-_IDMDCurvePaths.Item	method	2p	d0	CurvePath	SolidEdgeGeometry	OUT
-_IDMDCurvePaths.Application	prop r	1p	d21	Application	SolidEdgeGeometry	OUT
-_IDMDCurvePaths.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurvePaths.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDCurvePaths._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
+_IDMDCurvePaths.Item	method	1p	d0	CurvePath	SolidEdgeGeometry
+_IDMDCurvePaths.Application	prop r	0p	d21	Application	SolidEdgeGeometry
+_IDMDCurvePaths.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDCurvePaths.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDCurvePaths._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
 CurvePath.GetRange	method	2p	d11	void	SolidEdgeGeometry	OUT
 CurvePath.GetExactRange	method	2p	d14	void	SolidEdgeGeometry	OUT
 CurvePath.Application	prop r	0p	d3	Application*	SolidEdgeGeometry
@@ -11213,26 +11215,26 @@ CurvePath.Area	prop r	0p	d12	double	SolidEdgeGeometry
 CurvePath.Type	prop r	0p	d13	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDCurvePath.GetRange	method	2p	d11	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurvePath.GetExactRange	method	2p	d14	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCurvePath.Application	prop r	1p	d3	Application	SolidEdgeGeometry	OUT
-_IDMDCurvePath.Parent	prop r	1p	d4	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurvePath.Curves	prop r	1p	d5	Curves	SolidEdgeGeometry	OUT
-_IDMDCurvePath.CurveBody	prop r	1p	d6	CurveBody	SolidEdgeGeometry	OUT
-_IDMDCurvePath.IsClosed	prop r	1p	d7	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurvePath.IsVoid	prop r	1p	d8	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurvePath.IsPlanar	prop r	1p	d9	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurvePath.IsPointInside	prop r	2p	d10	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurvePath.Area	prop r	1p	d12	double	SolidEdgeGeometry	OUT
-_IDMDCurvePath.Type	prop r	1p	d13	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDCurvePath.Application	prop r	0p	d3	Application	SolidEdgeGeometry
+_IDMDCurvePath.Parent	prop r	0p	d4	IDispatch	SolidEdgeGeometry
+_IDMDCurvePath.Curves	prop r	0p	d5	Curves	SolidEdgeGeometry
+_IDMDCurvePath.CurveBody	prop r	0p	d6	CurveBody	SolidEdgeGeometry
+_IDMDCurvePath.IsClosed	prop r	0p	d7	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurvePath.IsVoid	prop r	0p	d8	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurvePath.IsPlanar	prop r	0p	d9	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurvePath.IsPointInside	prop r	1p	d10	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurvePath.Area	prop r	0p	d12	double	SolidEdgeGeometry
+_IDMDCurvePath.Type	prop r	0p	d13	GNTTypePropertyConstants	SolidEdgeGeometry
 Curves.Item	method	1p	d0	Curve*	SolidEdgeGeometry
 Curves.Application	prop r	0p	d21	Application*	SolidEdgeGeometry
 Curves.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
 Curves.Count	prop r	0p	d23	int	SolidEdgeGeometry
 Curves._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
-_IDMDCurves.Item	method	2p	d0	Curve	SolidEdgeGeometry	OUT
-_IDMDCurves.Application	prop r	1p	d21	Application	SolidEdgeGeometry	OUT
-_IDMDCurves.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurves.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDCurves._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
+_IDMDCurves.Item	method	1p	d0	Curve	SolidEdgeGeometry
+_IDMDCurves.Application	prop r	0p	d21	Application	SolidEdgeGeometry
+_IDMDCurves.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDCurves.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDCurves._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
 Curve.GetRange	method	2p	d9	void	SolidEdgeGeometry	OUT
 Curve.GetExactRange	method	2p	d25	void	SolidEdgeGeometry	OUT
 Curve.GetEndPoints	method	2p	d10	void	SolidEdgeGeometry	OUT
@@ -11272,27 +11274,27 @@ _IDMDCurve.GetLengthAtParam	method	3p	d18	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurve.GetParamAnomaly	method	2p	d20	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurve.GetReferenceKey	method	2p	d22	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCurve.GetParamAtPointEx	method	6p	d27	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCurve.Application	prop r	1p	d3	Application	SolidEdgeGeometry	OUT
-_IDMDCurve.Parent	prop r	1p	d4	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurve.CurvePath	prop r	1p	d5	CurvePath	SolidEdgeGeometry	OUT
-_IDMDCurve.CurveBody	prop r	1p	d6	CurveBody	SolidEdgeGeometry	OUT
-_IDMDCurve.IsParamReversed	prop r	1p	d7	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCurve.Type	prop r	1p	d8	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDCurve.Continuity	prop r	1p	d19	int	SolidEdgeGeometry	OUT
-_IDMDCurve.GeometryForm	prop r	1p	d21	int	SolidEdgeGeometry	OUT
-_IDMDCurve.UpdatesCounter	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDCurve.Geometry	prop r	1p	d24	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCurve.CurveVertices	prop r	1p	d26	CurveVertices	SolidEdgeGeometry	OUT
+_IDMDCurve.Application	prop r	0p	d3	Application	SolidEdgeGeometry
+_IDMDCurve.Parent	prop r	0p	d4	IDispatch	SolidEdgeGeometry
+_IDMDCurve.CurvePath	prop r	0p	d5	CurvePath	SolidEdgeGeometry
+_IDMDCurve.CurveBody	prop r	0p	d6	CurveBody	SolidEdgeGeometry
+_IDMDCurve.IsParamReversed	prop r	0p	d7	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCurve.Type	prop r	0p	d8	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDCurve.Continuity	prop r	0p	d19	int	SolidEdgeGeometry
+_IDMDCurve.GeometryForm	prop r	0p	d21	int	SolidEdgeGeometry
+_IDMDCurve.UpdatesCounter	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDCurve.Geometry	prop r	0p	d24	IDispatch	SolidEdgeGeometry
+_IDMDCurve.CurveVertices	prop r	0p	d26	CurveVertices	SolidEdgeGeometry
 CurveVertices.Item	method	1p	d0	CurveVertex*	SolidEdgeGeometry
 CurveVertices.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
 CurveVertices.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
 CurveVertices.Count	prop r	0p	d23	int	SolidEdgeGeometry
 CurveVertices._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
-_ISEDCurveVertices.Item	method	2p	d0	CurveVertex	SolidEdgeGeometry	OUT
-_ISEDCurveVertices.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_ISEDCurveVertices.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_ISEDCurveVertices.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_ISEDCurveVertices._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
+_ISEDCurveVertices.Item	method	1p	d0	CurveVertex	SolidEdgeGeometry
+_ISEDCurveVertices.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_ISEDCurveVertices.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_ISEDCurveVertices.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_ISEDCurveVertices._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
 CurveVertex.GetPointData	method	1p	d124	void	SolidEdgeGeometry	OUT
 CurveVertex.GetReferenceKey	method	2p	d126	void	SolidEdgeGeometry	OUT
 CurveVertex.Application	prop r	0p	d121	IDispatch	SolidEdgeGeometry
@@ -11304,52 +11306,52 @@ CurveVertex.Tag	prop r	0p	d137	int	SolidEdgeGeometry
 CurveVertex.Body	prop r	0p	d138	IDispatch	SolidEdgeGeometry
 _ISEDCurveVertex.GetPointData	method	1p	d124	HRESULT	SolidEdgeGeometry	OUT
 _ISEDCurveVertex.GetReferenceKey	method	2p	d126	HRESULT	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.Application	prop r	1p	d121	IDispatch	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.Parent	prop r	1p	d125	IDispatch	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.Type	prop r	1p	d127	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.UpdatesCounter	prop r	1p	d128	int	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.ID	prop r	1p	d136	int	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.Tag	prop r	1p	d137	int	SolidEdgeGeometry	OUT
-_ISEDCurveVertex.Body	prop r	1p	d138	IDispatch	SolidEdgeGeometry	OUT
+_ISEDCurveVertex.Application	prop r	0p	d121	IDispatch	SolidEdgeGeometry
+_ISEDCurveVertex.Parent	prop r	0p	d125	IDispatch	SolidEdgeGeometry
+_ISEDCurveVertex.Type	prop r	0p	d127	GNTTypePropertyConstants	SolidEdgeGeometry
+_ISEDCurveVertex.UpdatesCounter	prop r	0p	d128	int	SolidEdgeGeometry
+_ISEDCurveVertex.ID	prop r	0p	d136	int	SolidEdgeGeometry
+_ISEDCurveVertex.Tag	prop r	0p	d137	int	SolidEdgeGeometry
+_ISEDCurveVertex.Body	prop r	0p	d138	IDispatch	SolidEdgeGeometry
 _IDMDBody.GetFacetData	method	8p	d56	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.GetRange	method	2p	d58	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.GetExactRange	method	2p	d129	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.ComputePhysicalProperties	method	13p	d66	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.GetReferenceKey	method	2p	d70	HRESULT	SolidEdgeGeometry	OUT
-_IDMDBody.CreateCollection	method	4p	d511	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.CreateSmartCollection	method	4p	d512	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.GetFaceByFaceID	method	2p	d514	IDispatch	SolidEdgeGeometry	OUT
+_IDMDBody.CreateCollection	method	3p	d511	IDispatch	SolidEdgeGeometry
+_IDMDBody.CreateSmartCollection	method	3p	d512	IDispatch	SolidEdgeGeometry
+_IDMDBody.GetFaceByFaceID	method	1p	d514	IDispatch	SolidEdgeGeometry
 _IDMDBody.SetFacesStyle	method	3p	d516	HRESULT	SolidEdgeGeometry	OUT
-_IDMDBody.GetEntityByID	method	2p	d521	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.GetIDFromEntity	method	2p	d523	int	SolidEdgeGeometry	OUT
-_IDMDBody.GetEntityType	method	2p	d522	int	SolidEdgeGeometry	OUT
+_IDMDBody.GetEntityByID	method	1p	d521	IDispatch	SolidEdgeGeometry
+_IDMDBody.GetIDFromEntity	method	1p	d523	int	SolidEdgeGeometry
+_IDMDBody.GetEntityType	method	1p	d522	int	SolidEdgeGeometry
 _IDMDBody.GetExtremePoint	method	6p	d295	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.ClearOverrides	method	0p	d297	HRESULT	SolidEdgeGeometry
 _IDMDBody.CalculateWallThickness	method	5p	d299	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.GetRenderLineData	method	6p	d300	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBody.GetFacetDataEx	method	14p	d301	HRESULT	SolidEdgeGeometry	OUT
-_IDMDBody.Application	prop r	1p	d51	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.Edges	prop r	2p	d52	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.Faces	prop r	2p	d53	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.FacesByRay	prop r	7p	d68	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.Shells	prop r	1p	d54	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.FacetCount	prop r	2p	d55	int	SolidEdgeGeometry	OUT
-_IDMDBody.Volume	prop r	1p	d59	double	SolidEdgeGeometry	OUT
-_IDMDBody.Type	prop r	1p	d60	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDBody.GeometryForm	prop r	1p	d62	int	SolidEdgeGeometry	OUT
-_IDMDBody.Parent	prop r	1p	d63	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.IsSolid	prop r	1p	d65	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBody.UpdatesCounter	prop r	1p	d69	int	SolidEdgeGeometry	OUT
-_IDMDBody.Valid	prop r	1p	d513	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBody.Style	prop rw	1p	d515	FaceStyle	SolidEdgeGeometry	OUT
-_IDMDBody.IsOverriddenBody	prop r	1p	d517	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBody.Visible	prop rw	1p	d518	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBody.Tag	prop r	1p	d519	int	SolidEdgeGeometry	OUT
-_IDMDBody.Vertices	prop r	1p	d520	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.Loops	prop r	1p	d524	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBody.DisplayName	prop rw	1p	d298	BSTR	SolidEdgeGeometry	OUT
-_IDMDBody.RefID	prop r	1p	d525	int	SolidEdgeGeometry	OUT
+_IDMDBody.Application	prop r	0p	d51	IDispatch	SolidEdgeGeometry
+_IDMDBody.Edges	prop r	1p	d52	IDispatch	SolidEdgeGeometry
+_IDMDBody.Faces	prop r	1p	d53	IDispatch	SolidEdgeGeometry
+_IDMDBody.FacesByRay	prop r	6p	d68	IDispatch	SolidEdgeGeometry
+_IDMDBody.Shells	prop r	0p	d54	IDispatch	SolidEdgeGeometry
+_IDMDBody.FacetCount	prop r	1p	d55	int	SolidEdgeGeometry
+_IDMDBody.Volume	prop r	0p	d59	double	SolidEdgeGeometry
+_IDMDBody.Type	prop r	0p	d60	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDBody.GeometryForm	prop r	0p	d62	int	SolidEdgeGeometry
+_IDMDBody.Parent	prop r	0p	d63	IDispatch	SolidEdgeGeometry
+_IDMDBody.IsSolid	prop r	0p	d65	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBody.UpdatesCounter	prop r	0p	d69	int	SolidEdgeGeometry
+_IDMDBody.Valid	prop r	0p	d513	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBody.Style	prop rw	0p	d515	FaceStyle	SolidEdgeGeometry
+_IDMDBody.IsOverriddenBody	prop r	0p	d517	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBody.Visible	prop rw	0p	d518	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBody.Tag	prop r	0p	d519	int	SolidEdgeGeometry
+_IDMDBody.Vertices	prop r	0p	d520	IDispatch	SolidEdgeGeometry
+_IDMDBody.Loops	prop r	0p	d524	IDispatch	SolidEdgeGeometry
+_IDMDBody.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
+_IDMDBody.DisplayName	prop rw	0p	d298	BSTR	SolidEdgeGeometry
+_IDMDBody.RefID	prop r	0p	d525	int	SolidEdgeGeometry
 _IDMDEdgeUse.GetDerivatives	method	5p	d283	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdgeUse.GetRange	method	2p	d286	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdgeUse.GetExactRange	method	2p	d134	HRESULT	SolidEdgeGeometry	OUT
@@ -11359,76 +11361,76 @@ _IDMDEdgeUse.GetParamExtents	method	2p	d292	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdgeUse.GetPointAtParam	method	3p	d293	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdgeUse.GetTangent	method	3p	d294	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdgeUse.GetParamAtPointEx	method	6p	d296	HRESULT	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Application	prop r	1p	d101	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Edge	prop r	1p	d102	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.IsOpposedToEdge	prop r	1p	d103	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.IsParamReversed	prop r	1p	d104	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Loop	prop r	1p	d105	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Geometry	prop r	1p	d107	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Parent	prop r	1p	d108	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Partner	prop r	1p	d109	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Type	prop r	1p	d111	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.IsClosed	prop r	1p	d86	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Next	prop r	1p	d112	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUse.Previous	prop r	1p	d113	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShells.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShells.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShells.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShells.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDShells._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDShells.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDFaces.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
+_IDMDEdgeUse.Application	prop r	0p	d101	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Edge	prop r	0p	d102	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.IsOpposedToEdge	prop r	0p	d103	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdgeUse.IsParamReversed	prop r	0p	d104	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdgeUse.Loop	prop r	0p	d105	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Geometry	prop r	0p	d107	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Parent	prop r	0p	d108	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Partner	prop r	0p	d109	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Type	prop r	0p	d111	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDEdgeUse.IsClosed	prop r	0p	d86	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdgeUse.Next	prop r	0p	d112	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUse.Previous	prop r	0p	d113	IDispatch	SolidEdgeGeometry
+_IDMDShells.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
+_IDMDShells.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDShells.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDShells.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDShells._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDShells.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDFaces.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
 _IDMDFaces.Add	method	1p	d601	HRESULT	SolidEdgeGeometry
 _IDMDFaces.Remove	method	1p	d602	HRESULT	SolidEdgeGeometry
 _IDMDFaces.RemoveAll	method	0p	d603	HRESULT	SolidEdgeGeometry
-_IDMDFaces.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFaces.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFaces.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDFaces._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDFaces.IsUserDefined	prop r	1p	d604	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDFaces.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDLoops.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoops.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoops.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoops.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDLoops._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDLoops.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDEdgeUses.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUses.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUses.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdgeUses.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDEdgeUses._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDEdgeUses.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDEdges.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
+_IDMDFaces.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDFaces.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDFaces.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDFaces._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDFaces.IsUserDefined	prop r	0p	d604	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDFaces.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDLoops.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
+_IDMDLoops.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDLoops.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDLoops.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDLoops._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDLoops.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDEdgeUses.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUses.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUses.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDEdgeUses.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDEdgeUses._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDEdgeUses.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDEdges.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
 _IDMDEdges.Add	method	1p	d601	HRESULT	SolidEdgeGeometry
 _IDMDEdges.Remove	method	1p	d602	HRESULT	SolidEdgeGeometry
 _IDMDEdges.RemoveAll	method	0p	d603	HRESULT	SolidEdgeGeometry
-_IDMDEdges.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdges.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdges.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDEdges._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDEdges.IsUserDefined	prop r	1p	d604	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdges.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDVertices.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
+_IDMDEdges.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDEdges.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDEdges.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDEdges._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDEdges.IsUserDefined	prop r	0p	d604	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdges.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDVertices.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
 _IDMDVertices.Add	method	1p	d601	HRESULT	SolidEdgeGeometry
 _IDMDVertices.Remove	method	1p	d602	HRESULT	SolidEdgeGeometry
 _IDMDVertices.RemoveAll	method	0p	d603	HRESULT	SolidEdgeGeometry
-_IDMDVertices.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertices.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertices.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDVertices._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDVertices.IsUserDefined	prop r	1p	d604	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDVertices.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDCollection.Item	method	2p	d0	IDispatch	SolidEdgeGeometry	OUT
+_IDMDVertices.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDVertices.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDVertices.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDVertices._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDVertices.IsUserDefined	prop r	0p	d604	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDVertices.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDCollection.Item	method	1p	d0	IDispatch	SolidEdgeGeometry
 _IDMDCollection.Add	method	1p	d601	HRESULT	SolidEdgeGeometry
 _IDMDCollection.Remove	method	1p	d602	HRESULT	SolidEdgeGeometry
 _IDMDCollection.RemoveAll	method	0p	d603	HRESULT	SolidEdgeGeometry
-_IDMDCollection.Application	prop r	1p	d21	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCollection.Parent	prop r	1p	d22	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCollection.Count	prop r	1p	d23	int	SolidEdgeGeometry	OUT
-_IDMDCollection._NewEnum	prop r	1p	d-4	IUnknown	SolidEdgeGeometry	OUT
-_IDMDCollection.IsUserDefined	prop r	1p	d604	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCollection.Type	prop r	1p	d24	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDCollection.Application	prop r	0p	d21	IDispatch	SolidEdgeGeometry
+_IDMDCollection.Parent	prop r	0p	d22	IDispatch	SolidEdgeGeometry
+_IDMDCollection.Count	prop r	0p	d23	int	SolidEdgeGeometry
+_IDMDCollection._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgeGeometry
+_IDMDCollection.IsUserDefined	prop r	0p	d604	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCollection.Type	prop r	0p	d24	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDEdge.GetEdgeUses	method	2p	d73	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdge.GetFaces	method	2p	d75	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdge.GetReferenceKey	method	2p	d79	HRESULT	SolidEdgeGeometry	OUT
@@ -11447,23 +11449,23 @@ _IDMDEdge.GetPointAtParam	method	3p	d273	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdge.GetTangent	method	3p	d274	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdge.GetParamAtPointEx	method	6p	d296	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEdge.GetRenderLineData	method	6p	d275	HRESULT	SolidEdgeGeometry	OUT
-_IDMDEdge.Application	prop r	1p	d71	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.EndVertex	prop r	1p	d74	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.Geometry	prop r	1p	d76	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.IsParamReversed	prop r	1p	d77	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdge.IsClosed	prop r	1p	d85	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDEdge.Parent	prop r	1p	d78	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.StartVertex	prop r	1p	d80	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.StrokeCount	prop r	2p	d81	int	SolidEdgeGeometry	OUT
-_IDMDEdge.Type	prop r	1p	d83	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDEdge.Continuity	prop r	1p	d261	int	SolidEdgeGeometry	OUT
-_IDMDEdge.GeometryForm	prop r	1p	d264	int	SolidEdgeGeometry	OUT
-_IDMDEdge.UpdatesCounter	prop r	1p	d84	int	SolidEdgeGeometry	OUT
-_IDMDEdge.ID	prop r	1p	d87	int	SolidEdgeGeometry	OUT
-_IDMDEdge.Tag	prop r	1p	d88	int	SolidEdgeGeometry	OUT
-_IDMDEdge.Body	prop r	1p	d89	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.Shells	prop r	1p	d90	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEdge.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
+_IDMDEdge.Application	prop r	0p	d71	IDispatch	SolidEdgeGeometry
+_IDMDEdge.EndVertex	prop r	0p	d74	IDispatch	SolidEdgeGeometry
+_IDMDEdge.Geometry	prop r	0p	d76	IDispatch	SolidEdgeGeometry
+_IDMDEdge.IsParamReversed	prop r	0p	d77	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdge.IsClosed	prop r	0p	d85	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDEdge.Parent	prop r	0p	d78	IDispatch	SolidEdgeGeometry
+_IDMDEdge.StartVertex	prop r	0p	d80	IDispatch	SolidEdgeGeometry
+_IDMDEdge.StrokeCount	prop r	1p	d81	int	SolidEdgeGeometry
+_IDMDEdge.Type	prop r	0p	d83	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDEdge.Continuity	prop r	0p	d261	int	SolidEdgeGeometry
+_IDMDEdge.GeometryForm	prop r	0p	d264	int	SolidEdgeGeometry
+_IDMDEdge.UpdatesCounter	prop r	0p	d84	int	SolidEdgeGeometry
+_IDMDEdge.ID	prop r	0p	d87	int	SolidEdgeGeometry
+_IDMDEdge.Tag	prop r	0p	d88	int	SolidEdgeGeometry
+_IDMDEdge.Body	prop r	0p	d89	IDispatch	SolidEdgeGeometry
+_IDMDEdge.Shells	prop r	0p	d90	IDispatch	SolidEdgeGeometry
+_IDMDEdge.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
 _IDMDFace.GetReferenceKey	method	2p	d43	HRESULT	SolidEdgeGeometry	OUT
 _IDMDFace.GetFacetData	method	5p	d47	HRESULT	SolidEdgeGeometry	OUT
 _IDMDFace.GetRange	method	2p	d227	HRESULT	SolidEdgeGeometry	OUT
@@ -11483,70 +11485,70 @@ _IDMDFace.GetParamAtPointEx	method	6p	d296	HRESULT	SolidEdgeGeometry	OUT
 _IDMDFace.GetRGBAVals	method	4p	d610	HRESULT	SolidEdgeGeometry	OUT
 _IDMDFace.GetRenderLineData	method	6p	d611	HRESULT	SolidEdgeGeometry	OUT
 _IDMDFace.GetFacetDataEx	method	11p	d614	HRESULT	SolidEdgeGeometry	OUT
-_IDMDFace.Application	prop r	1p	d36	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Body	prop r	1p	d37	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Edges	prop r	1p	d38	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Geometry	prop r	1p	d39	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.IsParamReversed	prop r	1p	d40	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDFace.Loops	prop r	1p	d41	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Parent	prop r	1p	d42	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Shell	prop r	1p	d44	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.FacetCount	prop r	2p	d46	int	SolidEdgeGeometry	OUT
-_IDMDFace.Type	prop r	1p	d48	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDFace.Vertices	prop r	1p	d49	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.Area	prop r	1p	d224	double	SolidEdgeGeometry	OUT
-_IDMDFace.GeometryForm	prop r	1p	d225	int	SolidEdgeGeometry	OUT
-_IDMDFace.Continuity	prop r	1p	d236	int	SolidEdgeGeometry	OUT
-_IDMDFace.UpdatesCounter	prop r	1p	d50	int	SolidEdgeGeometry	OUT
-_IDMDFace.Style	prop rw	1p	d605	FaceStyle	SolidEdgeGeometry	OUT
-_IDMDFace.ID	prop r	1p	d608	int	SolidEdgeGeometry	OUT
-_IDMDFace.Tag	prop r	1p	d609	int	SolidEdgeGeometry	OUT
-_IDMDFace.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
-_IDMDFace.FeatureIDsAndNames	prop r	1p	d613	VARIANT	SolidEdgeGeometry	OUT
+_IDMDFace.Application	prop r	0p	d36	IDispatch	SolidEdgeGeometry
+_IDMDFace.Body	prop r	0p	d37	IDispatch	SolidEdgeGeometry
+_IDMDFace.Edges	prop r	0p	d38	IDispatch	SolidEdgeGeometry
+_IDMDFace.Geometry	prop r	0p	d39	IDispatch	SolidEdgeGeometry
+_IDMDFace.IsParamReversed	prop r	0p	d40	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDFace.Loops	prop r	0p	d41	IDispatch	SolidEdgeGeometry
+_IDMDFace.Parent	prop r	0p	d42	IDispatch	SolidEdgeGeometry
+_IDMDFace.Shell	prop r	0p	d44	IDispatch	SolidEdgeGeometry
+_IDMDFace.FacetCount	prop r	1p	d46	int	SolidEdgeGeometry
+_IDMDFace.Type	prop r	0p	d48	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDFace.Vertices	prop r	0p	d49	IDispatch	SolidEdgeGeometry
+_IDMDFace.Area	prop r	0p	d224	double	SolidEdgeGeometry
+_IDMDFace.GeometryForm	prop r	0p	d225	int	SolidEdgeGeometry
+_IDMDFace.Continuity	prop r	0p	d236	int	SolidEdgeGeometry
+_IDMDFace.UpdatesCounter	prop r	0p	d50	int	SolidEdgeGeometry
+_IDMDFace.Style	prop rw	0p	d605	FaceStyle	SolidEdgeGeometry
+_IDMDFace.ID	prop r	0p	d608	int	SolidEdgeGeometry
+_IDMDFace.Tag	prop r	0p	d609	int	SolidEdgeGeometry
+_IDMDFace.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
+_IDMDFace.FeatureIDsAndNames	prop r	0p	d613	VARIANT	SolidEdgeGeometry
 _IDMDLoop.GetRange	method	2p	d97	HRESULT	SolidEdgeGeometry	OUT
 _IDMDLoop.GetExactRange	method	2p	d131	HRESULT	SolidEdgeGeometry	OUT
-_IDMDLoop.Application	prop r	1p	d91	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.Edges	prop r	1p	d92	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.EdgeUses	prop r	1p	d93	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.Face	prop r	1p	d94	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.IsOuterLoop	prop r	1p	d95	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDLoop.Parent	prop r	1p	d96	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.Type	prop r	1p	d99	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDLoop.ID	prop r	1p	d139	int	SolidEdgeGeometry	OUT
-_IDMDLoop.Tag	prop r	1p	d140	int	SolidEdgeGeometry	OUT
-_IDMDLoop.Body	prop r	1p	d141	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.Vertices	prop r	1p	d142	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLoop.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
+_IDMDLoop.Application	prop r	0p	d91	IDispatch	SolidEdgeGeometry
+_IDMDLoop.Edges	prop r	0p	d92	IDispatch	SolidEdgeGeometry
+_IDMDLoop.EdgeUses	prop r	0p	d93	IDispatch	SolidEdgeGeometry
+_IDMDLoop.Face	prop r	0p	d94	IDispatch	SolidEdgeGeometry
+_IDMDLoop.IsOuterLoop	prop r	0p	d95	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDLoop.Parent	prop r	0p	d96	IDispatch	SolidEdgeGeometry
+_IDMDLoop.Type	prop r	0p	d99	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDLoop.ID	prop r	0p	d139	int	SolidEdgeGeometry
+_IDMDLoop.Tag	prop r	0p	d140	int	SolidEdgeGeometry
+_IDMDLoop.Body	prop r	0p	d141	IDispatch	SolidEdgeGeometry
+_IDMDLoop.Vertices	prop r	0p	d142	IDispatch	SolidEdgeGeometry
+_IDMDLoop.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
 _IDMDShell.GetRange	method	2p	d32	HRESULT	SolidEdgeGeometry	OUT
 _IDMDShell.GetExactRange	method	2p	d130	HRESULT	SolidEdgeGeometry	OUT
 _IDMDShell.GetNonStitchedEdges	method	2p	d135	HRESULT	SolidEdgeGeometry	OUT
-_IDMDShell.Application	prop r	1p	d24	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShell.Body	prop r	1p	d25	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShell.Edges	prop r	1p	d26	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShell.Faces	prop r	1p	d27	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShell.IsClosed	prop r	1p	d28	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDShell.IsPointInside	prop r	2p	d29	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDShell.IsVoid	prop r	1p	d30	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDShell.Parent	prop r	1p	d31	IDispatch	SolidEdgeGeometry	OUT
-_IDMDShell.Type	prop r	1p	d34	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDShell.Volume	prop r	1p	d35	double	SolidEdgeGeometry	OUT
-_IDMDShell.ID	prop r	1p	d143	int	SolidEdgeGeometry	OUT
-_IDMDShell.Tag	prop r	1p	d144	int	SolidEdgeGeometry	OUT
-_IDMDShell.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
+_IDMDShell.Application	prop r	0p	d24	IDispatch	SolidEdgeGeometry
+_IDMDShell.Body	prop r	0p	d25	IDispatch	SolidEdgeGeometry
+_IDMDShell.Edges	prop r	0p	d26	IDispatch	SolidEdgeGeometry
+_IDMDShell.Faces	prop r	0p	d27	IDispatch	SolidEdgeGeometry
+_IDMDShell.IsClosed	prop r	0p	d28	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDShell.IsPointInside	prop r	1p	d29	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDShell.IsVoid	prop r	0p	d30	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDShell.Parent	prop r	0p	d31	IDispatch	SolidEdgeGeometry
+_IDMDShell.Type	prop r	0p	d34	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDShell.Volume	prop r	0p	d35	double	SolidEdgeGeometry
+_IDMDShell.ID	prop r	0p	d143	int	SolidEdgeGeometry
+_IDMDShell.Tag	prop r	0p	d144	int	SolidEdgeGeometry
+_IDMDShell.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
 _IDMDVertex.GetPointData	method	1p	d124	HRESULT	SolidEdgeGeometry	OUT
 _IDMDVertex.GetReferenceKey	method	2p	d126	HRESULT	SolidEdgeGeometry	OUT
-_IDMDVertex.Application	prop r	1p	d121	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Edges	prop r	1p	d122	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Faces	prop r	1p	d123	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Parent	prop r	1p	d125	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Type	prop r	1p	d127	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDVertex.UpdatesCounter	prop r	1p	d128	int	SolidEdgeGeometry	OUT
-_IDMDVertex.ID	prop r	1p	d136	int	SolidEdgeGeometry	OUT
-_IDMDVertex.Tag	prop r	1p	d137	int	SolidEdgeGeometry	OUT
-_IDMDVertex.Body	prop r	1p	d138	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Loops	prop r	1p	d145	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Shells	prop r	1p	d146	IDispatch	SolidEdgeGeometry	OUT
-_IDMDVertex.Document	prop r	1p	d650	IDispatch	SolidEdgeGeometry	OUT
+_IDMDVertex.Application	prop r	0p	d121	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Edges	prop r	0p	d122	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Faces	prop r	0p	d123	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Parent	prop r	0p	d125	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Type	prop r	0p	d127	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDVertex.UpdatesCounter	prop r	0p	d128	int	SolidEdgeGeometry
+_IDMDVertex.ID	prop r	0p	d136	int	SolidEdgeGeometry
+_IDMDVertex.Tag	prop r	0p	d137	int	SolidEdgeGeometry
+_IDMDVertex.Body	prop r	0p	d138	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Loops	prop r	0p	d145	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Shells	prop r	0p	d146	IDispatch	SolidEdgeGeometry
+_IDMDVertex.Document	prop r	0p	d650	IDispatch	SolidEdgeGeometry
 _IDMDBSplineSurface.GetBSplineInfo	method	7p	d239	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineSurface.GetBSplineData	method	8p	d240	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineSurface.GetNumKnots	method	1p	d243	HRESULT	SolidEdgeGeometry	OUT
@@ -11554,105 +11556,105 @@ _IDMDBSplineSurface.GetNumPoles	method	1p	d244	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineSurface.GetOrder	method	1p	d245	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineSurface.GetIsPeriodic	method	1p	d246	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineSurface.GetIsClosed	method	1p	d251	HRESULT	SolidEdgeGeometry	OUT
-_IDMDBSplineSurface.Application	prop r	1p	d238	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBSplineSurface.IsPlanar	prop r	1p	d247	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineSurface.IsRational	prop r	1p	d249	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineSurface.Type	prop r	1p	d252	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDBSplineSurface.Parent	prop r	1p	d253	IDispatch	SolidEdgeGeometry	OUT
+_IDMDBSplineSurface.Application	prop r	0p	d238	IDispatch	SolidEdgeGeometry
+_IDMDBSplineSurface.IsPlanar	prop r	0p	d247	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineSurface.IsRational	prop r	0p	d249	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineSurface.Type	prop r	0p	d252	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDBSplineSurface.Parent	prop r	0p	d253	IDispatch	SolidEdgeGeometry
 _IDMDCone.GetAxisVector	method	1p	d215	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCone.GetBasePoint	method	1p	d216	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCone.GetConeData	method	5p	d217	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCone.Application	prop r	1p	d214	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCone.Expanding	prop r	1p	d218	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDCone.HalfAngle	prop r	1p	d219	double	SolidEdgeGeometry	OUT
-_IDMDCone.Parent	prop r	1p	d220	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCone.Radius	prop r	1p	d221	double	SolidEdgeGeometry	OUT
-_IDMDCone.Type	prop r	1p	d222	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDCone.Application	prop r	0p	d214	IDispatch	SolidEdgeGeometry
+_IDMDCone.Expanding	prop r	0p	d218	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDCone.HalfAngle	prop r	0p	d219	double	SolidEdgeGeometry
+_IDMDCone.Parent	prop r	0p	d220	IDispatch	SolidEdgeGeometry
+_IDMDCone.Radius	prop r	0p	d221	double	SolidEdgeGeometry
+_IDMDCone.Type	prop r	0p	d222	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDCylinder.GetAxisVector	method	1p	d202	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCylinder.GetBasePoint	method	1p	d203	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCylinder.GetCylinderData	method	3p	d204	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCylinder.Application	prop r	1p	d201	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCylinder.Type	prop r	1p	d205	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDCylinder.Parent	prop r	1p	d206	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCylinder.Radius	prop r	1p	d207	double	SolidEdgeGeometry	OUT
+_IDMDCylinder.Application	prop r	0p	d201	IDispatch	SolidEdgeGeometry
+_IDMDCylinder.Type	prop r	0p	d205	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDCylinder.Parent	prop r	0p	d206	IDispatch	SolidEdgeGeometry
+_IDMDCylinder.Radius	prop r	0p	d207	double	SolidEdgeGeometry
 _IDMDMesh.GetTrianglePoints	method	2p	d603	HRESULT	SolidEdgeGeometry	OUT
 _IDMDMesh.GetTriangleNormals	method	2p	d604	HRESULT	SolidEdgeGeometry	OUT
 _IDMDMesh.GetTriangleData	method	3p	d605	HRESULT	SolidEdgeGeometry	OUT
-_IDMDMesh.Application	prop r	1p	d600	IDispatch	SolidEdgeGeometry	OUT
-_IDMDMesh.Type	prop r	1p	d602	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDMesh.Parent	prop r	1p	d601	IDispatch	SolidEdgeGeometry	OUT
+_IDMDMesh.Application	prop r	0p	d600	IDispatch	SolidEdgeGeometry
+_IDMDMesh.Type	prop r	0p	d602	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDMesh.Parent	prop r	0p	d601	IDispatch	SolidEdgeGeometry
 _IDMDPlane.GetNormalVector	method	1p	d195	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPlane.GetPlaneData	method	2p	d196	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPlane.GetRootPoint	method	1p	d197	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPlane.GetPlaneProperties	method	6p	d200	HRESULT	SolidEdgeGeometry	OUT
-_IDMDPlane.Application	prop r	1p	d194	IDispatch	SolidEdgeGeometry	OUT
-_IDMDPlane.Type	prop r	1p	d198	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
-_IDMDPlane.Parent	prop r	1p	d199	IDispatch	SolidEdgeGeometry	OUT
+_IDMDPlane.Application	prop r	0p	d194	IDispatch	SolidEdgeGeometry
+_IDMDPlane.Type	prop r	0p	d198	GNTTypePropertyConstants	SolidEdgeGeometry
+_IDMDPlane.Parent	prop r	0p	d199	IDispatch	SolidEdgeGeometry
 _IDMDSphere.GetCenterPoint	method	1p	d209	HRESULT	SolidEdgeGeometry	OUT
 _IDMDSphere.GetSphereData	method	2p	d212	HRESULT	SolidEdgeGeometry	OUT
-_IDMDSphere.Application	prop r	1p	d208	IDispatch	SolidEdgeGeometry	OUT
-_IDMDSphere.Parent	prop r	1p	d210	IDispatch	SolidEdgeGeometry	OUT
-_IDMDSphere.Radius	prop r	1p	d211	double	SolidEdgeGeometry	OUT
-_IDMDSphere.Type	prop r	1p	d213	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDSphere.Application	prop r	0p	d208	IDispatch	SolidEdgeGeometry
+_IDMDSphere.Parent	prop r	0p	d210	IDispatch	SolidEdgeGeometry
+_IDMDSphere.Radius	prop r	0p	d211	double	SolidEdgeGeometry
+_IDMDSphere.Type	prop r	0p	d213	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDTorus.GetAxisVector	method	1p	d187	HRESULT	SolidEdgeGeometry	OUT
 _IDMDTorus.GetCenterPoint	method	1p	d188	HRESULT	SolidEdgeGeometry	OUT
 _IDMDTorus.GetTorusData	method	4p	d192	HRESULT	SolidEdgeGeometry	OUT
-_IDMDTorus.Application	prop r	1p	d186	IDispatch	SolidEdgeGeometry	OUT
-_IDMDTorus.MajorRadius	prop r	1p	d189	double	SolidEdgeGeometry	OUT
-_IDMDTorus.MinorRadius	prop r	1p	d190	double	SolidEdgeGeometry	OUT
-_IDMDTorus.Parent	prop r	1p	d191	IDispatch	SolidEdgeGeometry	OUT
-_IDMDTorus.Type	prop r	1p	d193	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDTorus.Application	prop r	0p	d186	IDispatch	SolidEdgeGeometry
+_IDMDTorus.MajorRadius	prop r	0p	d189	double	SolidEdgeGeometry
+_IDMDTorus.MinorRadius	prop r	0p	d190	double	SolidEdgeGeometry
+_IDMDTorus.Parent	prop r	0p	d191	IDispatch	SolidEdgeGeometry
+_IDMDTorus.Type	prop r	0p	d193	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDBSplineCurve.GetBSplineData	method	6p	d332	HRESULT	SolidEdgeGeometry	OUT
 _IDMDBSplineCurve.GetBSplineInfo	method	8p	d333	HRESULT	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.GetIsClosed	method	1p	d334	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.GetNumKnots	method	1p	d335	int	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.GetNumPoles	method	1p	d336	int	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.GetOrder	method	1p	d337	int	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.GetIsPeriodic	method	1p	d339	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.Application	prop r	1p	d331	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.Parent	prop r	1p	d338	IDispatch	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.IsPlanar	prop r	1p	d340	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.IsRational	prop r	1p	d341	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDBSplineCurve.Type	prop r	1p	d342	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDBSplineCurve.GetIsClosed	method	0p	d334	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineCurve.GetNumKnots	method	0p	d335	int	SolidEdgeGeometry
+_IDMDBSplineCurve.GetNumPoles	method	0p	d336	int	SolidEdgeGeometry
+_IDMDBSplineCurve.GetOrder	method	0p	d337	int	SolidEdgeGeometry
+_IDMDBSplineCurve.GetIsPeriodic	method	0p	d339	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineCurve.Application	prop r	0p	d331	IDispatch	SolidEdgeGeometry
+_IDMDBSplineCurve.Parent	prop r	0p	d338	IDispatch	SolidEdgeGeometry
+_IDMDBSplineCurve.IsPlanar	prop r	0p	d340	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineCurve.IsRational	prop r	0p	d341	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDBSplineCurve.Type	prop r	0p	d342	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDCircle.GetAxisVector	method	1p	d346	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCircle.GetCenterPoint	method	1p	d347	HRESULT	SolidEdgeGeometry	OUT
 _IDMDCircle.GetCircleData	method	3p	d348	HRESULT	SolidEdgeGeometry	OUT
-_IDMDCircle.Application	prop r	1p	d345	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCircle.Parent	prop r	1p	d349	IDispatch	SolidEdgeGeometry	OUT
-_IDMDCircle.Radius	prop r	1p	d350	double	SolidEdgeGeometry	OUT
-_IDMDCircle.Type	prop r	1p	d351	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDCircle.Application	prop r	0p	d345	IDispatch	SolidEdgeGeometry
+_IDMDCircle.Parent	prop r	0p	d349	IDispatch	SolidEdgeGeometry
+_IDMDCircle.Radius	prop r	0p	d350	double	SolidEdgeGeometry
+_IDMDCircle.Type	prop r	0p	d351	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDEllipse.GetAxisVector	method	1p	d356	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEllipse.GetCenterPoint	method	1p	d357	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEllipse.GetEllipseData	method	4p	d358	HRESULT	SolidEdgeGeometry	OUT
 _IDMDEllipse.GetMajorAxis	method	1p	d359	HRESULT	SolidEdgeGeometry	OUT
-_IDMDEllipse.Application	prop r	1p	d355	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEllipse.MinorMajorRatio	prop r	1p	d360	double	SolidEdgeGeometry	OUT
-_IDMDEllipse.Parent	prop r	1p	d361	IDispatch	SolidEdgeGeometry	OUT
-_IDMDEllipse.Type	prop r	1p	d362	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDEllipse.Application	prop r	0p	d355	IDispatch	SolidEdgeGeometry
+_IDMDEllipse.MinorMajorRatio	prop r	0p	d360	double	SolidEdgeGeometry
+_IDMDEllipse.Parent	prop r	0p	d361	IDispatch	SolidEdgeGeometry
+_IDMDEllipse.Type	prop r	0p	d362	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDLine.GetLineData	method	2p	d365	HRESULT	SolidEdgeGeometry	OUT
 _IDMDLine.GetRootPoint	method	1p	d367	HRESULT	SolidEdgeGeometry	OUT
 _IDMDLine.GetVector	method	1p	d369	HRESULT	SolidEdgeGeometry	OUT
-_IDMDLine.Application	prop r	1p	d364	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLine.Parent	prop r	1p	d366	IDispatch	SolidEdgeGeometry	OUT
-_IDMDLine.Type	prop r	1p	d368	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDLine.Application	prop r	0p	d364	IDispatch	SolidEdgeGeometry
+_IDMDLine.Parent	prop r	0p	d366	IDispatch	SolidEdgeGeometry
+_IDMDLine.Type	prop r	0p	d368	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDPLine.GetPLineData	method	4p	d623	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPLine.GetPoints	method	2p	d624	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPLine.GetClosed	method	1p	d625	HRESULT	SolidEdgeGeometry	OUT
 _IDMDPLine.GetBaseParameter	method	1p	d626	HRESULT	SolidEdgeGeometry	OUT
-_IDMDPLine.Application	prop r	1p	d620	IDispatch	SolidEdgeGeometry	OUT
-_IDMDPLine.Parent	prop r	1p	d621	IDispatch	SolidEdgeGeometry	OUT
-_IDMDPLine.Type	prop r	1p	d622	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDPLine.Application	prop r	0p	d620	IDispatch	SolidEdgeGeometry
+_IDMDPLine.Parent	prop r	0p	d621	IDispatch	SolidEdgeGeometry
+_IDMDPLine.Type	prop r	0p	d622	GNTTypePropertyConstants	SolidEdgeGeometry
 _IDMDParamBSplineCurve.GetBSpline2dData	method	6p	d501	HRESULT	SolidEdgeGeometry	OUT
 _IDMDParamBSplineCurve.GetBSpline2dInfo	method	6p	d502	HRESULT	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.GetIsClosed	method	1p	d503	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.GetNumKnots	method	1p	d505	int	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.GetNumPoles	method	1p	d506	int	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.GetOrder	method	1p	d507	int	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.GetIsPeriodic	method	1p	d508	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.Application	prop r	1p	d500	IDispatch	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.Parent	prop r	1p	d504	IDispatch	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.IsRational	prop r	1p	d509	VARIANT_BOOL	SolidEdgeGeometry	OUT
-_IDMDParamBSplineCurve.Type	prop r	1p	d510	GNTTypePropertyConstants	SolidEdgeGeometry	OUT
+_IDMDParamBSplineCurve.GetIsClosed	method	0p	d503	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDParamBSplineCurve.GetNumKnots	method	0p	d505	int	SolidEdgeGeometry
+_IDMDParamBSplineCurve.GetNumPoles	method	0p	d506	int	SolidEdgeGeometry
+_IDMDParamBSplineCurve.GetOrder	method	0p	d507	int	SolidEdgeGeometry
+_IDMDParamBSplineCurve.GetIsPeriodic	method	0p	d508	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDParamBSplineCurve.Application	prop r	0p	d500	IDispatch	SolidEdgeGeometry
+_IDMDParamBSplineCurve.Parent	prop r	0p	d504	IDispatch	SolidEdgeGeometry
+_IDMDParamBSplineCurve.IsRational	prop r	0p	d509	VARIANT_BOOL	SolidEdgeGeometry
+_IDMDParamBSplineCurve.Type	prop r	0p	d510	GNTTypePropertyConstants	SolidEdgeGeometry
 Body.GetFacetData	method	8p	d56	void	SolidEdgeGeometry	OUT
 Body.GetRange	method	2p	d58	void	SolidEdgeGeometry	OUT
 Body.GetExactRange	method	2p	d129	void	SolidEdgeGeometry	OUT
@@ -21076,13 +21078,13 @@ ReferencePointClouds.Parent	prop r	0p	d4	IDispatch	SolidEdgePart
 ReferencePointClouds.Count	prop r	0p	d5	int	SolidEdgePart
 ReferencePointClouds._NewEnum	prop r	0p	d-4	IUnknown	SolidEdgePart
 ReferencePointClouds.Visible	prop rw	0p	d101	VARIANT_BOOL	SolidEdgePart
-IPolarionConnector.StartPolarion	method	4p	d1610678272	VARIANT_BOOL	PolarionConnector	OUT
-IPolarionConnector.Login	method	4p	d1610678273	VARIANT_BOOL	PolarionConnector	OUT
+IPolarionConnector.StartPolarion	method	3p	d1610678272	VARIANT_BOOL	PolarionConnector	OUT
+IPolarionConnector.Login	method	3p	d1610678273	VARIANT_BOOL	PolarionConnector	OUT
 IPolarionConnector.Logout	method	0p	d1610678274	HRESULT	PolarionConnector
-IPolarionConnector.PublishToPolarionReq	method	8p	d1610678275	VARIANT_BOOL	PolarionConnector	OUT
-IPolarionConnector.AddCommentToPolarionReq	method	6p	d1610678276	VARIANT_BOOL	PolarionConnector	OUT
+IPolarionConnector.PublishToPolarionReq	method	7p	d1610678275	VARIANT_BOOL	PolarionConnector	OUT
+IPolarionConnector.AddCommentToPolarionReq	method	5p	d1610678276	VARIANT_BOOL	PolarionConnector	OUT
 IPolarionConnector.GetWorkItems	method	2p	d1610678277	HRESULT	PolarionConnector	OUT
-IPolarionConnector.IsWorkItemExists	method	5p	d1610678278	VARIANT_BOOL	PolarionConnector	OUT
+IPolarionConnector.IsWorkItemExists	method	4p	d1610678278	VARIANT_BOOL	PolarionConnector	OUT
 IRMgrApp.Open	method	3p	d3	IDispatch	RevisionManager
 IRMgrApp.FindWhereUsed	method	1p	d4	IDispatch	RevisionManager
 IRMgrApp.FindDuplicateDocuments	method	9p	d14	int	RevisionManager	OUT
@@ -21227,11 +21229,11 @@ ISat3D.Import	method	7p	d1	HRESULT	SEAcisTransLib
 ISat3D.Export	method	7p	d2	HRESULT	SEAcisTransLib
 ISat3D.GetPID	method	1p	d3	HRESULT	SEAcisTransLib
 IJTransMessage.LogMsg	method	4p	d1	HRESULT	SEAcisTransLib
-ISEElectricalConnector.StartSEElectricalConnection	method	3p	d1610678272	VARIANT_BOOL	SEElectricalConnector	OUT
+ISEElectricalConnector.StartSEElectricalConnection	method	2p	d1610678272	VARIANT_BOOL	SEElectricalConnector	OUT
 ISEElectricalConnector.CloseSEElectricalConnection	method	1p	d1610678273	HRESULT	SEElectricalConnector	OUT
 ISEElectricalConnector.SendDataToSEElectrical	method	2p	d1610678274	HRESULT	SEElectricalConnector	OUT
 ISEElectricalConnector.AddOrDeleteURLNamespace	method	3p	d1610678275	HRESULT	SEElectricalConnector	OUT
-ISEElectricalConnector.OpenSelfHostService	method	4p	d1610678276	VARIANT_BOOL	SEElectricalConnector	OUT
+ISEElectricalConnector.OpenSelfHostService	method	3p	d1610678276	VARIANT_BOOL	SEElectricalConnector	OUT
 ISEElectricalConnector.CheckWebServiceStatus	method	2p	d1610678277	HRESULT	SEElectricalConnector	OUT
 _DSEPreview.Fit	method	0p	d5	void	SEPreviewLib
 _DSEPreview.SetGradientBackground	method	2p	d9	void	SEPreviewLib
@@ -21353,11 +21355,11 @@ IJVBCommandControlEvents.Keyboard	method	1p	d1610678275	HRESULT	BasicCmd
 IJVBCommandControlEvents.Idle	method	1p	d1610678276	HRESULT	BasicCmd
 IJVBCommandControlProperties.Quit	method	0p	d1610678277	HRESULT	BasicCmd
 IJVBCommandControlProperties.Register	method	1p	d1610678278	HRESULT	BasicCmd
-IJVBCommandControlProperties.Application	prop r	1p	d1610678272	IDispatch	BasicCmd	OUT
+IJVBCommandControlProperties.Application	prop r	0p	d1610678272	IDispatch	BasicCmd
 IJVBCommandControlProperties.hWnd	prop r	1p	d1610678273	HRESULT	BasicCmd	OUT
 IJVBCommandControlProperties.OnEditOwnerChange	prop w	1p	d1610678274	HRESULT	BasicCmd
 IJVBCommandControlProperties.OnEnvironmentChange	prop w	1p	d1610678275	HRESULT	BasicCmd
-IJVBCommandControlProperties.CmdLineArg	prop r	1p	d1610678276	BSTR	BasicCmd	OUT
+IJVBCommandControlProperties.CmdLineArg	prop r	0p	d1610678276	BSTR	BasicCmd
 IJVBMouseControlEvents.MouseEvent	method	9p	d1610678272	HRESULT	BasicCmd
 IJVBMouseControlEvents.Terminate	method	0p	d1610678273	HRESULT	BasicCmd
 IJVBMouseControlProperties.AddToLocateFilter	method	1p	d1610678279	HRESULT	BasicCmd

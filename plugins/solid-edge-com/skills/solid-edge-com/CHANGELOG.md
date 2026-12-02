@@ -1,5 +1,42 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.2 — review: SE 2023 version diff, index fixes, wrong enum names
+
+- `scripts/index/version-diff.txt` (new): the bundled SE 2026 index compared with a dump of SE 2023 build
+  223.00.13.005 pt-BR made on the author's machine: 455 members, 44 types and 97 constants of 2026 are absent in
+  2023, 52 members exist only in 2023, `Thinwall` (2023) is `ThinWall` (2026), no constant changed value. Names
+  compare case-insensitively (as COM does) and constants by name, because unnamed `__MIDL_itf_…` enums are
+  renumbered by every build. `apiq.py` tags results `[not in Solid Edge 2023]` and says when a name exists only
+  in 2023. `make-index.py --compare INDEX OLDER_INDEX` regenerates the file.
+- CORRECTED index data: for the vtable interfaces (`ISE…`, 870 rows) `make-index.py` counted the `[out,retval]`
+  parameter in `Nparams` and marked it `OUT` (e.g. `ISECommandBars.Count prop r 1p … OUT`). `[retval]`/`[lcid]` are
+  no longer counted and `OUT` means a real `[out]`/`[in,out]`. The 445 affected rows of the bundled index were
+  fixed from the SE 2023 parameter flags (shared rows were identical between builds; the 3 rows only in 2026
+  return HRESULT and were already right). `apiq outparams` with an api.json skips `[retval]` too, and ApiDump's
+  `outParameters` total no longer counts them.
+- Index files start with a `# source:` line naming their build; ApiDump records the install it read
+  (`solidEdge`: product, build, language — from the setup registry key, since `Edge.exe` keeps the base
+  release's file version after maintenance packs) and `make-index.py` puts it there.
+- `apiq.py`, `make-index.py`: help and messages in English, like the rest of the skill. `sig`/`doc` split
+  `Type.Member` at the FIRST dot, so a member regex with a dot works (`sig "Face.Get.*"`); `Type.*` lists every
+  member.
+- CORRECTED `references/api-signatures.md` topology-query table: it gave `igCone=7`, `igTorus=8`, `igSphere=9` for
+  `FeatureTopologyQueryTypeConstants` — those are `igQueryCone`/`igQueryTorus`/`igQuerySphere`; `igCone` & co. are
+  the `GNTTypePropertyConstants` (−114972031 …), the very mix-up the table warns about. Full names for the
+  `SETargetDesignBodyOption`/`SETargetConstructionBodyOption` constants of `Unions.Add`.
+- Dead ends for a public user (AutoEDM's `docs/api/…`) replaced by `apiq.py enum/members`; the Portuguese section
+  on the saved view (thumbnail) translated; "sondagem" → "probe run".
+- `references/assembly-relations.md`: removed a duplicated step 5 whose copy had a BEL character where
+  `%TEMP%\aranha_parar.txt` should be.
+- `references/modeling-recipes.md`, `references/api-signatures.md`: the Contents lists listed bold paragraphs, not
+  headings, and missed the later sections; main topics are now `##` headings and both lists match them.
+- `SKILL.md`: description cut from 1364 to 914 characters (the Agent Skills limit is 1024; Claude Code truncates
+  the listing entry at 1536), key use case first; says which builds were measured (most live recipes SE 2023
+  223.00.13.05, index SE 2026 226.00.08.004) and points at the SE 2023 diff; the undo pointer names its section
+  instead of "end of file".
+- `README.md`: why the skill can stop triggering (listing budget drops the least-used skills' descriptions) and
+  what to do.
+
 ## 2026.12.1 — own repository, distributed as a Claude Code plugin
 
 The skill left the AutoEDM repository for `solid-edge-skills` (plugin marketplace); the local mirror and its

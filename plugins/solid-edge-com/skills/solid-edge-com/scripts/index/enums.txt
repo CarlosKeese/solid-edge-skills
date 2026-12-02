@@ -1,8 +1,9 @@
-# Constantes de enum do Solid Edge.  VALOR <tab> NOME <tab> ENUM <tab> TYPELIBS
-# Varias typelibs juntas por '+' = mesma constante, mesmo valor.
-# Mesmo NOME em linhas separadas com valores diferentes = CONFLITO REAL; a typelib decide.
-#   grep -P 'TABigFeatureOKTAB' enums.txt       -> pelo nome   (TAB = tabulacao real)
-#   grep -P '^ +1216476310TAB' enums.txt        -> BUSCA REVERSA por valor
+# source: Solid Edge 2026, build 226.00.08.004 x64, language 1046 (pt-BR)
+# Solid Edge enum constants.  VALUE <tab> NAME <tab> ENUM <tab> TYPELIBS
+# Several typelibs joined by '+' = same constant, same value.
+# The same NAME on separate lines with different values = a REAL CONFLICT; the typelib decides.
+#   grep -P '\tigFeatureOK\t' enums.txt       -> by name
+#   grep -P '^ +1216476310\t' enums.txt        -> REVERSE lookup by value
            1	igPartStatusWellDefined	PartStatusConstants	SolidEdgeAssembly+SolidEdgeConstants
            2	igPartStatusFixed	PartStatusConstants	SolidEdgeAssembly+SolidEdgeConstants
            4	igPartStatusUnderDefined	PartStatusConstants	SolidEdgeAssembly+SolidEdgeConstants

@@ -1,23 +1,15 @@
 ---
 name: solid-edge-com
 description: >
-  Automate Solid Edge (2023/2026) from C#/.NET through COM — discover the API from the
-  machine's own type libraries instead of guessing signatures from memory. Use this skill
-  for ANY Solid Edge automation task: reading faces, colors, geometry or occurrence
-  transforms; creating parts and features (extrude, holes, threaded holes, surfaces,
-  booleans, surface-to-solid); reading facet/mesh bodies and reverse-engineering a scanned
-  mesh back into surfaces; placing parts and creating assembly relations that really
-  govern them; editing in the context of an assembly; generating 2D drafts from a model
-  (sheets, view orientation, dimensions attached to model edges, tolerances and fits,
-  GD&T feature control frames and datums, balloons, title-block text, PDF export);
-  file properties; events; building
-  ribbon add-ins (including .NET 10 via comhost); and debugging COM errors such as
-  RPC_E_CALL_REJECTED, RPC_E_DISCONNECTED, DISP_E_TYPEMISMATCH, E_INVALIDARG,
-  E_NOINTERFACE, RuntimeBinder failures, out-parameter marshaling, hangs on connect, and
-  calls that silently hit the wrong Solid Edge instance. Trigger it whenever "Solid Edge",
-  SolidEdgeFramework/SolidEdgePart/SolidEdgeGeometry/SolidEdgeAssembly, EDM electrode
-  automation, or COM automation of a CAD system come up — even if the user never mentions
-  the SDK, and even if the request looks like a plain C# question.
+  Automate Siemens Solid Edge (2023/2026) through COM from C#/.NET, with the API checked against the
+  machine's own type libraries and a live session instead of signatures guessed from memory. Use for ANY
+  Solid Edge automation: parts and features (sketches, extrudes, holes and threads, surfaces, booleans),
+  assemblies and relations that really govern, in-context edits, variables, drafts (views, dimensions on
+  model edges, GD&T, balloons, PDF), file properties, events, ribbon add-ins (.NET 10 comhost), meshes and
+  reverse engineering, EDM electrodes; and for COM failures: RPC_E_CALL_REJECTED, RPC_E_DISCONNECTED,
+  DISP_E_TYPEMISMATCH, E_INVALIDARG, E_NOINTERFACE, RuntimeBinder errors, out-parameter marshaling, hangs on
+  connect, calls that hit the wrong instance. Trigger whenever Solid Edge, SolidEdgeFramework/Part/Geometry/
+  Assembly/Draft or Edge.exe come up, even if the request looks like a plain C# question.
 ---
 
 # Solid Edge COM automation
@@ -52,8 +44,9 @@ undiscoverable — the opposite:
   `references/inventory-and-binding.md`. Late binding with `dynamic` remains the default
   for portability, but "I can't reference the types" is no longer true.
 
-Measured against **SE 2026, build 226.00.08.004 x64**. Where a fact is version-specific it
-says so.
+Measured on two pt-BR installs: most live recipes on **SE 2023 (Application.Version 223.00.13.05)**,
+the bundled typelib index and a part of the facts on **SE 2026 (build 226.00.08.004 x64)**. Sections
+carry the version and date they were measured on; where a fact is version-specific it says so.
 
 ## Golden rules
 
@@ -165,7 +158,7 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
 - **Cancel/preview = `PartDocument.Undo(n)`, n measured** as the change in `UndoTransactionCount()`
   (1 per ordered feature, 3 per synchronous one). Re-read every face afterwards — the old proxies
   are dead. Assemblies have no `Undo`.
-  → `references/api-signatures.md` (end of file)
+  → `references/api-signatures.md` (section `Undo, "preview", and what silently EMPTIES the user's undo stack`)
 
 ## The discovery loop, in order
 
@@ -195,7 +188,9 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
    It runs with no setup: without an `api.json` it answers from the bundled `scripts/index/`
    (existence, param count, DISPID, return type, out-param flag); per-parameter names and
    direction need the `api.json` from ApiDump. The bundled index is **one build** (SE 2026) —
-   on another version treat it as a lead and confirm on the live object (step 4).
+   on another version treat it as a lead and confirm on the live object (step 4). For **SE 2023**
+   the index ships `scripts/index/version-diff.txt` (455 members, 44 types and 97 constants of 2026
+   that 2023 lacks; `Thinwall` became `ThinWall`), and `apiq` flags those as `[not in Solid Edge 2023]`.
    The answer is usually already there. A member you "remember" that the inventory doesn't
    list does not exist.
 3. **Read the install's DATA tables for any string argument.** The typelib gives the *shape*

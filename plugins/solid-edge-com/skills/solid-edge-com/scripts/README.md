@@ -17,6 +17,12 @@ text, one line per item, meant for `grep` and **never** to be read whole.
 | `index/members.txt` | ~21 400 | `Type.Member <tab> kind <tab> Nparams <tab> dDISPID <tab> return <tab> typelib [<tab>OUT]` |
 | `index/enums.txt` | ~7 800 | `VALUE <tab> NAME <tab> ENUM <tab> TYPELIBS` |
 | `index/types.txt` | ~3 700 | `kind <tab> NAME <tab> typelib <tab> Nmembers <tab> Nvars <tab> guid` |
+| `index/version-diff.txt` | ~660 | `STATUS <tab> KIND <tab> NAME [<tab> DETAIL]` — what SE 2023 lacks (see below) |
+
+Each file starts with a `# source:` line naming the build it describes. `Nparams` counts the
+parameters a caller passes (`[retval]` and `[lcid]` are not counted) and `OUT` marks a real
+`[out]`/`[in,out]` parameter — before 2026-12-02 the vtable interfaces (`ISE…`) counted their
+`[out,retval]` as a parameter and as `OUT`.
 
 ```bash
 # does this member exist, and what is its shape?
@@ -48,6 +54,15 @@ typelib decides which value you want. See `references/com-rules.md`.
 **These indexes describe ONE build.** If the machine has a different SE version, regenerate
 (below) rather than trusting them.
 
+**SE 2023 is covered by a diff.** `index/version-diff.txt` compares this index with a dump of
+SE 2023 build 223.00.13.005 (pt-BR): 455 members, 44 types and 97 constants of 2026 do not exist in
+2023 (`added`), 52 members exist only in 2023 (`removed`: `IPFCOM`, `ITCAppBroker`), and the 2023
+type `Thinwall` is spelled `ThinWall` in 2026 — one name to IDispatch, two names to an early-bound
+interop. No constant changed value. `apiq.py` reads the file and tags results
+`[not in Solid Edge 2023]`; a lookup that finds nothing tells you when the name exists only in 2023.
+Names compare case-insensitively, as COM does, and constants by name, because the unnamed
+`__MIDL_itf_…` enums are renumbered by every build.
+
 ## 2. `ApiDump` — rebuild the inventory for the machine in front of you
 
 C#, `net10.0-windows`, x64. Reads every type library via `ITypeLib`/`ITypeInfo` with
@@ -75,10 +90,18 @@ cd ApiDump && dotnet build -c Release
 `[retval]`/`[lcid]`), DISPIDs, vtable offsets, default values, enum values, event
 interfaces. It runs ~45 MB — **query it, never load it.**
 
-Then regenerate the indexes:
+ApiDump also records the install it read (`solidEdge`: product, build and language, from the
+setup key `HKLM\SOFTWARE\Siemens\Solid Edge\Version NNN\CurrentVersion` — `Edge.exe`'s file version
+stays at the base release after maintenance packs). Note that on SE 2023 `SE3Dtrans`, `SEAcisTrans`,
+`SEPreview` and `SeThumbnail` also ship a loose `.tlb`, so `--dir` already reads them, and
+`FEAAnalysisAdaptor.tlb` fails with `TYPE_E_CANTLOADLIBRARY` (it is kept in the output with its error).
+
+Then regenerate the indexes (the build named by ApiDump goes into the `# source:` lines; `--label`
+overrides it), and, to keep the version flags, the diff against an older build's index:
 
 ```bash
 python make-index.py --api api.json --out index
+python make-index.py --compare index path/to/older/index --older-label "Solid Edge 2023, build ..."
 ```
 
 ## 3. `apiq.py` — query the inventory
@@ -93,6 +116,7 @@ the `api.json` from ApiDump with `--db` or `APIQ_DB`, or drop it at
 
 ```bash
 python apiq.py sig    "Face.GetRange"     # full signature + flags per parameter
+python apiq.py sig    "HoleData.*"        # Type.* = every member; patterns are regexes ('.*Angle')
 python apiq.py members HoleData           # every member of a type
 python apiq.py find   "GetRange"          # members by name, across all types
 python apiq.py type   "^Face$"            # types by name

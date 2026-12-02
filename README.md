@@ -21,6 +21,13 @@ In Claude Code:
 Update with `/plugin marketplace update solid-edge-skills` (or turn on auto-update in `/plugin` → Marketplaces).
 The skill is then available as `solid-edge-com:solid-edge-com` and loads by itself on Solid Edge tasks.
 
+It loads by itself only while Claude can see its description. With many skills installed, Claude Code
+keeps every skill name in its listing but drops the descriptions of the least-used skills once the
+listing passes its budget (1% of the context window) — a freshly installed plugin is the first to go.
+If the skill stops triggering, call it as `/solid-edge-com:solid-edge-com`, raise
+`skillListingBudgetFraction` (e.g. `0.02`) in your settings, or set less important skills to
+`"name-only"` in `skillOverrides`.
+
 To make a project suggest it to everyone who clones it, add to the project's `.claude/settings.json`:
 
 ```json
@@ -35,6 +42,8 @@ To make a project suggest it to everyone who clones it, add to the project's `.c
 ## The API inventory (`apiq.py`)
 
 The skill ships a compact index of the Solid Edge 2026 type libraries, so `apiq.py` answers with no setup.
+On Solid Edge 2023 it flags the members, types and constants that build lacks (`[not in Solid Edge 2023]`,
+from `scripts/index/version-diff.txt`).
 For the full detail (parameter names, types and directions), build the inventory of the install in front of you
 with `scripts/ApiDump` (see `scripts/README.md`). `apiq.py` looks for `api.json` in this order: `--db`,
 `APIQ_DB`, `%LOCALAPPDATA%\solid-edge-com\api.json`, then `inventory/api.json` next to the skill.

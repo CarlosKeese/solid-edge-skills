@@ -69,13 +69,13 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
      no-op outside its native mode) — if the document is already in Ordered mode (leftover from a
      PREVIOUS run that switched modes for the GAP step), force `ModelingMode = 1` **before**
      calling `Attach`, then switch to Ordered only afterward for `FaceOffsets`.
-   - **Fallback candidate (found in the same sondagem, less tested):** `Model.BooleanFeatures.Add(
+   - **Fallback candidate (found in the same probe run, less tested):** `Model.BooleanFeatures.Add(
      NumberOfTools: int, Tools: VARIANT, Function: BooleanFeatureConstants, [opt]PlaneSide: VARIANT)
      -> BooleanFeature` — a SEPARATE boolean collection from `Unions`/`Subtracts`/`Intersects`
      (those are the Ordered-only family; confirmed `E_FAIL` in Sync across 2 real tests, don't use
      them for a sync surface→solid attach). Notably has **no explicit Target parameter** — the
      target is implicit (the Model's own body), matching the "select tool, not target+tool" feel
-     of the ribbon UI. `Function=3` = `seBooleanUnite` (`docs/api/constants.md`). Must be fetched
+     of the ribbon UI. `Function=3` = `seBooleanUnite` (`python scripts/apiq.py enum BooleanFeatureConstants`). Must be fetched
      via `Type.InvokeMember("BooleanFeatures", BindingFlags.GetProperty, ...)`, NOT
      `blockModel.BooleanFeatures` dynamic access — the latter throws `E_NOINTERFACE` even though
      the collection genuinely exists live (see the error table's PIA-mismatch row in `errors.md`).

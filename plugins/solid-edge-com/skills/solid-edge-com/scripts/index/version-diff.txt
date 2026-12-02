@@ -1,0 +1,666 @@
+# source: Solid Edge 2026, build 226.00.08.004 x64, language 1046 (pt-BR)
+# older: Solid Edge 2023, build 223.00.13.005 x64 (Application.Version 223.00.13.05), language 1046 (pt-BR)
+# What this index has that the OLDER build lacks, and the reverse.  STATUS <tab> KIND <tab> NAME [<tab> DETAIL]
+# STATUS: added = exists here, NOT in the older build | removed = exists only in the older build |
+#         changed = exists in both, different shape or spelling (DETAIL: older -> this)
+# KIND: member (Type.Member) | type | const (constant NAME; DETAIL gives ENUM=value). Names compare
+#       case-insensitively, as COM does; a spelling change still matters to early binding (.NET interop
+#       type names are case-sensitive). Unnamed (__MIDL...) enums are renumbered by every build: ignored.
+# Written by make-index.py --compare; read by apiq.py, which flags 'added' items as absent in the older build.
+added	type	_IAssemblyDrivenPartFeaturesTabAndSlotAuto
+added	type	_IAssemblyDrivenPartFeaturesTabAndSlotsAuto
+added	type	_IAssemblyDrivenPartFeaturesTrimTubeAuto
+added	type	_IAssemblyDrivenPartFeaturesTrimTubesAuto
+added	type	_IAssemblyTrimTubeFeatureAuto
+added	type	_IAssemblyTrimTubeFeaturesAuto
+added	type	_IPartConfigurationAuto
+added	type	_IPartConfigurationsAuto
+added	type	_ITabAndSlotFeatureAuto
+added	type	_ITabAndSlotFeaturesAuto
+added	type	_SESAMAccessHelper
+added	type	AngularDimensionQuadrantConstants
+added	type	AssemblyDrivenPartFeaturesTabAndSlot
+added	type	AssemblyDrivenPartFeaturesTabAndSlots
+added	type	AssemblyDrivenPartFeaturesTrimTube
+added	type	AssemblyDrivenPartFeaturesTrimTubes
+added	type	AssemblyFaceStyleOverrideConstants
+added	type	AssemblyFeaturePresenceConstants
+added	type	AssemblyTrimTubeFeature
+added	type	AssemblyTrimTubeFeatures
+added	type	BendCalculationMethodConstants
+added	type	CollectDataFlag
+added	type	DimensionOrientationConstants
+added	type	eSaveAllOption
+added	type	IMLPrediction
+added	type	ISEDocumentEventsEx
+added	type	LocateOptions
+added	type	onnxClass
+added	type	PartConfiguration
+added	type	PartConfigurations
+added	type	PhysicalThreadClearanceTypeConstants
+added	type	PMIModelViewStandardOrientationConstants
+added	type	SEColorTheme
+added	type	SEFamilyOfPartsOptionConstants
+added	type	SEFenceMode
+added	type	SEFenceOption
+added	type	SELicenseCheck
+added	type	SESAMAccessHelper
+added	type	TabAndSlotExtentTypeConstants
+added	type	TabAndSlotFeature
+added	type	TabAndSlotFeatures
+added	type	TabAndSlotGapTypeConstants
+added	type	TabAndSlotPatternOffsetTypeConstants
+added	type	TabAndSlotTreatmentTypeConstants
+removed	type	CPFCOM
+removed	type	CTCAppBroker
+removed	type	IPFCOM
+removed	type	ITCAppBroker
+removed	type	tagSAFEARRAY
+removed	type	tagSAFEARRAYBOUND
+changed	type	ThinWall	spelling Thinwall -> ThinWall
+added	member	Application.CreateONNXModelsForAIAutomaticDrawingCreation
+added	member	Application.CreateSecurityString
+added	member	Application.ExtractDataForAIAutomaticDrawingCreation
+added	member	Application.GetRuntimeDebugValue
+added	member	Application.GetSysColor
+added	member	Application.LicenseCheck
+added	member	Application.SaveAllSelection
+added	member	Application.SetRuntimeDebugValue
+added	member	AssemblyDocument.ApplyFeatureStyleOverride
+added	member	AssemblyDocument.GetAssemblyFeaturePresence
+added	member	AssemblyDocument.GetFeatureStyleOverride
+added	member	AssemblyDrivenPartFeatures.AssemblyDrivenPartFeaturesTabAndSlots
+added	member	AssemblyDrivenPartFeatures.AssemblyDrivenPartFeaturesTrimTubes
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.Application
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.Delete
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.EndOffset
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.GetExtentData
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.GetTabEdgesAndSlotFaces
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.Name
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.NumberOfTabs
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.Parent
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.PatternType
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.RollToFeature
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SetExtentData
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SetTabEdgesAndSlotFaces
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotDepthGap
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotGapType
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotLegthGap
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotTreatmentSize
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotTreatmentType
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.SlotWidthGap
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.StartOffset
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.Suppress
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.TabLength
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.TabSpacing
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.TabTreatmentSize
+added	member	AssemblyDrivenPartFeaturesTabAndSlot.TabTreatmentType
+added	member	AssemblyDrivenPartFeaturesTabAndSlots._NewEnum
+added	member	AssemblyDrivenPartFeaturesTabAndSlots.Add
+added	member	AssemblyDrivenPartFeaturesTabAndSlots.Application
+added	member	AssemblyDrivenPartFeaturesTabAndSlots.Count
+added	member	AssemblyDrivenPartFeaturesTabAndSlots.Item
+added	member	AssemblyDrivenPartFeaturesTabAndSlots.Parent
+added	member	AssemblyDrivenPartFeaturesTrimTube.Application
+added	member	AssemblyDrivenPartFeaturesTrimTube.Delete
+added	member	AssemblyDrivenPartFeaturesTrimTube.GetPrimaryTube
+added	member	AssemblyDrivenPartFeaturesTrimTube.GetSecondaryTubes
+added	member	AssemblyDrivenPartFeaturesTrimTube.Name
+added	member	AssemblyDrivenPartFeaturesTrimTube.Parent
+added	member	AssemblyDrivenPartFeaturesTrimTube.RollToFeature
+added	member	AssemblyDrivenPartFeaturesTrimTube.SetPrimaryTube
+added	member	AssemblyDrivenPartFeaturesTrimTube.SetSecondaryTubes
+added	member	AssemblyDrivenPartFeaturesTrimTube.Suppress
+added	member	AssemblyDrivenPartFeaturesTrimTubes._NewEnum
+added	member	AssemblyDrivenPartFeaturesTrimTubes.Add
+added	member	AssemblyDrivenPartFeaturesTrimTubes.Application
+added	member	AssemblyDrivenPartFeaturesTrimTubes.Count
+added	member	AssemblyDrivenPartFeaturesTrimTubes.Item
+added	member	AssemblyDrivenPartFeaturesTrimTubes.Parent
+added	member	AssemblyGroup.Packed
+added	member	AssemblyGroup.Unpack
+added	member	AssemblyGroups.AddPacked
+added	member	AssemblyMirrors._NewEnum
+added	member	AssemblyTrimTubeFeature.Application
+added	member	AssemblyTrimTubeFeature.AttributeSets
+added	member	AssemblyTrimTubeFeature.Delete
+added	member	AssemblyTrimTubeFeature.DisplayName
+added	member	AssemblyTrimTubeFeature.EdgebarName
+added	member	AssemblyTrimTubeFeature.GetPrimaryTube
+added	member	AssemblyTrimTubeFeature.GetSecondaryTubes
+added	member	AssemblyTrimTubeFeature.GetStatusEx
+added	member	AssemblyTrimTubeFeature.GetStyle
+added	member	AssemblyTrimTubeFeature.IsAttributeSetPresent
+added	member	AssemblyTrimTubeFeature.ModelingModeType
+added	member	AssemblyTrimTubeFeature.Name
+added	member	AssemblyTrimTubeFeature.Parent
+added	member	AssemblyTrimTubeFeature.Reorder
+added	member	AssemblyTrimTubeFeature.RollToFeature
+added	member	AssemblyTrimTubeFeature.SetPrimaryTube
+added	member	AssemblyTrimTubeFeature.SetSecondaryTubes
+added	member	AssemblyTrimTubeFeature.SetStyle
+added	member	AssemblyTrimTubeFeature.Status
+added	member	AssemblyTrimTubeFeature.Suppress
+added	member	AssemblyTrimTubeFeature.SuppressVariable
+added	member	AssemblyTrimTubeFeature.SystemName
+added	member	AssemblyTrimTubeFeature.Type
+added	member	AssemblyTrimTubeFeature.Visible
+added	member	AssemblyTrimTubeFeatures._NewEnum
+added	member	AssemblyTrimTubeFeatures.Add
+added	member	AssemblyTrimTubeFeatures.Application
+added	member	AssemblyTrimTubeFeatures.Count
+added	member	AssemblyTrimTubeFeatures.Item
+added	member	AssemblyTrimTubeFeatures.Parent
+added	member	AutoSimplifyFeature.EditAutoSimplifyEx
+added	member	AutoSimplifyFeatures.AddAutoSimplifyEx
+added	member	Bend.GetBendCalculationMethodAndValue
+added	member	Bend.SetBendCalculationMethodAndValue
+added	member	Bend.UseGlobalBendCalculationMethod
+added	member	Bends.AddByBendDeductionOrBendAllowance
+added	member	BendTable.GetBendCalculationMethodAndValue
+added	member	BlockView.Images2d
+added	member	BreakCorner.GetTopologyParents
+added	member	Chamfer.GetTopologyParents
+added	member	CloseCorner.GetTopologyParents
+added	member	ContourFlange.GetBendCalculationMethodAndValue
+added	member	ContourFlange.SetBendCalculationMethodAndValue
+added	member	ContourFlange.UseGlobalBendCalculationMethod
+added	member	ContourFlanges.AddByBendDeductionOrBendAllowance
+added	member	ContourFlanges.AddSyncByBendDeductionOrBendAllowance
+added	member	ConvertPartToSM.BendAllowance
+added	member	ConvertPartToSM.BendDeduction
+added	member	ConvertPartToSM.GetOverriddenBendCalculationParameters
+added	member	ConvertPartToSM.OverrideBendCalculationParameters
+added	member	ConvertPartToSM.UseGlobalBendCalculationMethod
+added	member	ConvertPartToSMCollection.AddByBendDeductionOrBendAllowance
+added	member	ConvToSM.BendRadius
+added	member	ConvToSM.BendReliefDepth
+added	member	ConvToSM.BendReliefWidth
+added	member	ConvToSM.GetBendCalculationMethodAndValue
+added	member	ConvToSM.NeutralFactor
+added	member	ConvToSM.SetBendCalculationMethodAndValue
+added	member	ConvToSM.UseGlobalBendCalculationMethod
+added	member	ConvToSM.UseGlobalBendRadius
+added	member	ConvToSM.UseGlobalBendReliefDepth
+added	member	ConvToSM.UseGlobalBendReliefWidth
+added	member	ConvToSM.UseGlobalNeutralFactor
+added	member	ConvToSMs.AddByBendDeductionOrBendAllowance
+added	member	CopyConstruction.CopiedCoordinateSystem
+added	member	CopyConstruction.CopiedReferencePlane
+added	member	CopyConstruction.CopiedSketch
+added	member	CopyConstruction.IncludeCoordinateSystems
+added	member	CopyConstruction.IncludeReferencePlanes
+added	member	CopyConstruction.IncludeSketches
+added	member	CopyConstruction.NumCopiedCoordinateSystems
+added	member	CopyConstruction.NumCopiedReferencePlanes
+added	member	CopyConstruction.NumCopiedSketches
+added	member	CopyConstructions.AddCopiedPartWithMatchedCoordinateSystems
+added	member	CopyConstructions.AddCopiedPartWithNonFeatureObjects
+added	member	CrossBrake.GetTopologyParents
+added	member	CrossCurve.GetTopologyParents
+added	member	DeleteBlend.GetTopologyParents
+added	member	DeleteFace.GetTopologyParents
+added	member	DeleteHole.GetTopologyParents
+added	member	DeleteRegion.GetTopologyParents
+added	member	Dimension.SetOrientation
+added	member	Dimension.SetQuadrant
+added	member	DimensionStyle.DimensionLineDisplay
+added	member	DimensionStyle.EnableAngularJog
+added	member	DimStyle.DimensionLineDisplay
+added	member	DimStyle.EnableAngularJog
+added	member	Draft.GetTopologyParents
+added	member	DraftDocument.CollectDataFromDraft
+added	member	DraftDocument.CollectDataFromDraftEx
+added	member	DraftDocument.CollectDataFromDraftEx1
+added	member	DraftFilePreferences.ShowEmptyCalloutsAndTextBoxesStatus
+added	member	DrawingView.GetModelSections
+added	member	DrawingView.SetModelSectionsToApply
+added	member	DrawingView.ShadingDecals
+added	member	DrawingView.UnsetAppliedModelSections
+added	member	DrawingViews.AddPartViewByConfiguration
+added	member	DrawingViews.AddSheetMetalViewByConfiguration
+added	member	DVArcs2d.ItemEx
+added	member	DVArcs2d.ResetCollectionAndGetCount
+added	member	DVBSplineCurves2d.ItemEx
+added	member	DVBSplineCurves2d.ResetCollectionAndGetCount
+added	member	DVCircles2d.ItemEx
+added	member	DVCircles2d.ResetCollectionAndGetCount
+added	member	DVEllipses2d.ItemEx
+added	member	DVEllipses2d.ResetCollectionAndGetCount
+added	member	DVEllipticalArcs2d.ItemEx
+added	member	DVEllipticalArcs2d.ResetCollectionAndGetCount
+added	member	DVLines2d.ItemEx
+added	member	DVLines2d.ResetCollectionAndGetCount
+added	member	DVLineStrings2d.ItemEx
+added	member	DVLineStrings2d.ResetCollectionAndGetCount
+added	member	Enclosure.FromPlane
+added	member	Enclosure.GetTopologyParents
+added	member	Enclosure.ModelingModeType
+added	member	Enclosure.RollToFeature
+added	member	Enclosure.Shape
+added	member	Enclosure.SuppressVariable
+added	member	Enclosure.Type
+added	member	Etch.GetFaces
+added	member	Etch.SetFaces
+added	member	Etches.AddWithSelectedEtchFaces
+added	member	ExtendSurface.GetTopologyParents
+added	member	ExtrudedProtrusion.GetThinWallOptions
+added	member	ExtrudedProtrusion.SetThinWallOptions
+added	member	ExtrudedProtrusions.AddWithThinWall
+added	member	ExtrudedSurfaces.AddByCurves
+added	member	FamilyMember.ExcludeBody
+added	member	FamilyMember.ExcludedBody
+added	member	FamilyMember.ExcludedBodyCount
+added	member	FamilyMember.ExcludeNonFeatureElement
+added	member	FamilyMember.GetMaterial
+added	member	FamilyMember.IncludeBody
+added	member	FamilyMember.IncludedNonFeatureElement
+added	member	FamilyMember.IncludedNonFeatureElementCount
+added	member	FamilyMember.IncludeNonFeatureElement
+added	member	FamilyMember.SetMaterial
+added	member	FamilyMembers.FamilyofPartsOption
+added	member	FeatureControlFrame.FCFSubscript
+added	member	FeatureControlFrame.FCFSuffix1
+added	member	FeatureControlFrame.FCFSuffix2
+added	member	FeatureControlFrame.FCFSuffix3
+added	member	FeatureControlFrame.FCFSuffix4
+added	member	FeatureControlFrame.FCFSuperscript
+added	member	FeatureControlFrameDataSet.FCFSubscript
+added	member	FeatureControlFrameDataSet.FCFSuffix1
+added	member	FeatureControlFrameDataSet.FCFSuffix2
+added	member	FeatureControlFrameDataSet.FCFSuffix3
+added	member	FeatureControlFrameDataSet.FCFSuffix4
+added	member	FeatureControlFrameDataSet.FCFSuperscript
+added	member	Flange.GetBendCalculationMethodAndValue
+added	member	Flange.SetBendCalculationMethodAndValue
+added	member	Flange.UseGlobalBendCalculationMethod
+added	member	Flanges.AddByBendDeductionOrBendAllowance
+added	member	Flanges.AddByMatchFaceAndBendDeductionOrBendAllowance
+added	member	Flanges.AddFlangeByFaceAndBendDeductionOrBendAllowance
+added	member	Flanges.AddSyncByBendDeductionOrBendAllowance
+added	member	FlatPatterns.IsValidFace
+added	member	HelixProtrusion.GetThinWallOptions
+added	member	HelixProtrusion.SetThinWallOptions
+added	member	HelixProtrusions.AddFiniteSyncWithThinWall
+added	member	HelixProtrusions.AddFiniteWithThinWall
+added	member	HelixProtrusions.AddFromToSyncWithThinWall
+added	member	HelixProtrusions.AddFromToWithThinWall
+added	member	Hem.GetBendCalculationMethodAndValue
+added	member	Hem.SetBendCalculationMethodAndValue
+added	member	Hem.UseGlobalBendCalculationMethod
+added	member	Hems.AddByBendDeductionOrBendAllowance
+added	member	Hole.GetTopologyParents
+added	member	HoleData.GetPhysicalThreadClearance
+added	member	HoleData.SetPhysicalThreadClearance
+added	member	IDDMMechanism.AddCurveToEvaluator
+added	member	IDDMMechanism.EvaluateCurve
+added	member	IDDMMechanism.GetCurveLength
+added	member	IDDMMechanism.InitCurveEvaluator
+added	member	IDDMMechanism.TerminateCurveEvaluator
+added	member	IDMgrApp.JDsnMgrCheckRegDebugEntryDWORDEx
+added	member	IMLPrediction.GetPrediction
+added	member	InternalComponent.TransformToSyncSheetmetalByBendDeductionOrBendAllowance
+added	member	IntersectionCurve.GetTopologyParents
+added	member	ISEDocumentEventsEx.CanClose
+added	member	ISEDocumentEventsEx.CanSave
+added	member	Jog.GetBendCalculationMethodAndValue
+added	member	Jog.SetBendCalculationMethodAndValue
+added	member	Jog.UseGlobalBendCalculationMethod
+added	member	Jogs.AddFiniteByBendDeductionOrBendAllowance
+added	member	Jogs.AddFiniteByKeyPointAndBendDeductionOrBendAllowance
+added	member	LoadOwner.AddForceLoadOnUserDefinedPoint
+added	member	LoadOwner.EditForceLoadOnUserDefinedPoint
+added	member	LoadOwner.EditSolidTemperatureLoad
+added	member	LoadOwner.ImportSolidTemperatureLoad
+added	member	LoftedFlange.GetBendCalculationMethodAndValue
+added	member	LoftedFlange.SetBendCalculationMethodAndValue
+added	member	LoftedFlange.UseGlobalBendCalculationMethod
+added	member	LoftedFlanges.AddByBendDeductionOrBendAllowance
+added	member	LoftedProtrusion.GetThinWallOptions
+added	member	LoftedProtrusion.SetThinWallOptions
+added	member	LoftedProtrusions.AddWithThinWall
+added	member	MirrorCopyGeometries.AddByRemoveOriginal
+added	member	MirrorCopyGeometry.RemoveOriginal
+added	member	MirrorPart.GetBodies
+added	member	MirrorPart.RemoveOriginal
+added	member	MirrorPart.SetBodies
+added	member	MirrorParts.AddByBodies
+added	member	Model.AssemblyTrimTubes
+added	member	Model.SaveEachModelFaceAsOBJ
+added	member	Model.TabAndSlotFeatures
+added	member	ModelNode.IsAssemblyContainedPart
+added	member	Models.AddBaseContourFlangeByBendDeductionOrBendAllowance
+added	member	Models.AddCopiedPartWithMatchedCoordinateSystems
+added	member	Models.AddExtrudedProtrusionWithThinWall
+added	member	Models.AddFiniteBaseHelixSyncWithThinWall
+added	member	Models.AddFiniteBaseHelixWithThinWall
+added	member	Models.AddLoftedFlangeByBendDeductionOrBendAllowance
+added	member	Models.AddLoftedProtrusionWithThinWall
+added	member	Models.AddRevolvedProtrusionWithThinWall
+added	member	Models.AddSweptProtrusionWithThinWall
+added	member	Models.SaveAsMirrorPart
+added	member	MountingBoss.GetProfilesOfInputFeatures
+added	member	MultiEdgeFlange.GetBendCalculationMethodAndValue
+added	member	MultiEdgeFlange.SetBendCalculationMethodAndValue
+added	member	MultiEdgeFlange.UseGlobalBendCalculationMethod
+added	member	MultiEdgeFlanges.AddByBendDeductionOrBendAllowance
+added	member	NamedView.IncludeIn3dPdfPublish
+added	member	NormalToFaceCutout.GetTopologyParents
+added	member	NormalToFaceProtrusion.GetTopologyParents
+added	member	Occurrence.ApplyFaceStyleOverride
+added	member	Occurrence.ClearUsedPartConfigurations
+added	member	Occurrence.GetFaceStyleOverride
+added	member	Occurrence.GetNameEx
+added	member	Occurrence.GetUsedPartConfigurations
+added	member	Occurrence.SetUsedPartConfigurations
+added	member	PartConfiguration.Application
+added	member	PartConfiguration.Apply
+added	member	PartConfiguration.AttributeSets
+added	member	PartConfiguration.Delete
+added	member	PartConfiguration.DisplayName
+added	member	PartConfiguration.EdgebarName
+added	member	PartConfiguration.IsAttributeSetPresent
+added	member	PartConfiguration.Name
+added	member	PartConfiguration.Parent
+added	member	PartConfiguration.SystemName
+added	member	PartConfiguration.Update
+added	member	PartConfigurations._NewEnum
+added	member	PartConfigurations.Add
+added	member	PartConfigurations.Application
+added	member	PartConfigurations.ApplyMultiple
+added	member	PartConfigurations.Count
+added	member	PartConfigurations.Find
+added	member	PartConfigurations.Item
+added	member	PartConfigurations.Parent
+added	member	PartConfigurations.RestoreSnapshot
+added	member	PartConfigurations.TakeSnapshot
+added	member	PartDocument.ExtractPartFeatures
+added	member	PartDocument.PartConfigurations
+added	member	PartDocument.TransformToSyncSheetmetalByBendDeductionOrBendAllowance
+added	member	PartsList.IsTableSpecifiedByHeight
+added	member	PartsLists.AddFromExistingPartsList
+added	member	Pattern.AllowBoundaryTouching
+added	member	Pattern.UseOccurrenceFootprint
+added	member	PatternCopyGeometries.AddByFill
+added	member	PatternCopyGeometry.AllowBoundaryTouching
+added	member	PatternCopyGeometry.FillPatternMethod
+added	member	PatternCopyGeometry.GetFillPatternData
+added	member	PatternCopyGeometry.GetFillRegionProfiles
+added	member	PatternCopyGeometry.GetOriginPosition
+added	member	PatternCopyGeometry.SetFillPatternData
+added	member	PatternCopyGeometry.SetFillRegionProfiles
+added	member	PatternCopyGeometry.SetOriginPosition
+added	member	PatternCopyGeometry.UseOccurrenceFootprint
+added	member	PatternPart.AllowBoundaryTouching
+added	member	PatternPart.FillPatternMethod
+added	member	PatternPart.GetFillPatternData
+added	member	PatternPart.GetFillRegionProfiles
+added	member	PatternPart.GetOriginPosition
+added	member	PatternPart.SetFillPatternData
+added	member	PatternPart.SetFillRegionProfiles
+added	member	PatternPart.SetOriginPosition
+added	member	PatternPart.UseOccurrenceFootprint
+added	member	PatternParts.AddByFill
+added	member	Patterns.AddByCircularEx
+added	member	Patterns.AddByFillEx
+added	member	Patterns.AddByRectangularEx
+added	member	PMIModelView.IncludeIn3dPdfPublish
+added	member	PMIModelView.Update
+added	member	PMIModelViews.AddByStandardViewOrientation
+added	member	Profile.GetElementSegmentID
+added	member	ProjectCurve.GetTopologyParents
+added	member	Rebend.GetTopologyParents
+added	member	RefPlane.GetParentPlaneIDs
+added	member	RefPlane.ParentPlane
+added	member	RefPlane.PivotLine
+added	member	RefPlane.RefPlaneType
+added	member	RefPlanes.AddMidPlane
+added	member	Relation2d.GetRelatedObjectSourceEntities
+added	member	ReplaceFace.GetTopologyParents
+added	member	ResizeHole.GetTopologyParents
+added	member	RevolvedProtrusion.GetThinWallOptions
+added	member	RevolvedProtrusion.SetThinWallOptions
+added	member	RevolvedProtrusions.AddWithThinWall
+added	member	RipEdge.GetTopologyParents
+added	member	Round.GetTopologyParents
+added	member	SectionView.IsCutByPlane
+added	member	SectionView.IsShown
+added	member	Sheet.LocateGeometry
+added	member	Sheet.ReplaceBackgroundEx
+added	member	SheetMetalDocument.PartConfigurations
+added	member	SheetMetalDocument.TransformToSyncSheetmetalByBendDeductionOrBendAllowance
+added	member	Slot.ResetMultiBodyCut
+added	member	SlotGroup.AddSyncOccurrenceMultiBody
+added	member	SlotGroup.GetBodyArray
+added	member	SlotGroup.ResetMultiBodyCut
+added	member	SlotGroup.SetBodyArray
+added	member	Slots.AddSyncMultiBody
+added	member	SolidEdgeTCE.GetTCSaveAsTranslationPrefValuesEx
+added	member	SolidEdgeTCE.VerifyFileExistenceOnTC
+added	member	SolidSweptCutout.GetTopologyParents
+added	member	SolidSweptProtrusion.GetTopologyParents
+added	member	SplitFace.GetTools
+added	member	SplitFace.GetTopologyParents
+added	member	StitchSurface.GetTopologyParents
+added	member	SubOccurrence.ApplyFaceStyleOverride
+added	member	SubOccurrence.ClearUsedPartConfigurations
+added	member	SubOccurrence.GetFaceStyleOverride
+added	member	SubOccurrence.GetNameEx
+added	member	SubOccurrence.GetUsedPartConfigurations
+added	member	SubOccurrence.SetUsedPartConfigurations
+added	member	Subtract.GetToolRegions
+added	member	Subtract.SetToolRegions
+added	member	Subtracts.AddWithRegions
+added	member	SweptProtrusion.GetThinWallOptions
+added	member	SweptProtrusion.SetThinWallOptions
+added	member	SweptProtrusions.AddWithThinWall
+added	member	TabAndSlotFeature.Application
+added	member	TabAndSlotFeature.AttributeSets
+added	member	TabAndSlotFeature.Delete
+added	member	TabAndSlotFeature.DisplayName
+added	member	TabAndSlotFeature.EdgebarName
+added	member	TabAndSlotFeature.Edges
+added	member	TabAndSlotFeature.EndOffset
+added	member	TabAndSlotFeature.ExactRange
+added	member	TabAndSlotFeature.Faces
+added	member	TabAndSlotFeature.FacesByRay
+added	member	TabAndSlotFeature.GetExtentData
+added	member	TabAndSlotFeature.GetStatusEx
+added	member	TabAndSlotFeature.GetStyle
+added	member	TabAndSlotFeature.GetTabEdgesAndSlotFaces
+added	member	TabAndSlotFeature.IsAttributeSetPresent
+added	member	TabAndSlotFeature.ModelingModeType
+added	member	TabAndSlotFeature.Name
+added	member	TabAndSlotFeature.NumberOfTabs
+added	member	TabAndSlotFeature.Parent
+added	member	TabAndSlotFeature.PatternType
+added	member	TabAndSlotFeature.Range
+added	member	TabAndSlotFeature.Reorder
+added	member	TabAndSlotFeature.RollToFeature
+added	member	TabAndSlotFeature.SetExtentData
+added	member	TabAndSlotFeature.SetStyle
+added	member	TabAndSlotFeature.SetTabEdgesAndSlotFaces
+added	member	TabAndSlotFeature.ShowDimensions
+added	member	TabAndSlotFeature.SlotDepthGap
+added	member	TabAndSlotFeature.SlotGapType
+added	member	TabAndSlotFeature.SlotLegthGap
+added	member	TabAndSlotFeature.SlotTreatmentSize
+added	member	TabAndSlotFeature.SlotTreatmentType
+added	member	TabAndSlotFeature.SlotWidthGap
+added	member	TabAndSlotFeature.StartOffset
+added	member	TabAndSlotFeature.Status
+added	member	TabAndSlotFeature.Suppress
+added	member	TabAndSlotFeature.SuppressVariable
+added	member	TabAndSlotFeature.SystemName
+added	member	TabAndSlotFeature.TabLength
+added	member	TabAndSlotFeature.TabSpacing
+added	member	TabAndSlotFeature.TabTreatmentSize
+added	member	TabAndSlotFeature.TabTreatmentType
+added	member	TabAndSlotFeature.Type
+added	member	TabAndSlotFeature.Visible
+added	member	TabAndSlotFeatures._NewEnum
+added	member	TabAndSlotFeatures.Add
+added	member	TabAndSlotFeatures.Application
+added	member	TabAndSlotFeatures.Count
+added	member	TabAndSlotFeatures.Item
+added	member	TabAndSlotFeatures.Parent
+added	member	TableColumn.DataFontSize
+added	member	Thicken.GetTopologyParents
+added	member	Thin.GetTopologyParents
+added	member	ThinWall.GetTopologyParents
+added	member	Thread.GetTopologyParents
+added	member	TrimSurface.GetTopologyParents
+added	member	Unbend.GetTopologyParents
+added	member	Window.HeightEx
+added	member	Window.WidthEx
+removed	member	IPFCOM.AccessCopyToWorkingFolder
+removed	member	IPFCOM.AccessUseAssemblyAsWorkingFolder
+removed	member	IPFCOM.CategoryDescriptionFolder
+removed	member	IPFCOM.Close
+removed	member	IPFCOM.CopyToWorkingFolder
+removed	member	IPFCOM.CreatingOfFolders
+removed	member	IPFCOM.DBName
+removed	member	IPFCOM.DBServer
+removed	member	IPFCOM.DBType
+removed	member	IPFCOM.Dispose
+removed	member	IPFCOM.EmbedObjectInDraft
+removed	member	IPFCOM.FindOriginDoc
+removed	member	IPFCOM.GeneratePart
+removed	member	IPFCOM.GenerateParts
+removed	member	IPFCOM.GetDocByGUID
+removed	member	IPFCOM.GetDocByID
+removed	member	IPFCOM.GetDocPropsByID
+removed	member	IPFCOM.GetLicense
+removed	member	IPFCOM.GetTeamCenterID
+removed	member	IPFCOM.Init
+removed	member	IPFCOM.IsStandardPart
+removed	member	IPFCOM.LastError
+removed	member	IPFCOM.LastErrorDescription
+removed	member	IPFCOM.LoadSettings
+removed	member	IPFCOM.ParentPartsSubfolder
+removed	member	IPFCOM.PFFilter
+removed	member	IPFCOM.Prefix
+removed	member	IPFCOM.PreviewsSubfolder
+removed	member	IPFCOM.PropertyForStoringPartName
+removed	member	IPFCOM.ReadOnlyAfterGenerate
+removed	member	IPFCOM.SaveSettings
+removed	member	IPFCOM.SelectFromAppDB
+removed	member	IPFCOM.SelectPart
+removed	member	IPFCOM.SelectPartByID
+removed	member	IPFCOM.SMAPFolder
+removed	member	IPFCOM.StandardFolder
+removed	member	IPFCOM.StandardPartsVersioningSubFolder
+removed	member	IPFCOM.Start
+removed	member	IPFCOM.Suffix
+removed	member	IPFCOM.UseAssemblyAsWorkingFolder
+removed	member	IPFCOM.UseCategoryDescription
+removed	member	IPFCOM.UseIdenticalParts
+removed	member	IPFCOM.VersionOfStandardParts
+removed	member	IPFCOM.WorkingFolder
+removed	member	ITCAppBroker.CancelCheckOut
+removed	member	ITCAppBroker.DownloadFile
+removed	member	ITCAppBroker.GetAllDatasetInformation
+removed	member	ITCAppBroker.GetDatasetInformation
+removed	member	ITCAppBroker.GetSessionInfo
+removed	member	ITCAppBroker.LoginToTeamcenter
+removed	member	ITCAppBroker.LogOutFromTeamcenter
+removed	member	ITCAppBroker.SaveFile
+changed	member	Thinwalls.Add	method 6p -> Thinwall*  ->  method 6p -> ThinWall*
+changed	member	Thinwalls.Item	method 1p -> Thinwall*  ->  method 1p -> ThinWall*
+added	const	ActiveEnvironmentIsUIReady	ApplicationReadyEvent=3
+added	const	ApplicationLicenseOffline	ApplicationLicenseEvent=721083
+added	const	ApplicationLicenseOnline	ApplicationLicenseEvent=721084
+added	const	ApplicationLicenseServerLost	ApplicationLicenseEvent=721085
+added	const	ApplicationLicenseTransfer	ApplicationLicenseEvent=721082
+added	const	AssemblyFeaturePresence_Enhanced	AssemblyFeaturePresenceConstants=2
+added	const	AssemblyFeaturePresence_Legacy	AssemblyFeaturePresenceConstants=1
+added	const	AssemblyFeaturePresence_None	AssemblyFeaturePresenceConstants=0
+added	const	BendCalculationMethodBendAllowance	BendCalculationMethodConstants=2
+added	const	BendCalculationMethodBendDeduction	BendCalculationMethodConstants=1
+added	const	BendCalculationMethodNeutralFactor	BendCalculationMethodConstants=0
+added	const	BrokenviewData	CollectDataFlag=16
+added	const	DrawingViewScaleData	CollectDataFlag=2
+added	const	eLoadTypeSolidTemperature_Auto	FEALoadTypeEnum_Auto=18
+added	const	ExtractAllData	CollectDataFlag=63
+added	const	igDimDatumTargetAlignedMovable	DimDatumTargetTypeConstants=3
+added	const	igDimSurfaceFinishISOBasicHz	DimSurfTextureSymTypeConstants=18
+added	const	igDimSurfaceFinishISOMachinedHz	DimSurfTextureSymTypeConstants=19
+added	const	igDimSurfaceFinishISOMachinedHz2	DimSurfTextureSymTypeConstants=21
+added	const	igDimSurfaceFinishISOMachinedHz3	DimSurfTextureSymTypeConstants=22
+added	const	igDimSurfaceFinishISOMachinedHz4	DimSurfTextureSymTypeConstants=23
+added	const	igDimSurfaceFinishISONoMaterialRemovalHz	DimSurfTextureSymTypeConstants=20
+added	const	igFirstQuadrant	AngularDimensionQuadrantConstants=0
+added	const	igFourthQuadrant	AngularDimensionQuadrantConstants=3
+added	const	igMajorQuadrant	AngularDimensionQuadrantConstants=4
+added	const	igMidPlane	ReferenceElementConstants=28
+added	const	igOrientationHorizontal	DimensionOrientationConstants=0
+added	const	igOrientationVertical	DimensionOrientationConstants=1
+added	const	igSecondQuadrant	AngularDimensionQuadrantConstants=1
+added	const	igTabAndSlotFeature	FeatureTypeConstants=-48339624
+added	const	igTabAndSlotPattern	FeaturePropertyConstants=260
+added	const	igThirdQuadrant	AngularDimensionQuadrantConstants=2
+added	const	IsoMetricViewData	CollectDataFlag=8
+added	const	MirrorOptionRemoveOriginal	MirrorOptionConstants=8
+added	const	OrthogonalViewData	CollectDataFlag=4
+added	const	PartData	CollectDataFlag=0
+added	const	saveAll_Cancel	eSaveAllOption=4
+added	const	saveAll_DiscardAll	eSaveAllOption=3
+added	const	saveAll_SaveAll	eSaveAllOption=2
+added	const	saveAll_Select	eSaveAllOption=1
+added	const	seApplicationGlobalColorTheme	ApplicationGlobalConstants=504
+added	const	seApplicationGlobalFenceMode	ApplicationGlobalConstants=503
+added	const	seApplicationGlobalFenceOption	ApplicationGlobalConstants=502
+added	const	seApplicationGlobalSkinning	ApplicationGlobalConstants=505
+added	const	seApplicationGlobalStoreSectionGeometryForTranslation	ApplicationGlobalConstants=506
+added	const	seApplicationGlobalUseGeometricMatchingOnBlockCopy	ApplicationGlobalConstants=501
+added	const	seBackgroundTypeImmersiveEnvironment	SeBackgroundType=5
+added	const	seBackgroundTypeStaticEnvironment	SeBackgroundType=4
+added	const	SEColorThemeDark	SEColorTheme=2
+added	const	SEColorThemeFramed	SEColorTheme=3
+added	const	SEColorThemeLight	SEColorTheme=0
+added	const	SEColorThemeMedium	SEColorTheme=1
+added	const	SectionviewData	CollectDataFlag=32
+added	const	SEFamilyOfPartsOptionCoordinateSystems	SEFamilyOfPartsOptionConstants=4
+added	const	SEFamilyOfPartsOptionCopyFaceStyleOverrideOnCreate	SEFamilyOfPartsOptionConstants=32
+added	const	SEFamilyOfPartsOptionFlatPattern	SEFamilyOfPartsOptionConstants=1
+added	const	SEFamilyOfPartsOptionReferencePlanes	SEFamilyOfPartsOptionConstants=8
+added	const	SEFamilyOfPartsOptionSameMaterialToAllMembers	SEFamilyOfPartsOptionConstants=64
+added	const	SEFamilyOfPartsOptionSimplify	SEFamilyOfPartsOptionConstants=2
+added	const	SEFamilyOfPartsOptionSketches	SEFamilyOfPartsOptionConstants=16
+added	const	SEFenceModePolygonLasso	SEFenceMode=1
+added	const	SEFenceModeRectangular	SEFenceMode=0
+added	const	SEFenceOptionDirectional	SEFenceOption=0
+added	const	SEFenceOptionInside	SEFenceOption=2
+added	const	SEFenceOptionOverlap	SEFenceOption=1
+added	const	SELicenserConsume	SELicenseCheck=1
+added	const	SELicenserIsPresent	SELicenseCheck=3
+added	const	SELicenserReturn	SELicenseCheck=2
+added	const	sePhysicalThreadClearanceTypeAbsolute	PhysicalThreadClearanceTypeConstants=1
+added	const	sePhysicalThreadClearanceTypePercentage	PhysicalThreadClearanceTypeConstants=0
+added	const	sePMIModelViewBack	PMIModelViewStandardOrientationConstants=1
+added	const	sePMIModelViewBottom	PMIModelViewStandardOrientationConstants=5
+added	const	sePMIModelViewDimetric	PMIModelViewStandardOrientationConstants=6
+added	const	sePMIModelViewFront	PMIModelViewStandardOrientationConstants=0
+added	const	sePMIModelViewIsometric	PMIModelViewStandardOrientationConstants=7
+added	const	sePMIModelViewLeft	PMIModelViewStandardOrientationConstants=2
+added	const	sePMIModelViewRight	PMIModelViewStandardOrientationConstants=3
+added	const	sePMIModelViewTop	PMIModelViewStandardOrientationConstants=4
+added	const	sePMIModelViewTrimetric	PMIModelViewStandardOrientationConstants=8
+added	const	seSheetMetalGlobalBendAllowance	SheetMetalGlobalConstants=26
+added	const	seSheetMetalGlobalBendCalculationMethod	SheetMetalGlobalConstants=24
+added	const	seSheetMetalGlobalBendDeduction	SheetMetalGlobalConstants=25
+added	const	seSkyboxTypePanoramic	SeSkyboxType=3
+added	const	SheetSizeData	CollectDataFlag=1
+added	const	SlotGapTypeMultiple	TabAndSlotGapTypeConstants=1
+added	const	SlotGapTypeSingle	TabAndSlotGapTypeConstants=0
+added	const	TabAndSlotExtentTypeFinite	TabAndSlotExtentTypeConstants=13
+added	const	TabAndSlotExtentTypeFromTo	TabAndSlotExtentTypeConstants=15
+added	const	TabAndSlotExtentTypeToKeyPoint	TabAndSlotExtentTypeConstants=72
+added	const	TabAndSlotPatternOffsetTypeFill	TabAndSlotPatternOffsetTypeConstants=1
+added	const	TabAndSlotPatternOffsetTypeFit	TabAndSlotPatternOffsetTypeConstants=0
+added	const	TabAndSlotTreatmentTypeChamfer	TabAndSlotTreatmentTypeConstants=2
+added	const	TabAndSlotTreatmentTypeNone	TabAndSlotTreatmentTypeConstants=0
+added	const	TabAndSlotTreatmentTypeRound	TabAndSlotTreatmentTypeConstants=1
+added	const	UseNoneStyle	AssemblyFaceStyleOverrideConstants=0
+added	const	UsePartStyle	AssemblyFaceStyleOverrideConstants=1
+added	const	UseValidStyle	AssemblyFaceStyleOverrideConstants=2

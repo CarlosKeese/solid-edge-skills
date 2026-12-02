@@ -1,14 +1,18 @@
 # Validated modeling recipes
 
 ## Contents
-- Solid modeling that works (sketch + extrude)
+- Solid modeling that works: sketch + extrude
 - Positioned-part workaround (replaces inter-part copy)
 - Synchronous vs ordered
-- `ProfileSets` sketches
-- Fixation holes
-- Several holes in ONE Hole feature (UserDefinedPatterns.AddByProfiles)
-- Annular grooves (O-ring / snap-ring housings)
-- Threaded holes / physical threads
+- Sketches (`ProfileSets`): who owns them, cleanup, one plane per set, 3D sketches
+- Holes: fixation holes, identical-hole groups, several holes in one feature
+- Annular grooves (O-ring housings, snap-ring grooves, reliefs)
+- Threaded holes and physical threads
+- Revolved correction features and sections of a surface
+- Plate blank with a hole, and its laser DXF
+- Subtracting a copied part body from a design body (the "electrode = block − cavity" boolean)
+
+## Solid modeling that works: sketch + extrude
 
 **Solid modeling that WORKS (validated recipe).** Model on the **part's own document**
 (`app.Documents.Add("SolidEdge.PartDocument")` or `occurrence.OccurrenceDocument`) — this
@@ -40,6 +44,8 @@ ProfileSet.Delete()                     // code-made sketch is locked for the us
   the profile's local (0,0) sits on that plane. Hide it (`plane.Visible=false`) rather than
   delete (deleting a construction plane can invalidate downstream ordered features).
 
+## Positioned-part workaround (replaces inter-part copy)
+
 **Positioned-part workaround (replaces inter-part copy).** To place geometry in an
 assembly without in-place edit: build the part **standalone** (recipe above),
 `partDoc.SaveAs(path)` → `partDoc.Close()`, then
@@ -48,6 +54,8 @@ validated. When the part was already built in the assembly's coordinates (mesh �
 with `PutMatrix(identity, Replace: true)` and nothing moves — the cheapest correct placement there
 is. (`Occurrences.AddByTemplate(newPartPath, template)` creates a part in-context —
 arg1 is the NEW part's path, arg2 the template — but still does **not** grant in-place edit.)
+
+## Synchronous vs ordered
 
 **Synchronous vs ordered features (this bites).** The default part template (SE 2023) is
 **Synchronous** — `PartDocument.ModelingMode`: `seModelingModeSynchronous=1`,
@@ -69,6 +77,8 @@ method *creates the geometry* but the feature **does not appear in the PathFinde
   the existing design body rather than spawn a separate one — then no `Unions.Add` is needed).
   Verify a feature really applied with **`ModelingMode` logged + before/after body face counts**,
   not just `Models.Count` and a non-null return.
+
+## Sketches (`ProfileSets`): who owns them, cleanup, one plane per set, 3D sketches
 
 **Sketches from `ProfileSets` are ORDERED — delete them from code.** `ProfileSets.Add()`
 makes an **ordered** profile even inside a synchronous part; once a synchronous feature
@@ -159,6 +169,8 @@ followed:
   back (`Sketch3DFeatures[i].Edges`) instead of assuming which one moved.
 - Hide every plane made (`Visible = false`); they are parents of the hole.
 
+## Holes: fixation holes, identical-hole groups, several holes in one feature
+
 **Fixation holes (validated recipe).** Mark centers with **`Profile.Holes2d.Add(x,y)`** —
 NOT `Circles2d` (a plain circle makes the hole feature create **zero holes, with no error**).
 Then `HoleData = PartDocument.HoleDataCollection.Add(HoleType, DiameterMeters, …)` with
@@ -246,6 +258,8 @@ What does NOT work (all measured):
   user's model: use a throwaway part.
 - `Hole.Faces(igQueryAll)` of a grouped feature can list only one hole's faces: verify a multi-hole
   feature by scanning the BODY (a cylinder of the relief Ø centred on each hole).
+
+## Annular grooves (O-ring housings, snap-ring grooves, reliefs)
 
 **Annular grooves (O-ring housings, snap-ring grooves, reliefs) — one recipe covers all three
 placements.** A groove in a flat face, a groove around a shaft and a groove inside a bore look
@@ -426,6 +440,8 @@ ProfileSet.Delete()                                  // ALWAYS — see the order
   `model.Body.Faces[igQueryAll].Count` before and after. A revolved cut that silently did nothing
   returns a feature object just like one that worked.
 
+## Threaded holes and physical threads
+
 **Threaded/tapped holes (SE 2023) — `HoleType` is NOT where the thread lives.** Decoded by
 SPY-ing a tapped M6 a human made in the Hole dialog (2026-09-03), after two rounds of the API
 producing holes that were never threaded at all. The whole recipe, straight off that hole:
@@ -573,6 +589,8 @@ hole has `CreatePhysicalThread = False`, and the shop works from the cosmetic th
 the cosmetic recipe; reach for `bPhysicalThread` / `CreatePhysicalThreadAndReturnStatus` only
 if someone actually needs the helix in the solid, and expect to debug it (a real attempt
 returned `5 InvalidThreadType`, though that run’s HoleData was not tapped either).
+
+## Revolved correction features and sections of a surface
 
 **Revolved correction features, partial or full (CONFIRMED LIVE 2026-10-10, SE 226).**
 `axis = profile.SetAxisOfRevolution(line2d)` → `RevolvedCutouts/RevolvedProtrusions.AddFinite(

@@ -342,11 +342,6 @@ scriptable and works: **drive the poses yourself and record the window**:
    `GetTransform`) but the window does NOT repaint, and `se_captura` keeps showing the old frame.
    Adding `Application.DoIdle()` + a 15 ms sleep per frame made the screen animate (checked by two
    desktop screenshots 0.7 s apart).
-5. **Live, without recording** (`-Mode live`, loops until `%TEMP%ranha_parar.txt` exists): a tight
-   out-of-process loop of `PutTransform` + `View.Update()` changes the poses (read back by
-   `GetTransform`) but the window does NOT repaint, and `se_captura` keeps showing the old frame.
-   Adding `Application.DoIdle()` + a 15 ms sleep per frame made the screen animate (checked by two
-   desktop screenshots 0.7 s apart).
 
 Working example: `scripts/examples/spider-walk-movie.ps1` (tripod gait: hip yaw ±12° in stance,
 knee lifts 25° in swing, body advances 22 mm per half cycle). PowerShell trap that cost a round

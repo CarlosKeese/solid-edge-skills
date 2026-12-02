@@ -75,9 +75,12 @@ internal static class Program
                     Runtime = RuntimeInformation.FrameworkDescription,
                     Architecture = RuntimeInformation.ProcessArchitecture.ToString(),
                 },
+                SolidEdge = SolidEdgeInstall.Find(options.Directory ?? options.Files.Select(Path.GetDirectoryName).FirstOrDefault()),
                 Totals = Totals.From(libs),
                 Typelibs = libs,
             };
+            if (root.SolidEdge is { } se)
+                Console.Error.WriteLine($"ApiDump: {se.Product}, build {se.Build}, language {se.Language}");
 
             var json = JsonSerializer.Serialize(root, JsonOpts);
             WriteOut(options.OutPath, json);
@@ -760,6 +763,7 @@ internal sealed class DumpRoot
     public string GeneratedAtUtc { get; set; } = "";
     public string Tool { get; set; } = "";
     public HostInfo Host { get; set; } = new();
+    public SolidEdgeInstall? SolidEdge { get; set; }
     public Totals Totals { get; set; } = new();
     public List<TypeLibRecord> Typelibs { get; set; } = [];
 }
@@ -826,7 +830,7 @@ internal sealed class Totals
                     foreach (var p in m.Params)
                     {
                         t.Parameters++;
-                        if (p.Flags.Contains("out")) t.OutParameters++;
+                        if (p.Flags.Contains("out") && !p.Flags.Contains("retval")) t.OutParameters++;   // [retval] is the return value
                         if (p.Flags.Contains("optional")) t.OptionalParameters++;
                     }
                 }
@@ -945,4 +949,54 @@ internal sealed class TypeLibSummary
     public int TypeCount { get; set; }
     public int MemberCount { get; set; }
     public string? Error { get; set; }
+}
+
+/// <summary>
+/// The Solid Edge install whose Program folder holds the typelibs, read from its setup key
+/// (HKLM\SOFTWARE\Siemens\Solid Edge\Version NNN\CurrentVersion; older releases used
+/// "Unigraphics Solutions"). <c>Build</c> there is the real build ("223.00.13.005 x64") — Edge.exe's
+/// FileVersion stays at the base release (223.00.00.101) after maintenance packs. Recorded in api.json
+/// so an index always says which build it describes.
+/// </summary>
+internal sealed class SolidEdgeInstall
+{
+    public string? Product { get; set; }
+    public string? Build { get; set; }
+    public int? Language { get; set; }
+    public string? ProgramFolder { get; set; }
+
+    public static SolidEdgeInstall? Find(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder)) return null;
+        try
+        {
+            var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            foreach (var rootKey in new[] { @"SOFTWARE\Siemens\Solid Edge", @"SOFTWARE\Unigraphics Solutions\Solid Edge" })
+            {
+                using var se = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(rootKey);
+                if (se is null) continue;
+                foreach (var version in se.GetSubKeyNames())
+                {
+                    using var cv = se.OpenSubKey(version + @"\CurrentVersion");
+                    var path = (cv?.GetValue("PathName") ?? cv?.GetValue("InstallPath")) as string;
+                    if (cv is null || string.IsNullOrEmpty(path)) continue;
+                    if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)), target,
+                            StringComparison.OrdinalIgnoreCase)) continue;
+                    return new SolidEdgeInstall
+                    {
+                        Product = cv.GetValue("BaseProduct") as string,
+                        Build = cv.GetValue("Build") as string,
+                        Language = int.TryParse(Convert.ToString(cv.GetValue("InstalledLanguage"), CultureInfo.InvariantCulture),
+                            out var lcid) ? lcid : null,
+                        ProgramFolder = path,
+                    };
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or ArgumentException)
+        {
+            // registry unreadable: the dump is still valid, it just does not name its build
+        }
+        return null;
+    }
 }
