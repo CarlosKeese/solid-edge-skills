@@ -1,4 +1,4 @@
-# gerado por máquina e por versão do SE (ApiDump) — vai para %LOCALAPPDATA%\solid-edge-com
+# gerado por máquina e por versão do SE (ApiDump) — vai para ~/.solid-edge-com (SOLID_EDGE_COM_DATA)
 inventory/
 api.json
 typelibs.json

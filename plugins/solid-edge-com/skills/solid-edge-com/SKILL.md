@@ -179,7 +179,8 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
    Every `scripts/…` and `references/…` path in this skill, including inside the reference files,
    is relative to `${CLAUDE_SKILL_DIR}`. `doc` also prints the notes the current project measured
    (`docs/MEMORIA_SOLID_EDGE_COM.md`, `docs/sdk/`), found from the working directory or `APIQ_PROJECT`.
-   The full `api.json` is looked up at `%LOCALAPPDATA%\solid-edge-com\api.json` (or `APIQ_DB`).
+   The full `api.json` is looked up in `~/.solid-edge-com/` (or `SOLID_EDGE_COM_DATA`, or `APIQ_DB`; not in
+   AppData, which the Microsoft Store Python sees virtualized).
    The official one-line descriptions on the Siemens SDK site are the typelib **helpstrings**:
    ~74 % of members carry one, so `apiq sig`/`doc` with an `api.json` shows the same text offline.
    In AutoEDM, `tools\build-sdk.ps1` dumps every typelib (embedded ones included) and writes a

@@ -6,7 +6,10 @@ Two sources, picked automatically:
   * index/*.txt (shipped with the skill): answers with no build and no SE, in less detail -
     parameter count, DISPID, return type and the OUT mark, but not each parameter's name/type.
 Without an api.json apiq uses the indexes and says so. api.json is looked up in this order:
---db, APIQ_DB, %LOCALAPPDATA%\\solid-edge-com\\api.json, then inventory/ next to the skill.
+--db, APIQ_DB, the inventory folder (SOLID_EDGE_COM_DATA, else ~/.solid-edge-com), the old
+%LOCALAPPDATA%\\solid-edge-com, then inventory/ next to the skill. The inventory folder is outside
+AppData on purpose: the Microsoft Store Python sees a virtualized AppData and misses a folder that
+ApiDump (.NET) created there. `apiq --inventory-dir` prints it.
 If index/version-diff.txt exists, members, types and constants that the older build it names
 does not have are flagged (e.g. "[not in Solid Edge 2023]").
 Measured project notes ('doc'): APIQ_PROJECT, or the first folder above the current one with docs/.
@@ -27,6 +30,7 @@ Commands:
 
 Flags: --lib <regex>  restrict to typelibs      --limit <n>  (default 60)
        --json         raw JSON output           --db <api.json>   --index <folder>
+       --inventory-dir  only print the folder where api.json is expected
 
 Standard library only (Python 3.8+).
 """
@@ -41,19 +45,33 @@ DEFAULT_INDEX = HERE / "index"
 
 
 def default_db():
-    """api.json outside the skill (the plugin cache is replaced on every update):
-    %LOCALAPPDATA%\\solid-edge-com\\api.json; otherwise inventory/ next to the skill (old installs)."""
+    """api.json outside the skill (the plugin cache is replaced on every update): the inventory
+    folder, then the old %LOCALAPPDATA% default, then inventory/ next to the skill (old installs)."""
+    candidates = [inventory_dir() / "api.json"]
     local = os.environ.get("LOCALAPPDATA")
-    shared = Path(local) / "solid-edge-com" / "api.json" if local else Path.home() / ".solid-edge-com" / "api.json"
-    return shared if shared.is_file() else HERE.parent / "inventory" / "api.json"
+    if local:   # the pre-2026.12.3 default; Microsoft Store Python may not see it (virtualized AppData)
+        candidates.append(Path(local) / "solid-edge-com" / "api.json")
+    candidates.append(HERE.parent / "inventory" / "api.json")
+    return next((c for c in candidates if c.is_file()), candidates[0])
+
+
+def inventory_dir():
+    """Where ApiDump's api.json/typelibs.json live: SOLID_EDGE_COM_DATA, else ~/.solid-edge-com.
+    Outside the skill (the plugin cache is replaced on update) and outside AppData: the Microsoft
+    Store Python and pwsh see a virtualized AppData and miss folders other programs created there."""
+    env = os.environ.get("SOLID_EDGE_COM_DATA")
+    return Path(env).expanduser() if env else Path.home() / ".solid-edge-com"
 
 
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__, file=sys.stderr)
         return 2
+    if argv[:1] == ["--inventory-dir"]:
+        print(inventory_dir())
+        return 0
 
-    opts = {"limit": 60, "json": False, "lib": None, "db": os.environ.get("APIQ_DB"), "index": None}
+    opts ={"limit": 60, "json": False, "lib": None, "db": os.environ.get("APIQ_DB"), "index": None}
     positional = []
     i = 0
     while i < len(argv):
@@ -280,6 +298,9 @@ class Backend:
 
     def lookup(self, type_rx, member_rx):
         """[(lib, type, member)] - each backend knows how to find them."""
+        raise NotImplementedError
+
+    def cmd_sig(self, arg):
         raise NotImplementedError
 
     def cmd_doc(self, arg):

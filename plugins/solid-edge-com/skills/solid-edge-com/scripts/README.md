@@ -110,7 +110,9 @@ Works out of the box: with no `api.json` it answers from `index/` (member exists
 params, DISPID, return type, has out-params; enums and reverse value lookup). For the full
 record — name, type and direction of **each** parameter, defaults, event interfaces — give it
 the `api.json` from ApiDump with `--db` or `APIQ_DB`, or drop it at
-`%LOCALAPPDATA%\solid-edge-com\api.json` (the default; outside the plugin cache, so updates keep it).
+`~/.solid-edge-com/api.json` (the default, movable with `SOLID_EDGE_COM_DATA`; outside the plugin cache, so
+updates keep it, and outside AppData, which the Microsoft Store Python sees virtualized). The old
+`%LOCALAPPDATA%\solid-edge-com\api.json` is still read as a fallback.
 `../inventory/api.json` still works as a last fallback.
 `--index <dir>` forces a specific index folder.
 

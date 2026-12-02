@@ -1,5 +1,15 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.3 — api.json in ~/.solid-edge-com (outside AppData)
+
+Found on the author's SE 2026 machine (AutoEDM commit 42763c8): the Microsoft Store Python and pwsh see a
+virtualized AppData and do not find a folder another program created there, so ApiDump (.NET) wrote
+`%LOCALAPPDATA%\solid-edge-com\api.json` and `apiq.py` never saw it — it silently fell back to the bundled index.
+`apiq.py` now looks in `SOLID_EDGE_COM_DATA`, else `~/.solid-edge-com/` (the same folder AutoEDM's
+`tools/apiq.py --inventory-dir` decides), then the old `%LOCALAPPDATA%` path, then `inventory/`. New
+`apiq.py --inventory-dir` prints the folder, so PowerShell and Python scripts agree on it. `APIQ_DB` and `--db`
+still win. SKILL.md, README.md and scripts/README.md updated.
+
 ## 2026.12.2 — review: SE 2023 version diff, index fixes, wrong enum names
 
 - `scripts/index/version-diff.txt` (new): the bundled SE 2026 index compared with a dump of SE 2023 build

@@ -46,7 +46,10 @@ On Solid Edge 2023 it flags the members, types and constants that build lacks (`
 from `scripts/index/version-diff.txt`).
 For the full detail (parameter names, types and directions), build the inventory of the install in front of you
 with `scripts/ApiDump` (see `scripts/README.md`). `apiq.py` looks for `api.json` in this order: `--db`,
-`APIQ_DB`, `%LOCALAPPDATA%\solid-edge-com\api.json`, then `inventory/api.json` next to the skill.
+`APIQ_DB`, `~/.solid-edge-com/api.json` (move the folder with `SOLID_EDGE_COM_DATA`; `apiq.py --inventory-dir`
+prints it), the old `%LOCALAPPDATA%\solid-edge-com\api.json`, then `inventory/api.json` next to the skill. The
+folder is outside AppData on purpose: the Microsoft Store Python and pwsh see a virtualized AppData and do not find
+a folder another program (ApiDump) created there.
 
 `apiq.py doc Type.Member` also prints the notes a project measured itself: it reads
 `docs/MEMORIA_SOLID_EDGE_COM.md`, `docs/INTER-PART.md` and `docs/sdk/` from the project in `APIQ_PROJECT`, or from
