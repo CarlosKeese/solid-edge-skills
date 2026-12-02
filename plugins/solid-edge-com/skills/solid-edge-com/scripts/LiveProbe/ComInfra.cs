@@ -106,11 +106,8 @@ internal static class ComInterop
     private static void Diag(string msg) =>
         Console.Error.WriteLine($"[com {DateTime.Now:HH:mm:ss.fff}] {msg}");
 
-    public static object? CreateFromProgId(string progId)
-    {
-        var type = Type.GetTypeFromProgID(progId, throwOnError: false);
-        return type is null ? null : Activator.CreateInstance(type);
-    }
+    // Sem CreateFromProgId de propósito: Activator.CreateInstance("SolidEdge.Application") NÃO
+    // anexa à sessão aberta — sobe uma 2ª instância invisível (references/connecting.md).
 }
 
 /// <summary>

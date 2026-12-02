@@ -93,7 +93,8 @@ interfaces. It runs ~45 MB — **query it, never load it.**
 ApiDump also records the install it read (`solidEdge`: product, build and language, from the
 setup key `HKLM\SOFTWARE\Siemens\Solid Edge\Version NNN\CurrentVersion` — `Edge.exe`'s file version
 stays at the base release after maintenance packs). Note that on SE 2023 `SE3Dtrans`, `SEAcisTrans`,
-`SEPreview` and `SeThumbnail` also ship a loose `.tlb`, so `--dir` already reads them, and
+`SEPreview` and `SeThumbnail` also ship a loose `.tlb`, so `--dir` already reads them (ApiDump skips a
+typelib it has already read — same LIBID and version — so passing the `.exe`/`.ocx` too is harmless), and
 `FEAAnalysisAdaptor.tlb` fails with `TYPE_E_CANTLOADLIBRARY` (it is kept in the output with its error).
 
 Then regenerate the indexes (the build named by ApiDump goes into the `# source:` lines; `--label`

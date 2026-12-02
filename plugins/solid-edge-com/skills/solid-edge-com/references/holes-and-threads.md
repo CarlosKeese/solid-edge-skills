@@ -14,7 +14,7 @@ Then `HoleData = PartDocument.HoleDataCollection.Add(HoleType, DiameterMeters, �
 `HoleType = igRegularHole (33)`; and on a synchronous part
 `Model.Holes.AddSync(1, Profile[] TYPED, ProfilePlaneSide, ExtentType, depthMeters, HoleData)`
 with `ExtentType = igFinite (13)` for a **blind** hole (ordered part → `AddFinite(Profile,
-side, depth, HoleData)`). Then delete the ProfileSet. **One `Holes2d.Add` per profile** —
+side, depth, HoleData)`). Then, in synchronous only, delete the ProfileSet (in ordered it is the hole's own sketch: leave it). **One `Holes2d.Add` per profile** —
 two centers in one profile yields only **one** hole.
 
 **Identical holes as ONE editable group — SYNCHRONOUS (PROVED 2026-11-09).** In synchronous the UI's
@@ -35,8 +35,8 @@ Holes.AddSync(n, Profile[] TYPED {prof_1 … prof_n}, side, igFinite 13, depthMe
 ```
 
 Drill point and entry chamfer go on that ONE HoleData and so apply to the whole group (measured with
-`--furosync sets --pino`, read back from both holes): `Add` param 6 `BottomAngle` = 118 (DEGREES) + param
-13 `VBottomDimType` = 145 (`igVBottomDimToFlat`, depth measured to the shoulder), and
+`--furosync sets --pino`, read back from both holes): `Add` param 7 `BottomAngle` (args[6]) = 118 (DEGREES) + param
+14 `VBottomDimType` (args[13]) = 145 (`igVBottomDimToFlat`, depth measured to the shoulder), and
 `hd.SetStartChamfer(1, setbackMeters, angleDegrees)` before `AddSync` → both holes `BottomAngle 118`,
 `GetStartChamfer` = on, 0.4 mm × 45°.
 The same profiles in ONE `ProfileSet` also cut both. Separate `AddSync(1, …)` calls, each with its own
@@ -149,7 +149,7 @@ full depth, sharp entry. Three separate settings, none of which come for free (a
 - **Entry chamfer**: `AddEx` params 29–31 `StartChamferOn/Setback/Angle` (also 32–34 Neck,
   35–37 End), or on the HoleData itself `SetStartChamfer(ChamferOn, Setback, Angle)` /
   `GetStartChamfer([out] on, [out] setback, [out] angle)`. All three of `GetStartChamfer`'s args
-  are `[out]`, so they need the by-ref `ParameterModifier` — same trap as `Face.GetRange`. The
+  are `[out]`: through `Type.InvokeMember` they need the by-ref `ParameterModifier` (without it: silent zeros); `dynamic` with `out` needs none (see the golden rules). The
   21-param `Add` has no chamfer params at all; there, `SetStartChamfer` is the only way.
 
 **Units are MIXED inside `HoleData`** — lengths in meters as everywhere else, but
@@ -217,7 +217,7 @@ Remaining gotchas:
      `PhysicalThreadErrorCode`: `0 NoError, 1 UnknownError, 2 ProfileCreationError,
      3 HelixCreationError, 4 BooleanOperationError, 5 InvalidThreadTypeError,
      6 InvalidPitchValueError, 7 DisabledByAdminError`. The `[out]` needs a by-ref
-     `ParameterModifier` — without it you read back `0`, a false "no error". A real run returned
+     `ParameterModifier` when called through `InvokeMember` — without it you read back `0`, a false "no error" (`dynamic` + `out` needs none). A real run returned
      **5 (InvalidThreadType)** — which turned out to mean exactly that: the HoleData was a
      counterdrill, not a thread.
   5. **A correct threaded hole can still LOOK unthreaded.** Thread display is an

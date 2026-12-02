@@ -56,8 +56,8 @@ API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi
   VARIANT conversion error, call via `InvokeMember` (IDispatch coerces) with
   `Type.Missing` for optional object params.
 - **Occurrence placement**: `Occurrence.GetTransform(out x,y,z, out ax,ay,az)` (meters +
-  radians) — the 6 args are `[out]`, so **mark them by-ref with a `ParameterModifier`** or
-  they all come back **0,0,0,0,0,0** (same out-param trap as `GetRange`; a silent all-zero
+  radians) — the 6 args are `[out]`, so with `dynamic` pass them `out` (no modifier needed); through `Type.InvokeMember`
+  **mark them by-ref with a `ParameterModifier`** or they all come back **0,0,0,0,0,0** (same out-param trap as `GetRange`; a silent all-zero
   transform read as "at the origin, no rotation" caused a ~23 mm mis-placement until fixed).
   Set with `Occurrence.PutOrigin(x,y,z)` (translation only) or **`Occurrence.PutTransform(x,y,z,
   ax,ay,az)`** (translation **+ rotation**; dump line 6707, mirror of GetTransform) — both meters,
@@ -91,7 +91,7 @@ API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi
 - **In-place editing is NOT `Occurrence.Activate = true`.** That boolean only LOADS /
   activates the occurrence (large-assembly memory management); it does **not** enter
   part-edit-in-place. The authoritative signals are `AssemblyDocument.ModelingInAssembly`
-  and `.InPlaceActivated` (bool getters) — read them, never assume. `EditAssembly()` edits
+  and the active part's `PartDocument.InPlaceActivated` (bool getters) — read them, never assume (the assembly's own `InPlaceActivated` was never seen True; see "Rounds / Chamfers / in-context part"). `EditAssembly()` edits
   the assembly, not a part. ~~There is no reliable COM verb to enter part in-place edit.~~
   **Corrected 2026-11-30 — there is one, it is a COMMAND, not a method:** select the occurrence
   (`SelectSet.Add(occurrence)`), then `Application.StartCommand(57872)` =
@@ -108,12 +108,12 @@ API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi
   part really in context): `CopySurfaces.Add(6, Face[] typed)` with the faces of ANOTHER occurrence's
   `PartDocument.Models.Item(1).Body` → `E_FAIL`, nothing created; `Occurrence.Body` → `E_FAIL`. Use the file route
   (`CopyConstructions.Add`, in `surfaces-and-booleans.md`).
-- **Inter-Part Copy via COM is effectively blocked** (confirmed over ~11 runs). Because you
-  can't get truly in-place, `Constructions.CopySurfaces.Add` behaves as **intra-part**
+- **Inter-Part Copy via COM is effectively blocked** (confirmed over ~11 runs). Even with the part truly in place (see above),
+  `Constructions.CopySurfaces.Add` behaves as **intra-part**
   (copies the part's own faces) and returns `E_FAIL` when fed another part's faces;
   `InterpartConstructions.Add/Add2` and `CreateReference`-based copies fail too
   (`E_FAIL`/`E_NOINTERFACE`/`DISP_E_TYPEMISMATCH`). **Don't sink runs into it.** Use a
-  workaround that needs no in-place edit (see Modeling) or let the human do the copy.
+  workaround that needs no in-place edit (`modeling-recipes.md`, "Positioned-part workaround") or let the human do the copy.
 
 ## Ordered-tree GROUPS, feature faces, and the revision property (measured 2026-09-18)
 
@@ -346,7 +346,7 @@ switch to ordered.
 ## Foreign import, facets from Python, and assembly picks (measured live 2026-11-06, SE 2023 v223, pywin32)
 
 - **`Documents.Open("x.x_t")` does not translate foreign files**: it fails with `0x800300FC` (STG_E_INVALIDNAME).
-  Use **`Documents.OpenWithTemplate(arquivo, template_par)`** with an installed part template, for example
+  Use **`Documents.OpenWithTemplate(file, template_par)`** with an installed part template, for example
   `...\Solid Edge 2023\Template\ISO Metric\iso metric part.par`. It opened a SOLIDWORKS 2025 x_t (Parasolid 36.1)
   in 3 s, multi-body (`Models.Count` = 7), and `doc.SaveAs("x.stp")` wrote STEP. Another x_t with the same
   version failed every time with `msxml3.dll "Nome de propriedade inválido"`, with both

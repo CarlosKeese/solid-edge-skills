@@ -86,8 +86,8 @@ The field note said the flag **reads backwards**: face-to-face CONTACT (outward 
 opposed) = `true`; FLUSH (coplanar, same direction) = `false`; and that with the
 "intuitive" value the solver flipped a plate and a guide pillar 180°.
 
-`geometry-and-topology.md` ("Positioning a part by mates") still carries an older, contradictory line
-(`NormalsAligned True=Align / False=Mate`). **Those two cannot both be right.**
+`geometry-and-topology.md` ("Positioning a part by mates") used to carry an older, contradictory line
+(`NormalsAligned True=Align / False=Mate`); it now marks the flag DISPUTED and points here. **Those two readings cannot both be right.**
 
 The 2026-10-17 re-test **could not settle it**: the two faces used were *perpendicular*
 faces of a block, so the 90° result was geometrically correct and there was no
@@ -343,7 +343,7 @@ scriptable and works: **drive the poses yourself and record the window**:
    Adding `Application.DoIdle()` + a 15 ms sleep per frame made the screen animate (checked by two
    desktop screenshots 0.7 s apart).
 
-Working example: `scripts/examples/spider-walk-movie.ps1` (tripod gait: hip yaw ±12° in stance,
+Working example: `scripts/examples/spider-walk-movie.ps1` (Windows PowerShell 5.1, `Aranha.asm` active; tripod gait: hip yaw ±12° in stance,
 knee lifts 25° in swing, body advances 22 mm per half cycle). PowerShell trap that cost a round
 here: `$lift` and `$Lift` are the SAME variable — the knee never lifted.
 
@@ -448,7 +448,7 @@ exception is thrown.
 Sorting recipe: compute the target order, keep a simulated list, and for each position that is
 out of place call `Reorder(want, previousPlaced, After)` (position 0: `Reorder(want,
 currentFirst, Before)`). 151 shuffled occurrences took 1.8 s. AutoEDM:
-`AutoEDM.Core/Assembly/PathFinderOrder.cs`, sonda `tools/PathFinderProbe`.
+`AutoEDM.Core/Assembly/PathFinderOrder.cs`, probe `tools/PathFinderProbe`.
 
 ## "Replace with copy" (rename a part without breaking relations) ✅ measured (SE 2023 v223, 2026-11-12)
 

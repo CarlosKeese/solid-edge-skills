@@ -72,7 +72,7 @@ static int IndexOfProperty(dynamic set, params string[] aliases)
 
 dynamic si = doc.Properties.Item("SummaryInformation");    // set name: safe
 int idx = IndexOfProperty(si, "Title", "Título");
-si.Item(idx).Value = "…";
+if (idx > 0) si.Item(idx).Value = "…";   // never Item(-1)/Item(0): a bad index can crash SE
 ```
 
 Writing by index works (`si.Item(1).Value = "…"` confirmed). Whether index 1 is `Title` on

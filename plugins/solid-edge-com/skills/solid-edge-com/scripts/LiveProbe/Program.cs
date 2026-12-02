@@ -28,12 +28,21 @@ internal static class Program
         string? dumpPath = null, filter = null, newDoc = null;
         for (var i = 0; i < args.Length; i++)
         {
-            switch (args[i])
+            var a = args[i];
+            if (a is "-h" or "--help") { Console.WriteLine(Usage); return 0; }
+            if (a is not ("--dump" or "--filter" or "--new") || i + 1 >= args.Length)
             {
-                case "--dump": dumpPath = args[++i]; break;
-                case "--filter": filter = args[++i]; break;
-                case "--new": newDoc = args[++i]; break;
-                case "-h" or "--help": Console.WriteLine(Usage); return 0;
+                Console.Error.WriteLine(i + 1 >= args.Length && a is "--dump" or "--filter" or "--new"
+                    ? $"LiveProbe: falta o valor de {a}\n\n{Usage}"
+                    : $"LiveProbe: argumento desconhecido: {a}\n\n{Usage}");
+                return 2;
+            }
+            var value = args[++i];
+            switch (a)
+            {
+                case "--dump": dumpPath = value; break;
+                case "--filter": filter = value; break;
+                default: newDoc = value; break;
             }
         }
 

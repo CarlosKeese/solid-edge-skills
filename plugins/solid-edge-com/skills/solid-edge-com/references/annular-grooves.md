@@ -23,7 +23,7 @@ P(a, r)  = axisPoint + axisDir*(a - axisPoint·axisDir) + radial*r
 axisLine = Lines2d along the axis → ToggleConstruction → SetAxisOfRevolution → RefAxis
 profile.End(igProfileClosed|Single|NoSelfIntersect|RefAxisRequired|NoRefAxisIntersect = 61)
 RevolvedCutouts.AddFiniteMulti[Sync](1, SolidEdgePart.Profile[], refAxis, Type.Missing, Type.Missing)
-ProfileSet.Delete()                                  // ALWAYS — see the ordered-sketch rule in modeling-recipes.md
+ProfileSet.Delete()                                  // SYNCHRONOUS only; in ORDERED leave it (it is the feature's own sketch) — "Who owns the sketch" in modeling-recipes.md
 ```
 
 - **`Profile.End(criteria)` RETURNS a status** — log it. Discarding it is how an invalid profile
@@ -38,7 +38,7 @@ ProfileSet.Delete()                                  // ALWAYS — see the order
   the typed `Profile[]` (an `object[]` marshals as SAFEARRAY(VARIANT); SE wants
   SAFEARRAY(IDispatch)), and letting SE default the angle. **Passing 2π explicitly returns
   `E_FAIL`**, and so does the single-profile `AddFinite[Sync](profile, refAxis, ProfileSide, …)`
-  in every shape tried (both sides, both modes, several parts). A closed profile has no side to
+  in every shape tried (both sides, both modes, several parts — 2026-09-04). Later, on SE 226 (2026-10-10), `RevolvedCutouts.AddFinite(profile, axis, igRight=2, planeSide, angleRad)` with an explicit angle DID work for correction features: see "Revolved correction features" in `modeling-recipes.md`. A closed profile has no side to
   pick, which is probably why the form that demands one is the one that refuses.
 - **NEVER fall back to the other modeling mode's method.** Calling `AddFinite*` (ordered) on a
   synchronous part does not fail cleanly — SE creates the sketch and the feature in the *other*
@@ -51,7 +51,7 @@ ProfileSet.Delete()                                  // ALWAYS — see the order
   the loop fails the same way. Order the attempts so the known-good shape is FIRST, and abort the
   loop on the first disconnect instead of logging noise.
 - **Fallback that reuses only proven calls**: build the groove as a BODY and subtract it —
-  `Models.AddFiniteRevolvedProtrusion[Sync](1, Profile[], refAxis, ProfilePlaneSide, 2π)`
+  `Models.AddFiniteRevolvedProtrusion(1, Profile[], refAxis, ProfilePlaneSide, 2π)` (the name WITHOUT Sync: `AddFiniteRevolvedProtrusionSync` gave `E_FAIL` in every variant, 2026-10-22, see `modeling-recipes.md`)
   (`ProfilePlaneSide` is NOT optional here) then
   `Model.BooleanFeatures.Add(1, SolidEdgePart.Model[], seBooleanSubtract=2, Type.Missing)` —
   the same boolean that unites the burn surface to the block. Delete the ring body if the
@@ -59,7 +59,7 @@ ProfileSet.Delete()                                  // ALWAYS — see the order
 
 - **The groove must be ASSOCIATIVE to the edge, or the first sync edit destroys it** (Carlos,
   2026-09-21: "apesar do recurso ser ordenado, não existe vínculo do esboço com o modelo"). The
-  recipe below — base plane / `AddParallelByDistance` at a measured distance, four lines at
+  recipe above (with "Finding the sketch plane" below) — base plane / `AddParallelByDistance` at a measured distance, four lines at
   absolute coordinates — produces a groove that is correct *when created* and has **no reference
   to the part at all**. Move or resize the hole in synchronous and the ordered groove stays where
   it was. Being ordered only gave the sketch an owner; it gave it no parents.
@@ -81,8 +81,8 @@ ProfileSet.Delete()                                  // ALWAYS — see the order
   - **Still open: diameter changes.** Rigid-with-a-point is not enough when the hole's Ø changes —
     the drawn axis line stays at the old radius from the plane point. The fix is to
     `Profile.IncludeEdge(edge)` (projects the circle as its diameter segment) and constrain to it
-    with `Relations2d` (`AddPointOn`, `AddKeypoint`, `AddPerpendicular`, `AddColinear` — all
-    `(Object, Int32 keypointIndex, …)`, reflection 2026-09-21). Keypoint indices ARE in the interop
+    with `Relations2d` (`AddPointOn`, `AddKeypoint`, `AddPerpendicular`, `AddColinear` — reflection 2026-09-21; `AddPointOn`/`AddKeypoint` take
+    `(Object, Int32 keypointIndex, …)`, `AddPerpendicular`/`AddColinear` take two objects (3 params, last optional)). Keypoint indices ARE in the interop
     (`SolidEdgeConstants.KeypointIndexConstants`, reflection): `igLineStart=0`, `igLineEnd=1`,
     `igLineMiddle=2`, `igCircleCenter=0`, `igArcStart=1`, `igArcEnd=2`. Confirmed LIVE that the
     rigid anchor alone FAILS on a Ø change (2026-09-21: groove went eccentric).

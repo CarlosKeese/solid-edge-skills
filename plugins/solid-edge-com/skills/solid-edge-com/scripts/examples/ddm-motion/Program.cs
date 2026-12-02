@@ -58,8 +58,11 @@ static class P
             dynamic d = app.Documents.Item(i);
             string nm = d.Name, fn = d.FullName;
             if (nm == "Aranha.asm") asm = d;
-            else if (string.IsNullOrEmpty(fn) || !System.IO.File.Exists(fn)) { Console.WriteLine("fechando sem salvar " + nm); d.Close(false); }
+            // NUNCA fechar documento que este programa não criou: um doc sem arquivo pode ser
+            // trabalho não salvo do usuário (antes este laço o fechava sem salvar).
+            else if (string.IsNullOrEmpty(fn) || !System.IO.File.Exists(fn)) Console.WriteLine("aviso: documento não salvo aberto, deixado como está: " + nm);
         }
+        if (asm == null) { Console.Error.WriteLine("Aranha.asm não está aberta no Solid Edge."); return 1; }
         string dir = System.IO.Path.GetDirectoryName((string)asm.FullName);
         string file = System.IO.Path.Combine(dir, "Aranha_Chao.par");
         if (!System.IO.File.Exists(file))
@@ -88,7 +91,6 @@ static class P
         }
         dynamic occ = asm.Occurrences.AddByFilename(file);
         // topo do chao em z = -29.9 mm (ponta da tibia: 16 - 50*sin60 - 2.5 = -29.8)
-        double zTop = -0.0299;
         Console.WriteLine("ocorrencia " + occ.Name);
         System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "chao_occ.txt"), (string)occ.Name);
         return 0;
@@ -138,7 +140,6 @@ static class P
     {
         var ci = System.Globalization.CultureInfo.InvariantCulture;
         dynamic asm = Asm();
-        string alvo = "Aranha fisica";
         string step = a.Length > 1 ? a[1] : "prep";
         if (step == "prep")
         {

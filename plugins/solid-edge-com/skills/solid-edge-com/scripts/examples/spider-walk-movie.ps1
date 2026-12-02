@@ -1,8 +1,10 @@
 ﻿# Aranha andando: pose cinematica por quadro (PutTransform) + gravador de filme da vista (WMV).
 # Uso: powershell -ExecutionPolicy Bypass -File spider-walk-movie.ps1 -Mode record -Frames 144 -Cycles 3 -Out C:\...\x.wmv
-# Modos: test (1 pose + dump), reset, codecs, cam, setcam, record. Medido no SE 2026 em 2026-11-29.
+# Modos: test (1 pose + dump), reset, codecs, cam, setcam, record, live. Medido no SE 2026 em 2026-11-29.
+# Windows PowerShell 5.1 (powershell.exe): o pwsh 7 (.NET moderno) nao tem Marshal.GetActiveObject.
 param([string]$Mode="test",[double]$T=0.25,[int]$Frames=96,[double]$Cycles=2,[string]$Out="")
 $ErrorActionPreference="Stop"
+if($PSVersionTable.PSEdition -ne "Desktop"){throw "rode com powershell.exe (Windows PowerShell 5.1): o pwsh 7 nao tem Marshal.GetActiveObject"}
 $app=[Runtime.InteropServices.Marshal]::GetActiveObject("SolidEdge.Application")
 $doc=$app.ActiveDocument
 if($doc.Name -ne "Aranha.asm"){throw "documento ativo nao e Aranha.asm"}
@@ -52,10 +54,12 @@ elseif($Mode -eq "record"){
   $view.CreateMovieRecorder(1); $view.MovieCodec="Windows Media Video 9"; $view.MovieQuality=90
   $view.MovieFrameRate=24
   $view.SetMovieResolution(2); $tx=0.066; $view.SetCamera($tx+0.080,-0.212,0.080,$tx,-0.002,-0.005,-0.1176,0.3116,0.9429,$false,5600.0)
-  $view.BeginMovieRecording($Out)
-  $sw=[Diagnostics.Stopwatch]::StartNew()
-  for($f=0;$f -lt $Frames;$f++){ Pose ($Cycles*$f/$Frames); $view.Update(); $n=0; $view.AddFrameToMovie($true,[ref]$n) }
-  $view.EndMovieRecording(); $view.DestroyMovieRecorder()
+  # finally: um gravador deixado criado bloqueia o proximo CreateMovieRecorder
+  try{
+    $view.BeginMovieRecording($Out)
+    $sw=[Diagnostics.Stopwatch]::StartNew()
+    for($f=0;$f -lt $Frames;$f++){ Pose ($Cycles*$f/$Frames); $view.Update(); $n=0; $view.AddFrameToMovie($true,[ref]$n) }
+  } finally { try{$view.EndMovieRecording()}catch{Write-Verbose "$_"}; try{$view.DestroyMovieRecorder()}catch{Write-Verbose "$_"} }
   "frames: $n  em $($sw.Elapsed.TotalSeconds) s"
 }
 if($Mode -eq "cam"){ Pose $T; $view.Fit()

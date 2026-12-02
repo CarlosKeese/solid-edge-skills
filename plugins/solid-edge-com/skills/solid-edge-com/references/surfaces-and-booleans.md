@@ -13,18 +13,17 @@ Construction collections (copy, offset, inter-part), surface features, what the 
 
 The surface-copy / offset operations are **collection properties on
 `PartDocument.Constructions`**, not direct methods — that's why introspection shows
-them with `cParams=0`. You call `.Add(...)` on the returned collection; the **last
-arg is the `[out]` result object**:
+them with `cParams=0`. You call `.Add(...)` on the returned collection; the result object is the **return value** (there is no `[out]` arg — typelib, both builds):
 
 | Step | Call |
 |---|---|
-| Copy burn faces (associative) | `Constructions.CopySurfaces.Add(NumberOfFaces, FaceArray, InternalBoundary, ExternalBoundary, out CopySurface)` |
-| Spark-gap offset (electrode SHRINKS → inward side / negative sense) | `Constructions.OffsetSurfaces.Add(Side, offsetDistance, FaceSet, Boundary, out OffsetSurface)` |
-| In-context associative link | `InterpartConstructions.Add(AsmSource, out X)` / `Add2(PartTarget, AsmSource, out X)` |
-| Bring a whole part, **keeping colors** | `CopyConstructions.Add(FileName, X/Y/ZScale, MirrorPlane, FamilyOfPartsMember, CoordinateSystem, IncludeDesignBody, …, CopyColors, out CopyConstruction)` — set `CopyColors=true` so face Ra colors survive |
+| Copy burn faces (associative) | `Constructions.CopySurfaces.Add(NumberOfFaces, FaceArray, [opt]InternalBoundary, [opt]ExternalBoundary) → CopySurface` |
+| Spark-gap offset (electrode SHRINKS → inward side / negative sense) | `Constructions.OffsetSurfaces.Add(Side, offsetDistance, FaceSet, [opt]Boundary) → OffsetSurface` |
+| In-context associative link | `InterpartConstructions.Add(AsmSource) → InterpartConstruction` / `Add2(PartTarget, AsmSource) → InterpartConstruction` |
+| Bring a whole part, **keeping colors** | `CopyConstructions.Add(FileName, X/Y/ZScale, MirrorPlane, FamilyOfPartsMember, CoordinateSystem, IncludeDesignBody, …, CopyColors) → CopyConstruction` — set `CopyColors=true` so face Ra colors survive |
 | Linked Part Copy as DESIGN body (ordered) | `Models.AddCopiedPart(FileName, …)` → `Models.Item(1).CopiedParts.Item(1)`; `LinkMaterial = true`. **No color option** (typelib nor IDispatch: `CopyColors`/`LinkColors`… → `DISP_E_UNKNOWNNAME`), although the UI dialog has "Copy colors". Geometry follows the source file; **colors never do** — not even `CopyConstruction` with `CopyColors` re-copies a changed color (measured 2026-10-27, `tools/PartCopyProbe --cores`). `Face.ID` of the copy = source `Face.ID`, stable across updates → paint by ID from a temporary `CopyConstructions.Add(…, CopyColors=true)`, then delete it (`ProcessDrawingBuilder.CopySourceColors`). `Models.AddByConstruction(cc)` turns a construction into the design body but **drops the colors** |
 
-> ⚠️ **These inter-part signatures exist in the typelib but do NOT work via COM** — see
+> ⚠️ **Fed ANOTHER part's faces, `CopySurfaces.Add` and `InterpartConstructions` exist in the typelib but do NOT work via COM** (the file-based `CopyConstructions.Add` / `AddCopiedPart` rows do) — see
 > "Inter-Part Copy via COM is effectively blocked" in `api-signatures.md`. They're documented here for reference;
 > in practice, model on the part itself (`modeling-recipes.md`) or have the human do the associative copy.
 
@@ -58,7 +57,7 @@ the live object** (`ComDiagnostics.LogMembers`/`DumpObject`) before you build on
 (`python scripts/apiq.py members ConstructionModel`). `partDoc.Constructions.ExtendSurfaces`
 and `Model.ExtendSurfaces` both give `DISP_E_UNKNOWNNAME`; the old probe only looked at those two
 and concluded "doesn't exist". The collection is shared (every `Item(i)` lists the same features).
-But **`ExtendSurfaces.AddEx` in a SYNCHRONOUS part failed for every input** — types 1/2/3, 0,5/1/2 mm,
+But **`ExtendSurfaces.AddEx` in a SYNCHRONOUS part failed for every input** — types 1/2/3, 0.5/1/2 mm,
 8 rim edges or 1, edges from the `Body` or from the `StitchSurface` feature: `E_FAIL` (the first
 call of each process gives `E_NOINTERFACE` instead). `Add1(..., TargetSurface=face)` →
 `E_INVALIDARG`. Sync `Extend Surface` features made in the UI read back `Distance`/`Target` as
@@ -139,7 +138,7 @@ same out-param trap as `GetRange`).
 `SurfaceByBoundary` are unrelated interop interfaces (no common base), so a stitch of "the copied
 surface + its boundary patches" has **no** valid `SAFEARRAY(IDispatch)` element type. Workaround
 that keeps the array homogeneous: harvest every piece's **faces** (`x.Faces[igQueryAll]`) and
-build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch/unite that single surface.
+build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch that single surface (to join it to a solid use `Model.Attach`, not `Unions.Add` — see the caveat above).
 
 - **SAFEARRAY marshaling needs a TYPED-element array, not `object[]`.** `List<object>.ToArray()`
   (→ `object[]`) marshals as `SAFEARRAY(VARIANT)` and the call fails with
@@ -164,7 +163,7 @@ build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch/unite that s
 - **`AddThickenFeature` side is unknown up front** — the surface normal decides which way it
   thickens; try both `Side` values and keep the one whose new body reaches toward the block
   (measure the new body's max Z), deleting the wrong-way body. A thicken that fails mid-op can
-  **poison the proxy** (next `Holes.AddSync` → `E_FAIL`) — so isolate it (see the isolation rule at the end of `errors.md`).
+  **poison the proxy** (next `Holes.AddSync` → `E_FAIL`) — so isolate it (see the isolation rule right after the error table in `errors.md`).
 - Full `Constructions` set (SE 2023, 43 members) worth knowing: `BlueSurfs, BSplineSurfaces,
   CopyConstructions, CopySurfaces, ExtrudedSurfaces, InterpartConstructions, LoftedSurfaces,
   MidSurfaces, OffsetSurfaces, PartingSurfaces, RevolvedSurfaces, RuledSurfaces, StitchSurfaces,

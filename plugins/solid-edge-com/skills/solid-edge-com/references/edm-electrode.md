@@ -13,7 +13,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
    `Constructions.StitchSurfaces.Add(nSurf, ref Array surfaces, Heal, Tolerance)`.
 3. **Extend the rim in Z** up to the block — "Estender Superfície" (`Extend Surface_1`,
    Type −1575914081, sync). (A real feature even though `Model.ExtendSurfaces` isn't reachable by
-   late-binding — find its true collection.) **Not observed in the 2026-07-17 recording** (the
+   late-binding — it lives on `ConstructionModel`, and `AddEx` fails in sync; see `surfaces-and-booleans.md`.) **Not observed in the 2026-07-17 recording** (the
    human's block, built by the AutoEDM tool itself, ended up in the SAME solid body as the
    stitched surface with no separate union/extend feature in between — `Models.Count` went 0→1
    as a single "Design Model" body).
@@ -24,7 +24,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
    when it doesn't work the human falls back to "União" — so the conclusion drawn then was "don't
    try to reproduce 'anexar', there's nothing to call, go straight for `Unions.Add`". That
    conclusion was **wrong**: "anexar" DOES have a real COM call (`Model.Attach`, see below) — it
-   was never found because nobody had sondado the Model's member list for it yet, only guessed
+   was never found because nobody had probed the Model's member list for it yet, only guessed
    from the ribbon UI wording. The follow-up test (**CONFIRMED live 2026-07-17**) then spent a
    whole round making `Unions.Add` work by stitching the surface to a synthetic rim patch first
    and forcing Ordered mode — a real, reproducible recipe (patch the open rim with
@@ -35,7 +35,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
    tree feature** — some apply geometry directly with no record, so a feature-tree-based recorder
    (the Gravador) shows a false "nothing changed" for those actions even though the model visibly
    changed; but the fix for that isn't "give up and use a different API that DOES register a
-   feature" — it's to sonda the owning object's member list directly (below) rather than assume a
+   feature" — it's to probe the owning object's member list directly (below) rather than assume a
    void-returning method doesn't exist just because a naive Union-based workaround does.
 
    **CORRECTED recipe (2026-07-20, AutoEDM `SurfaceBlockBuilder.TryUniteToBlock`, 8 real test
@@ -61,7 +61,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
      `PlaneSide`) — `Type.Missing` throws `DISP_E_PARAMNOTOPTIONAL`; supply a real
      `FeaturePropertyConstants` value, tried `igRight=2` then `igLeft=1` (same left/right
      convention as extrude `ExtentSide`).
-   - The tool array (`psaObjects`) must be a **typed** `SolidEdgePart.CopySurface[]` (or
+   - The tool array (`psaObjects`) must be a **typed** array — superseded 2026-09-21: pass the surface's `SolidEdgeGeometry.Body[]` (see "What actually unites" below; `StitchSurface[]` gave `E_FAIL`). Originally `SolidEdgePart.CopySurface[]` (or
      `StitchSurface[]` if you stitched first) — `object[]` marshals as `SAFEARRAY(VARIANT)` and
      throws `DISP_E_TYPEMISMATCH` (the general SAFEARRAY-typing rule in `com-rules.md` and `surfaces-and-booleans.md`,
      confirmed again here).
@@ -69,7 +69,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
      no-op outside its native mode) — if the document is already in Ordered mode (leftover from a
      PREVIOUS run that switched modes for the GAP step), force `ModelingMode = 1` **before**
      calling `Attach`, then switch to Ordered only afterward for `FaceOffsets`.
-   - **Fallback candidate (found in the same probe run, less tested):** `Model.BooleanFeatures.Add(
+   - **Fallback candidate (found in the same probe run; later disproved for surfaces — `E_NOINTERFACE` with a surface tool in every run 2026-09-10→09-21, body-vs-body only, see `surfaces-and-booleans.md`):** `Model.BooleanFeatures.Add(
      NumberOfTools: int, Tools: VARIANT, Function: BooleanFeatureConstants, [opt]PlaneSide: VARIANT)
      -> BooleanFeature` — a SEPARATE boolean collection from `Unions`/`Subtracts`/`Intersects`
      (those are the Ordered-only family; confirmed `E_FAIL` in Sync across 2 real tests, don't use
@@ -106,8 +106,8 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
    surface): `FaceOffsetType=1` (`igFaceOffsetBySynchronousOffset`), `AlongOrReverseVector=20`
    (`igNormal` — offsets along the face normal), `AlongOrReverseDirectionToKeyPoint=44`
    (`igNone` — no keypoint target, so `ToReferenceEntity`/`ToKeyPoint` are null), `offsetDistance
-   = -5E-05` (meters = **−0,05 mm, NEGATIVE = shrink inward** — matches the known "electrode
-   SHRINKS" rule, per the project's Ra→offset table), `FaceOffsetBlendType=194`
+   = -5E-05` (meters = **−0.05 mm, NEGATIVE = shrink inward** — matches the known "electrode
+   SHRINKS" rule, per the project's Ra→offset table), `BlendRecreation=194`
    (`igIgnoreBlends`). This is the concrete call to automate the GAP-offset step.
 
 To find WHICH open edges bound each X,Y gap, count adjacent faces with **`Edge.GetFaces`** —
@@ -164,8 +164,8 @@ Inter-Part Copy possible (a bare `.par` opened standalone can't do it, matching 
 the burn surfaces via Inter-Part Copy → **"quebrar" (break)** to unlink them from the source part
 → treat/close/stitch the surfaces → generate the block (the human uses the AutoEDM "Criar Base"
 button for this part, renamed 2026-07-17 from "Bloco sobre superfícies" — GAP/color-offset logic
-was stripped from it, per the project's own decision log) → attach surface to block (non-feature
-action, or fall back to União — see above) → switch to
+was stripped from it, per the project's own decision log) → attach surface to block (`Model.Attach`, a non-feature
+action — see the CORRECTED recipe above) → switch to
 **Ordered** modeling → add the GAP offset (`Model.FaceOffsets`, above) → exit in-context edit back
 to the assembly. `Application.ActiveDocument` reports the electrode **part** (`Type=1`) the whole
 time it's in-context — the Gravador's "Iniciar leitura"/"Gravar log" clicks must both land while

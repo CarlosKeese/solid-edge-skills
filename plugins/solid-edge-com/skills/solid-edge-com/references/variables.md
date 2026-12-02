@@ -156,7 +156,7 @@ trip 25.35 → 35.40 → 20.20 → 25.35 measured with exact volumes per plate.
 
 **Library parts at the pose of a house template.** To put standard parts (a quick-change frame, rails,
 handles, screws) where the company's template assembly has them: read each occurrence pose from the
-template once (`GetMatrix`, TranslationLast — see `api-signatures.md`), store R and t, compose with the
+template once (`GetMatrix`; translation at indices 12–14, the `TranslationLast` layout measured above; runtime detection in `api-signatures.md`), store R and t, compose with the
 rotation between the template frame and yours (`R' = M·R`, `t' = M·t`) and `PutMatrix` after
 `Occurrences.AddByFilename(libraryPath)`. A whole sub-assembly (the frame) places the same way. Measured:
 rails, handles and screws landed on the generated grooves and holes.

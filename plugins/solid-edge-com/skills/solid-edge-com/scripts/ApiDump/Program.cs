@@ -54,9 +54,22 @@ internal static class Program
             Console.Error.WriteLine($"ApiDump: lendo {files.Count} type librar{(files.Count == 1 ? "y" : "ies")}...");
 
             var libs = new List<TypeLibRecord>(files.Count);
+            var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in files)
             {
                 var record = TypeLibDumper.Dump(file);
+                // A mesma typelib pode vir solta (--dir) e embutida num .exe/.ocx (--file):
+                // SE3Dtrans, SEAcisTrans, SEPreview e SeThumbnail no SE 2023. Entra uma vez só.
+                if (record.Error is null && record.Libid is not null)
+                {
+                    var key = $"{record.Libid} {record.Major}.{record.Minor}";
+                    if (seen.TryGetValue(key, out var first))
+                    {
+                        Console.Error.WriteLine($"  {Path.GetFileName(file),-28} ignorada: mesma typelib de {first}");
+                        continue;
+                    }
+                    seen[key] = Path.GetFileName(file);
+                }
                 libs.Add(record);
                 var status = record.Error is null
                     ? $"{record.TypeCount} tipos, {record.Types.Sum(t => t.Members.Count)} membros"

@@ -9,6 +9,7 @@ Basics of building geometry by API. Modeling references: `modeling-recipes.md` (
 - Sketches (`ProfileSets`): who owns them, cleanup, one plane per set, 3D sketches
 - Revolved correction features and sections of a surface
 - Plate blank with a hole, and its laser DXF
+- Revolve with an inclined axis
 
 ## Solid modeling that works: sketch + extrude
 
@@ -30,7 +31,7 @@ ProfileSet.Delete()                     // code-made sketch is locked for the us
   `object[]` fails (same lesson as `Face[]`).
 - `side` = extrude direction: `1 = igLeft (−normal)`, `2 = igRight (+normal)`, `3 = symmetric`.
 - The sketch created in code can't be deleted by the user; in **Synchronous** mode the
-  solid doesn't depend on it, so `ProfileSet.Delete()` cleans it up.
+  solid doesn't depend on it, so `ProfileSet.Delete()` cleans it up — but it can no-op silently: verify by `ProfileSets.Count` (below).
 - **Cylinder (round blank / fixation shaft)**: same recipe, but the profile is one
   `Profile.Circles2d.AddByCenterRadius(x, y, radiusMeters)` instead of the 4 `Lines2d`.
   Extruded **on the block's top plane** (a `RefPlanes.AddParallelByDistance` at the top Z),
@@ -236,6 +237,8 @@ with NO solid yet, AutoEDM "Eletrodo de interpolação", tools/InterpolationProb
   smallest envelope side (20 mm): profiles 701.03 / 801.02, the box 701.01. Report it; don't export.
 - Post-processing the DXF to drop chamfer circles (the larger of two concentric circles): never touch
   `OUTER_LOOP` — a disc with a centred hole lost its Ø200 outline to that rule.
+
+## Revolve with an inclined axis
 
 **Revolve with an INCLINED axis needs the profile corners tied (CONFIRMED LIVE 2026-10-29, SE 223,
 ordered part, BOM_Manager Check Mold submarine tunnel).** A cone whose axis is parallel to a sketch

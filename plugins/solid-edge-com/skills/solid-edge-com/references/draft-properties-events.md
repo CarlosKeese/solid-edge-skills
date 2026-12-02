@@ -4,6 +4,17 @@ Measured against **SE 2026 build 226.00.08.004 x64**, pt-BR install, 2026-10-17.
 
 ---
 
+## Contents
+
+- Draft: a new document has SIX sheets, not one (`Sections`, iterating only the working sheets)
+- File properties (property sets, bad-key crash, `Custom`)
+- Drawing views and dimensions from code (views, dimensions, placement, balloons, PDF, GD&T, centerlines)
+- Events (typed delegates, message pump, the 16 `ISEApplicationEvents`, event coclasses, command recorder)
+- Sheet metal, weldment, frames — what little is confirmed
+- Plate drawings: default dimension placement (`TrackDistance`, PDF of a saved draft, title block)
+- Sheet-metal and welded-assembly drawings (flat pattern, bend tables, weld symbols, assembly drawings, PDF)
+- Plastic plates with partial-depth grooves: CNC DXF and part drawings
+
 # Draft: a new document has SIX sheets, not one
 
 ```
@@ -60,8 +71,8 @@ Other measured facts:
 - Sheet names are **translated** ("Folha1") — except "2D Model", which stayed English.
   See `localization.md`.
 
-**Not tested:** creating a drawing view from a model (`DrawingViews.AddPartView` and
-family). Real gap.
+Drawing views from a model (`DrawingViews.AddPartView` and family) were measured later: see
+"Drawing views and dimensions from code" below.
 
 ---
 
@@ -129,7 +140,7 @@ the dimension is created, attached to something, and shows a wrong number.
 | Coordinate origin | `AddCoordinateOriginEx(ref, px,py,0, false, tx,ty,0)` | 3rd point = origin TEXT; place it PERPENDICULAR to the run (above the view for a horizontal run) or the whole chain measures vertically. `MeasurementAxis*` setters throw on coordinate dims |
 | Coordinate | `AddCoordinateEx(originDim, ref, px,py,0, false, tx,ty,0)` | follows the origin |
 | Symmetric Ø | `AddSymmetricalDiameter(centerLine, cx,cy,0,false, ref, px,py,0, kp)` | measures along the axis; flip `MeasurementAxisDirection` |
-| Centre line | `sheet.CenterLines.Add(x1,y1,0, x2,y2,0)` | `AddBetweenTwoLines(ref, ref)` → E_FAIL / 0x80040223 |
+| Centre line | `sheet.CenterLines.Add(x1,y1,0, x2,y2,0)` | `CenterLines.AddBetweenTwoLines(ref, ref)` → E_FAIL / 0x80040223 |
 | Radius | `AddRadius(arcRef)` | raw DVArc2d → 0x80040223 |
 | Chamfer | `AddChamfer(neighbourRef, …, false, chamferRef, mid…, true, 0)` | reversed order measures the neighbour; `TrackDistance` is born **−123456** (text off-sheet) — set ~0.006 |
 | Angle between lines | `AddAngleBetweenObjects(ref1,…, ref2,…)` | born supplementary (180.5° for 0.5°); flip `MeasureLineDirection` |
@@ -286,7 +297,7 @@ In an **in-process add-in this is free** — SE already pumps its own loop. In a
 | dispid | event | parameters |
 |---|---|---|
 | 1610678272 | `AfterActiveDocumentChange` | `theDocument` |
-| 1610678273 | `AfterCommandRun` | `int theCommandID` |
+| 1610678273 | `AfterCommandRun` ✅ tested | `int theCommandID` |
 | 1610678274 | `AfterDocumentOpen` | `theDocument` |
 | 1610678275 | `AfterDocumentPrint` | `theDocument, int hDC, double* ModelToDC, int* Rect` |
 | 1610678276 | `AfterDocumentSave` | `theDocument` |
@@ -294,7 +305,7 @@ In an **in-process add-in this is free** — SE already pumps its own loop. In a
 | **1610678278** | **`AfterNewDocumentOpen`** ✅ tested | `theDocument` |
 | 1610678279 | `AfterNewWindow` | `theWindow` |
 | 1610678280 | `AfterWindowActivate` | `theWindow` |
-| 1610678281 | `BeforeCommandRun` | `int theCommandID` |
+| 1610678281 | `BeforeCommandRun` ✅ tested | `int theCommandID` |
 | 1610678282 | `BeforeDocumentClose` | `theDocument` |
 | 1610678283 | `BeforeDocumentPrint` | `theDocument, int hDC, double* ModelToDC, int* Rect` |
 | 1610678284 | `BeforeEnvironmentDeactivate` | `theEnvironment` |
@@ -309,7 +320,7 @@ parameters and will need their own marshaling care. Not tested.
 ## The 45 event coclasses
 
 44 in `SolidEdgeFramework` plus 1 in `SEPreviewLib`. Full list:
-`python scripts/apiq.py events`. The likely-useful ones:
+`python scripts/apiq.py events` (needs `api.json`; the shipped index does not keep event interfaces). The likely-useful ones:
 
 `ApplicationEvents` ✅ · `DocumentEvents` · `FileUIEvents` · `BeforeFileSaveAsEvents` ·
 `Command` · `Mouse` · `AddInEvents` · `CommandBarButtonEvents` · `ViewEvents` ·
@@ -339,7 +350,7 @@ First result: Edit-in-place is `57872` → `references/api-signatures.md` ("In-p
 
 # Sheet metal, weldment, frames — what little is confirmed
 
-**SheetMetal** ✅ only the document shell was touched:
+**SheetMetal** ✅ only the document shell was touched here; flat patterns and flat views were measured later (see "Sheet-metal and welded-assembly drawings" below):
 
 ```
 Documents.Add("SolidEdge.SheetMetalDocument")  ->  SheetMetalDocument
@@ -349,7 +360,7 @@ declared in the **`SolidEdgePart`** typelib (not a sheet-metal-specific library 
 for it under "SolidEdgeSheetMetal" finds nothing). A new document has
 `ModelingMode == 1` (synchronous), `Models.Count == 0`, `RefPlanes.Count == 3`.
 
-📘 Entry points read from the typelib, **not tested**: `Models` (24681),
+📘 Entry points read from the typelib, **not tested** (except `FlatPatternModels`, used on 2026-11-12, see below): `Models` (24681),
 `FlatPatternModels` (24707), `FlatPatternEdgebarFeatures` (24719), `BendTable` (24734),
 `SimplifiedModels` (24703), `PropertyTableDefinitions` (24690), `AttachedPropertyTables`
 (24689), `AdjustableDefinition` (24721) / `IsAdjustablePart` (24722).
@@ -403,7 +414,7 @@ TITULO = part `Título`; Nº Des. = part `ProjectInformation.Document Number`; R
 (Autor) — defaults to the Windows login, which wraps in the cell, so set it. **PESO keeps showing
 "Erro: Sem referência"** even after `UpdatePropertyTextCacheAndDisplay` and after computing and
 saving the part's mass — it shows in the empty template too; not solved. "SCALE: 1:2" is fixed
-background text (see the scale-text recipe above).
+background text (no recipe to change it was recorded).
 
 # Sheet-metal and welded-assembly drawings (SE 2023 v223, 2026-11-12)
 

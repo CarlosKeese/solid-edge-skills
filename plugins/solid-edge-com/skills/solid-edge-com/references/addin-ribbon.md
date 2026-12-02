@@ -93,7 +93,7 @@ click only apologises. Keep both — the enabled state can be one poll stale.
   Scattering the check inside each command is how one of them ends up "helpfully" switching
   the document's environment instead of refusing (see `references/modeling-recipes.md`).
 - `SolidEdgeCommunity.AddIn.RibbonControl.Enabled` is a **plain auto-property**. SE asks the
-  add-in for command state through `ISEAddInEventsEx.OnCommandUpdateUI` while the tab is
+  add-in for command state through `ISEAddInEvents.OnCommandUpdateUI` (inherited by `ISEAddInEventsEx`) while the tab is
   visible, and the framework answers with whatever that property holds *at that moment* —
   the base class implements the interface explicitly, so **there is no callback of your own
   to hook**. Keep the value fresh instead: a `System.Windows.Forms.Timer` (~750 ms) that
@@ -153,7 +153,7 @@ _mouse.AddToLocateFilter((int)seLocateFilterConstants.seLocateEdge);   // =31; f
   you unsubscribe with.
 - **Never tear the command down inside its own `MouseClick`.** Marshal out first
   (`Control.BeginInvoke`), then stop.
-- `seLocateFilterConstants` (0–76), `seCmdFlag`, `seLocateModes`, `seButton` all live in the
+- `seLocateFilterConstants` (77 values, 0–78), `seCmdFlag`, `seLocateModes`, `seButton` all live in the
   `SolidEdgeConstants` namespace of `Interop.SolidEdge` — reflect the DLL for the values.
 - **Locate modes inside an add-in command (live logs, SE assembly, 2026-09-24):** only
   `seLocateQuickPick`(2) works. `seSmartLocate`(0) fires `MouseClick` with `graphic == null`

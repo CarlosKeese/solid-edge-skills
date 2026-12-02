@@ -5,6 +5,7 @@
 - Reflecting `Interop.SolidEdge` when the dump comes up short
 - Live object dump (home-grown "Solid Edge Spy")
 - Manual-action recorder
+- With the AutoEDM bridge up: no script at all
 - The install's DATA tables (magic strings without a run)
 - Early binding (optional, for production)
 
@@ -43,7 +44,7 @@ Emit **parameter types and direction**, not just names — read each param's
 `ELEMDESC` (`FUNCDESC.lprgelemdescParam`) for the `TYPEDESC` (resolve `VT_PTR` → `*`,
 `VT_SAFEARRAY` → `SAFEARRAY(...)`, `VT_USERDEFINED` via `GetRefTypeInfo`) and
 `wParamFlags` for `[out]`/`[in,out]`/`[opt]`, plus the return type. Types are what
-actually predict marshaling errors (e.g. seeing `GetRange([out] p: SAFEARRAY(double)*)`
+actually predict marshaling errors (e.g. seeing `GetRange([in,out] p: SAFEARRAY(double)*)`
 tells you immediately it needs by-ref out-param handling). Enum **values** matter too
 (constants like `igLeftExtent`) — dump `VARDESC.VAR_CONST` values.
 
@@ -51,7 +52,9 @@ For a single method's signature (when you don't want the full dump), use the
 lighter `ComDiagnostics.LogSignatures(obj, "MethodName", ...)` — reads
 name + param names + `cParams` via ITypeInfo.
 
-**When the runtime dump is incomplete, reflect `Interop.SolidEdge`.** The typed typelib
+**When the runtime dump is incomplete, reflect an interop.** (Older advice, kept for the record: today reflect the
+`interop.SolidEdge*Lib.dll` that ship with the install — `inventory-and-binding.md`; the community NuGet named
+below lags the installed build by years and imports one `[in,out]` as `out`.) The typed typelib
 dump can crash mid-walk (later libs uncovered — e.g. hole/feature methods, some enums). The
 `Interop.SolidEdge` / `SolidEdge.Community` NuGet ships the **full typed signatures and enum
 values** — load the DLL and reflect, no SE run needed:
@@ -127,8 +130,8 @@ property). It no longer does:
   (`powershell.exe`, .NET Framework — pwsh 7 has no `GetActiveObject`) +
   `Add-Type -Path Probe.cs -ReferencedAssemblies Interop.SolidEdge.dll` compiles a small C# helper
   that does `Marshal.GetActiveObject("SolidEdge.Application")` and calls everything through
-  `InvokeMember` + `ParameterModifier` (NOT `dynamic` — it can't see type info across the
-  process boundary). Typed arrays (`Face[]`, `Edge[]`, `Body[]`) come from the interop. You can
+  `InvokeMember` + `ParameterModifier` (NOT `dynamic` — in this Add-Type helper it could not see the type info across the
+  process boundary; from a .NET 10 console `dynamic` does work out of process, out-params included — `com-rules.md`). Typed arrays (`Face[]`, `Edge[]`, `Body[]`) come from the interop. You can
   also load the project's own built `AutoEDM.Core.dll` (net472) with an `AssemblyResolve` hook
   and call the real method (e.g. `FaceColorPainter.Paint`) before any deploy — pass arguments as
   `$x.PSObject.BaseObject` in an `object[]`, or PowerShell hands `PSObject` to the method.
@@ -169,7 +172,7 @@ with SE installed — **no license, no running SE, no round-trip through the hum
   text; each row's "thread type" column is literally the string the API expects.
 - `Holes\<Standard>.xlsx` (`ISO Metric`, `ANSI Metric`, `DIN Metric`, …) — the modern hole
   database. **The file name is the `Standard` string**; the sheet names are the hole types
-  (`Simple`, `Threaded`, `Counterbore`, `Countersink`) and the `Sub Type` / `Size` columns are
+  (`Simple`, `Threaded`, `Counterbore`, `Countersink` on an English install; translated elsewhere, e.g. "Rosqueado" on pt-BR — see `localization.md`) and the `Sub Type` / `Size` columns are
   the other two strings. An .xlsx is a zip: unzip and read `xl/worksheets/sheetN.xml` against
   `xl/sharedStrings.xml` (`xl/workbook.xml` maps sheet names → `rId` → file). No Excel needed.
 - `Materials\`, `Gagetable.xls`, `SE-LimitsAndFitsTable*.txt`, `propseed.txt` — same idea for
@@ -185,8 +188,8 @@ column, so anything needing a pitch (a physical thread helix) cannot be driven f
 
 The type libraries ship with the install at
 `C:\Program Files\Siemens\Solid Edge 2023\Program\` (`framewrk.tlb`, `part.tlb`,
-`assembly.tlb`, `geometry.tlb`, `constant.tlb`, …). Reference them (or the
-`Interop.SolidEdge` / `SolidEdge.Community` NuGet packages) behind an
+`assembly.tlb`, `geometry.tlb`, `constant.tlb`, …). Reference the managed interops built from them that ship in the same folder
+(`interop.SolidEdge*Lib.dll`, see `inventory-and-binding.md`; not the community `Interop.SolidEdge` NuGet) behind an
 `#if EARLY_BINDING` guard for IntelliSense + compile-time signatures, keeping
 `dynamic` as the default portable path. Note: the API Programmer's Guide `.chm` is
 **not** guaranteed to be installed (only user-guide `.chm`s under `Program\ResDLLs\`),

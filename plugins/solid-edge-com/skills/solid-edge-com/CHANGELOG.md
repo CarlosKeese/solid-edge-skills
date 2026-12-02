@@ -1,5 +1,47 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.5 — line-by-line review of the references and the code
+
+Every reference re-read (4 reviewers, each finding checked against the text and the typelib before applying;
+~80 fixes). The ones that change what an agent does:
+
+- CORRECTED `surfaces-and-booleans.md`: `CopySurfaces.Add`, `OffsetSurfaces.Add`, `InterpartConstructions.Add/Add2`,
+  `CopyConstructions.Add` were written with a trailing `out` result argument. The typelib (2023 and 2026) has none:
+  the result is the RETURN value, as the same file already said further down.
+- CORRECTED `geometry-and-topology.md`: `Vertex.GetPointData` and `GetRange`/`GetExactRange` called `[out]`; they are
+  `[in,out]` (pass an allocated array — the golden rule). `RefPlanes.AddParallelByDistance`'s side is
+  `ReferenceElementConstants` (`igReverseNormalSide=1/igNormalSide=2`), not `FeaturePropertyConstants`.
+- Superseded statements left as current truth, now marked or scoped: `annular-grooves.md` "ALWAYS"
+  `ProfileSet.Delete()` (in ORDERED the sketch is the feature's own child — deleting it kills the feature);
+  `holes-and-threads.md` "then delete the ProfileSet" (synchronous only); single-profile `RevolvedCutouts.AddFinite`
+  "fails in every shape" (it worked on SE 226 on 2026-10-10); `edm-electrode.md` `Attach` with `CopySurface[]` (since
+  2026-09-21: the surface's `Body[]`) and `BooleanFeatures.Add` as surface fallback (`E_NOINTERFACE` in every run);
+  `draft-properties-events.md` "drawing views from a model: not tested" and "SheetMetal: only the shell" (both
+  measured later in the same file); `errors.md` `E_FAIL` = "not in place" (an inter-part copy fails in place too);
+  several "`[out]` needs a `ParameterModifier`" lines (only through `InvokeMember`; `dynamic` + `out` needs none).
+- `HoleData` parameter numbers were mixed 0- and 1-based in one paragraph (`BottomAngle` is the 7th, `args[6]`).
+- `localization.md` sample passed `-1` to `Item()` when no alias matched — the bad-index call that can crash SE.
+- `discovery.md`: reflecting the community `Interop.SolidEdge` NuGet marked as older advice (use the shipped interops);
+  `dynamic` "can't cross the process boundary" scoped to that Add-Type helper; `GetRange` is `[in,out]`.
+- Wrong names fixed: `Sketchs.CreateSectionSketches`, `ISEAddInEvents.OnCommandUpdateUI`,
+  `CenterLines.AddBetweenTwoLines`, `BlendRecreation=194`, `seLocateFilterConstants` 0–78, `ISECommandEx2.EndUndoTransaction`.
+- Pointers left behind by the split, pt-BR decimal commas and thousand dots (`4.168 facets` = 4 168), Portuguese words
+  (`sonda`, `sondado`, `arquivo`), a Contents list for `draft-properties-events.md`, a heading for "Revolve with an
+  inclined axis".
+
+Code:
+- CORRECTED `examples/ddm-motion`: `chao` closed WITHOUT SAVING every open document that had no file on disk — the
+  user's unsaved work included. It now leaves them alone and stops if `Aranha.asm` is not open.
+- `examples/spider-walk-movie.ps1`: movie recorder released in `finally` (the rule the reference states); refuses to
+  run under pwsh 7, which has no `Marshal.GetActiveObject`.
+- `LiveProbe`: unused `CreateFromProgId` (an `Activator.CreateInstance` — the connect fallback the skill forbids)
+  removed; a flag without its value or an unknown flag now stops with usage instead of crashing or being ignored;
+  more named HRESULTs (`RPC_E_SERVERFAULT`, `RPC_E_CONNECTION_TERMINATED`, `RPC_E_INVALID_OBJECT`, `E_POINTER`,
+  `CLIPBRD_E_CANT_OPEN`).
+- `ApiDump`: a typelib already read (same LIBID and version, e.g. a loose `.tlb` and the same one embedded in an
+  `.exe`) is skipped instead of duplicated.
+- Plugin icon (`.claude-plugin/icon.png`, 1024 px: a drilled block with two dimensions).
+
 ## 2026.12.4 — the two big references split by topic
 
 `modeling-recipes.md` (66 KB) and `api-signatures.md` (63 KB) cost ~17 k tokens each to load whole while a task

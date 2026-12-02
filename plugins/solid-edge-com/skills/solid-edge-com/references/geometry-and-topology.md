@@ -33,8 +33,8 @@ The Value is `[in,out]`, so mark it by-ref with a `ParameterModifier` or it read
 **Reference plane for a hole at a given depth.**
 `RefPlanes.AddParallelByDistance(ParentPlane, Distance, NormalSide, [Pivot], [PivotOrigin],
 [Local])`. `Distance` is **always positive** (meters); direction is the `NormalSide`
-**side enum `igLeft=1 / igRight=2`** (a `FeaturePropertyConstants` side — not a dedicated
-"normal-side" enum). `Local=False` makes a **global named** plane. If the plane comes out on
+**`ReferenceElementConstants`: `igReverseNormalSide=1 / igNormalSide=2`** (the same numbers as
+`igLeft`/`igRight`, which is why passing those works). `Local=False` makes a **global named** plane. If the plane comes out on
 the wrong side, flip `igLeft`↔`igRight` — that one param is the whole fix.
 
 ## The two geometry enums; Face and Edge geometry and IDs
@@ -71,8 +71,8 @@ does. (Bbox is still the right tool for a full circular edge's axis and centre �
 > **Prefer the property over the method whenever both offer the same number.**
 > `GetCylinderData([out] BasePoint, [out] AxisVector, [out] Radius)` and
 > `GetTorusData([out] …, [out] MajorRadius, [out] MinorRadius)` hand the radius back through an
-> `[out]` **scalar**, and `[out]` scalars are exactly what this runtime's late binding does not
-> populate reliably (same reason `GetFacetData`'s `FacetCount` has to be ignored in favour of the
+> `[out]` **scalar**, and an `[out]` scalar comes back silently zero through `Type.InvokeMember` without a
+> `ParameterModifier` (`dynamic` + `out` is fine — `com-rules.md`); it is also (same reason `GetFacetData`'s `FacetCount` has to be ignored in favour of the
 > array length — see `SectionAreaCalculator`). A property has no out-marshaling to get wrong.
 > Validated on SE 2023, 2026-09-11: a radius sweep over a real cavity read 4/4 curved faces through
 > the properties with zero failures.
@@ -93,12 +93,12 @@ drives it.
 Recipe: a cylindrical face whose parameter span is ≈`2π` wraps all the way round, so it is a
 **hole or a pin**, not a milled corner. Which of the two components carries the angle is *not*
 documented — test both and log which one opened to 2π; the other is the cylinder's axial extent in
-metres, which would only reach 2π on a 6,28 m part. This is what lets a machinability check stop
+metres, which would only reach 2π on a 6.28 m part. This is what lets a machinability check stop
 reporting "Ø8 × 25 mm, too deep to mill → EDM" for what is an ordinary drilled hole.
 
 **`Face.ID` is stable within a session, NOT across a rebuild.** It is still the right key to match
 a body face against a feature face *in one pass* (above), but it is not a durable handle: on
-2026-09-11 the same two R0,277 mm faces came back as IDs 253/218 before an edit and 636/550 after.
+2026-09-11 the same two R0.277 mm faces came back as IDs 253/218 before an edit and 636/550 after.
 Anything that must survive an edit wants `Face.GetReferenceKey([out] ReferenceKey, [opt][out] KeySize)`.
 
 **The live object exposes more than the generated reference lists** (AutoEDM's `docs/api/`, built from a reflection dump). Introspecting a real `Face` on SE 2023
@@ -166,9 +166,9 @@ profile.End(1)
 
 ## Bounding boxes
 
-**Face bounding box, robust order.** `Face.GetRange`/`GetExactRange` ([out] SAFEARRAY,
-by-ref) first; if the binder won't populate them, fall back to iterating
-`Face.Vertices` and reading `Vertex.GetPointData(out point)` (also [out], meters) to
+**Face bounding box, robust order.** `Face.GetRange`/`GetExactRange` (`[in,out]` SAFEARRAY,
+allocated, by-ref) first; if the binder won't populate them, fall back to iterating
+`Face.Vertices` and reading `Vertex.GetPointData(ref point)` (`[in,out]`: pass an allocated `double[3]`; meters) to
 build the AABB from boundary points. If the object **isn't actually a `Face`** (e.g. a
 surface body or edge picked up from a user `SelectSet`), `GetRange`/`GetExactRange` throw
 `DISP_E_UNKNOWNNAME (0x80020006)` and `.Vertices` is absent — so guard the read and skip

@@ -106,7 +106,7 @@ static Array TypedArray(string interopTypeFullName, params object[] items)
 `SolidEdgeGeometry`. Code written for one does not compile against the other.
 
 This failure recurs because `object[]` is the natural thing to write. It has bitten
-`CopySurfaces.Add`, the extrusion calls and `Sketches.CreateSectionSketches`. **Whenever the
+`CopySurfaces.Add`, the extrusion calls and `Sketchs.CreateSectionSketches` (reached as `doc.Sketches`; the type is spelled `Sketchs`). **Whenever the
 inventory says `SAFEARRAY(IDispatch)*`, reach for the typed array before running anything.**
 
 ## Omitting optional parameters in the middle of a list

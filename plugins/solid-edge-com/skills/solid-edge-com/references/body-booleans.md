@@ -121,7 +121,7 @@ A machinability check that ignores this flags every external rounded corner: the
   `Profile.Convert3DCoordinate`), `Model.ExtrudedCutouts.AddFiniteMulti(1, Profile[], 3 /*igSymmetric*/, height)`
   → `Status = igFeatureOK` and the body loses exactly the cove: (1 − π/4)·r²·L (R0.302 × 23.66 mm: 0.455 measured,
   0.463 theory). The box is the fillet face's EXACT range (`GetExactRange`; `GetRange` is loose), FLUSH on the
-  faces that stay, and 1 mm past the piece on the divisa side. Flush contact (box face coplanar with the floor that
+  faces that stay, and 1 mm past the piece on the split-line (divisa) side. Flush contact (box face coplanar with the floor that
   stays, edge on the tangent line) did NOT fail. Traps measured on the way:
   - the same cutout on the END of an inner torus (rim fillet going round a recess corner) throws
     **RPC_E_SERVERFAULT (0x80010105) although the feature IS applied** (body −0.0067 mm³, still 1 body): judge by the
@@ -163,7 +163,7 @@ A machinability check that ignores this flags every external rounded corner: the
   electrode radii with r ≤ GAP + 0.005 (4× R0.1 cylinders, 6× R0.101 cylinders, 4× R0.101 tori).
   `Model.DeleteBlends.Add(face)` (one IDispatch, dump signature) **works in ordered**: 12 of 14 removed in 2 passes
   (R0.1: +0.002 mm³ each = sharp edge restored; a torus deletes its whole tangent chain, so the chained cylinders are
-  gone on the next read). The T2 E_FAIL was in SYNCHRONOUS. Two R0.101 cylinders (short, between a torus and a wall)
+  gone on the next read). The E_FAIL of the `DeleteFaces`/`DeleteBlends` bullet above was in SYNCHRONOUS. Two R0.101 cylinders (short, between a torus and a wall)
   refuse both `DeleteBlends.Add` and `DeleteFaces.Add` (igFeatureFailed) in every pass. After the removals the whole
   set (165 faces) still fails at 0.10 mm, and so does the set WITHOUT the 24 faces within 1 mm of the 2 leftovers
   (141 faces): the erased radii are not the only blocker.

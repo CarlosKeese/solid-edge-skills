@@ -1,6 +1,6 @@
 # Mesh and reverse engineering (what SE gives you, and what you have to build)
 
-Measured on SE 2026 (v226.00.08.04) against a real imported mesh body, 2026-09-18.
+Measured on SE 2026 (build 226.00.08.004) against a real imported mesh body, 2026-09-18.
 Everything here was confirmed live or read from the typelib dump — nothing is from memory.
 
 ## The asymmetry that decides the whole design
@@ -37,9 +37,9 @@ Body.GetFacetData(Tolerance: Double, [out] FacetCount: Int32, [out] Points: Arra
   three-argument form if the optional outs fail, and **report which route ran**: silently
   losing `FaceIDs` would look like the segmentation code failing later.
 - `Points` is a **triangle soup**: 3 vertices × 3 doubles per facet, no index buffer, vertices
-  repeated per triangle. Measured: 4.168 facets → 37.512 doubles = 12.504 points, exactly 3×.
+  repeated per triangle. Measured: 4 168 facets → 37 512 doubles = 12 504 points, exactly 3×.
 - **Metres**, like the rest of the geometry API. Convert once at the boundary.
-- All `[out]`s need `ParameterModifier` by-ref marking, as everywhere else in late binding.
+- Through `Type.InvokeMember`, all `[out]`s need `ParameterModifier` by-ref marking. (`dynamic` normally needs none, per the SKILL.md golden rule, but here it fails on the typed SAFEARRAY outs: see below.)
 
 **Confirmed live 2026-10-27 (SE 2026, B-rep part with 20 faces, Mold Calculator `LeitorSolidEdge`):**
 - With `dynamic` and `out object` for the outputs, `GetFacetData` fails with "Could not convert
@@ -79,7 +79,7 @@ writing any 2D primitive recognition. That makes it worth getting right.
 **It failed with `DISP_E_TYPEMISMATCH` because of the caller, not the mesh.** `psaObjects` is
 `SAFEARRAY(IDispatch)` and the first attempt passed `object[]`, which marshals as
 `SAFEARRAY(VARIANT)`. This is the **same trap already documented for `CopySurfaces.Add` and the
-extrusion calls** — it recurs because `object[]` is the natural thing to write. Use a typed
+extrusion calls** (`com-rules.md`, `surfaces-and-booleans.md`) — it recurs because `object[]` is the natural thing to write. Use a typed
 array (`new SolidEdgeGeometry.Body[] { … }`, `new SolidEdgePart.Sketch[0]` for the out).
 
 The lesson beyond the fix: **a marshaling error is not an answer about the geometry.** The call
@@ -101,7 +101,7 @@ that is neither a plane nor a cylinder as a whole must therefore be peeled — g
 out of it, then fit what remains.
 
 **2. A curved surface FITS inside a planarity tolerance, in pieces.** A sphere measured at
-0,05 mm decomposes into hundreds of "planes", and a report that just sums planar area will
+0.05 mm decomposes into hundreds of "planes", and a report that just sums planar area will
 call it prismatic. Detect the mosaic (many small patches carrying most of the "planar" area)
 and **suspend the verdict** rather than printing the warning next to a confident conclusion —
 the reader keeps the second sentence. Say which knob to turn (`distanciaPlanoMm`) and what
