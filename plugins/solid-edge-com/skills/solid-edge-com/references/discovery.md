@@ -120,7 +120,7 @@ property). It no longer does:
   the object you assumed. 2026-11-09: three rounds of "several `Holes2d` + `Holes.AddFinite`" cut
   one hole; the recorder on a 3-hole Hole made by hand showed it lands in `UserDefinedPatterns`
   (not `Holes`) with ONE `ProfileSet` of 3 profiles — which led straight to the
-  `AddByProfiles` recipe (`modeling-recipes.md`). The collection a feature lands in, and the
+  `AddByProfiles` recipe (`holes-and-threads.md`). The collection a feature lands in, and the
   `Profiles.Count` of its new `ProfileSet`, are the two lines to read first.
 - **Live probe from OUTSIDE SE, no rebuild/deploy (2026-09-21 — how the Attach/GetFaces/paint
   fixes were found in minutes instead of deploy rounds).** Windows PowerShell **5.1**

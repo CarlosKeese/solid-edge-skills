@@ -86,7 +86,7 @@ The field note said the flag **reads backwards**: face-to-face CONTACT (outward 
 opposed) = `true`; FLUSH (coplanar, same direction) = `false`; and that with the
 "intuitive" value the solver flipped a plate and a guide pillar 180°.
 
-`api-signatures.md` still carries an older, contradictory line
+`geometry-and-topology.md` ("Positioning a part by mates") still carries an older, contradictory line
 (`NormalsAligned True=Align / False=Mate`). **Those two cannot both be right.**
 
 The 2026-10-17 re-test **could not settle it**: the two faces used were *perpendicular*

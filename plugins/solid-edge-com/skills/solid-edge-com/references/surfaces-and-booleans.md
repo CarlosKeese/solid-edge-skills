@@ -1,0 +1,174 @@
+# Surfaces and booleans — real call signatures
+
+Construction collections (copy, offset, inter-part), surface features, what the live `Model` exposes for surface→solid and booleans, stale-PIA traps (SE 2023, from the dump). API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi-body, links), `surfaces-and-booleans.md`, `geometry-and-topology.md`.
+
+## Contents
+- Modeling the electrode
+- Surface construction features intra-part
+- What the live Model exposes: attach, unite, booleans
+- Stale PIA vs live methods
+- Patching an open boundary; typed arrays of mixed surfaces
+
+## Modeling the electrode — real call signatures (SE 2023, from the dump)
+
+The surface-copy / offset operations are **collection properties on
+`PartDocument.Constructions`**, not direct methods — that's why introspection shows
+them with `cParams=0`. You call `.Add(...)` on the returned collection; the **last
+arg is the `[out]` result object**:
+
+| Step | Call |
+|---|---|
+| Copy burn faces (associative) | `Constructions.CopySurfaces.Add(NumberOfFaces, FaceArray, InternalBoundary, ExternalBoundary, out CopySurface)` |
+| Spark-gap offset (electrode SHRINKS → inward side / negative sense) | `Constructions.OffsetSurfaces.Add(Side, offsetDistance, FaceSet, Boundary, out OffsetSurface)` |
+| In-context associative link | `InterpartConstructions.Add(AsmSource, out X)` / `Add2(PartTarget, AsmSource, out X)` |
+| Bring a whole part, **keeping colors** | `CopyConstructions.Add(FileName, X/Y/ZScale, MirrorPlane, FamilyOfPartsMember, CoordinateSystem, IncludeDesignBody, …, CopyColors, out CopyConstruction)` — set `CopyColors=true` so face Ra colors survive |
+| Linked Part Copy as DESIGN body (ordered) | `Models.AddCopiedPart(FileName, …)` → `Models.Item(1).CopiedParts.Item(1)`; `LinkMaterial = true`. **No color option** (typelib nor IDispatch: `CopyColors`/`LinkColors`… → `DISP_E_UNKNOWNNAME`), although the UI dialog has "Copy colors". Geometry follows the source file; **colors never do** — not even `CopyConstruction` with `CopyColors` re-copies a changed color (measured 2026-10-27, `tools/PartCopyProbe --cores`). `Face.ID` of the copy = source `Face.ID`, stable across updates → paint by ID from a temporary `CopyConstructions.Add(…, CopyColors=true)`, then delete it (`ProcessDrawingBuilder.CopySourceColors`). `Models.AddByConstruction(cc)` turns a construction into the design body but **drops the colors** |
+
+> ⚠️ **These inter-part signatures exist in the typelib but do NOT work via COM** — see
+> "Inter-Part Copy via COM is effectively blocked" in `api-signatures.md`. They're documented here for reference;
+> in practice, model on the part itself (`modeling-recipes.md`) or have the human do the associative copy.
+
+## Surface construction features intra-part
+
+**Surface construction features DO work *intra-part* (SE 2023, confirmed Logs 57/58).** The
+inter-part block is only about copying *another* part's faces. Within a **single part** (e.g.
+after a human copies the burn faces into the electrode part), the `Constructions` surface
+collections work — real signatures from the dump (last `[opt]` args omitted-OK):
+
+| Op | Call |
+|---|---|
+| Copy this part's own faces → a surface | `Constructions.CopySurfaces.Add(NumberOfFaces, FaceArray SAFEARRAY(IDispatch), [opt]InternalBoundary, [opt]ExternalBoundary) → CopySurface` |
+| Stitch surfaces into a (closed→solid) body | `Constructions.StitchSurfaces.Add(NumberOfSurfaces, SurfaceArray SAFEARRAY(IDispatch), [opt]Heal, [opt]Tolerance) → StitchSurface` (also `AddByMultiple`) |
+| Offset a surface (spark gap) | `Constructions.OffsetSurfaces.Add(Side FeaturePropertyConstants, offsetDistance double, FaceSet IDispatch, [opt]Boundary) → OffsetSurface` |
+| Thicken a surface into a solid | `Models.AddThickenFeature(…)` |
+
+**⚠️ Reflection-of-interop LIES about what the live Model exposes — the live SPY/DIAG is the
+truth (hard-won, 2026-07-15).** An earlier version of this skill claimed "`ExtendSurfaces,
+IntersectSurfaces, TrimSurfaces` live on the Model" — because reflecting `Interop.SolidEdge`
+finds those interop **types**. **But the live `partDoc.Models.Item(1)` IDispatch does NOT expose
+them** — `model.ExtendSurfaces` throws `'System.__ComObject' does not contain a definition for
+'ExtendSurfaces'`, and a live DIAG dump of the Model's real 163 members has **no** ExtendSurfaces /
+IntersectSurfaces / TrimSurfaces. The interop assembly ships the *type* (some other object or a
+newer SE build uses it), but **that type being reflectable ≠ this Model instance implementing it.**
+Rule: **reflect the interop for signatures/enum values, but confirm the member EXISTS by dumping
+the live object** (`ComDiagnostics.LogMembers`/`DumpObject`) before you build on it.
+
+**…and check the typelib dump for WHICH object owns it before declaring it missing (2026-09-21).**
+`ExtendSurfaces` does exist live — on **`ConstructionModel`**, i.e. `partDoc.Constructions.Item(i)`
+(`python scripts/apiq.py members ConstructionModel`). `partDoc.Constructions.ExtendSurfaces`
+and `Model.ExtendSurfaces` both give `DISP_E_UNKNOWNNAME`; the old probe only looked at those two
+and concluded "doesn't exist". The collection is shared (every `Item(i)` lists the same features).
+But **`ExtendSurfaces.AddEx` in a SYNCHRONOUS part failed for every input** — types 1/2/3, 0,5/1/2 mm,
+8 rim edges or 1, edges from the `Body` or from the `StitchSurface` feature: `E_FAIL` (the first
+call of each process gives `E_NOINTERFACE` instead). `Add1(..., TargetSurface=face)` →
+`E_INVALIDARG`. Sync `Extend Surface` features made in the UI read back `Distance`/`Target` as
+`E_NOINTERFACE` (sync features have no parameters). Automating the extend is still open; the
+AutoEDM button only warns when the rim stops below the block.
+
+## What the live Model exposes: attach, unite, booleans
+
+**What the live SE-2023 Model (163 members) ACTUALLY exposes** for surface→solid / boolean
+(DIAG-confirmed, with the `.Add` signatures the probe read live):
+
+| Op | Real call |
+|---|---|
+| Thicken a surface's faces into a solid | `partDoc.Models.AddThickenFeature(Side FeaturePropertyConstants, offset double, nFaces int, Faces SAFEARRAY(IDispatch)) → Model` |
+| Boolean unite bodies (**Ordered-only in practice — see caveat**) | `Model.Unions.Add(nTargets, TargetArray SAFEARRAY(IDispatch), nTools, ToolsArray SAFEARRAY(IDispatch), SETargetDesignBodyOption, SETargetConstructionBodyOption)` (`igCreateSingleDesignBodyOnNonManifoldOption=2` in `SETargetDesignBodyOption`, `igCreateSingleConstructionGeneralBodyOnNonManifoldOption=1` in `SETargetConstructionBodyOption`; both enums also have a `0` = `igCreateMultipleDesignBodiesOnNonManifoldOption` / `igCreateMultipleConstructionBodiesOnNonManifoldOption` — safer default, doesn't fail the op on a non-manifold result). **`Unions` IS in the stale PIA** (unlike `FaceOffsets.AddEx`, below) — `(SolidEdgePart.Unions)model.Unions` compiles, and tlbimp generated its SAFEARRAY params as `ref Array` (not a plain array) — pass `ref targets, ref tools`. **Array element type is NOT one-size-fits-all — cast each side to what it actually IS, not to a generic `Body`:** a solid Model's target casts fine to `SolidEdgeGeometry.Body[]` (`model.Body`), but a **`CopySurface` tool does NOT implement `SolidEdgeGeometry.Body`** — casting it throws `E_NOINTERFACE` on IID `{09FCA073-DFBF-11D0-A275-080036C5ED02}` (confirmed live, 2026-07-17). A `CopySurface` is already a valid `IDispatch`; type its array element as `SolidEdgePart.CopySurface[]` instead (`new SolidEdgePart.CopySurface[] { (SolidEdgePart.CopySurface)surf }`) — `Unions.Add`'s `SAFEARRAY(IDispatch)` doesn't care that target/tool are different concrete interop types, it just needs each element to genuinely implement *some* real COM interface, not `object`. **CAVEAT (2026-07-20, 2 more real tests, correctly-typed target AND tool):** for a raw/un-stitched surface merging into a solid, `Unions.Add` reliably threw `E_FAIL` when the document was actually in SYNCHRONOUS mode — for that specific surface→solid "attach" use case, use `Model.Attach` or `Model.BooleanFeatures.Add` (next rows), NOT `Unions.Add`. `Unions.Add` may still be the right call for solid+solid merges (e.g. two design bodies) — not re-tested for that case. |
+| **Attach a surface directly onto a solid ("anexar"), SYNCHRONOUS, no tree feature created** | `Model.Attach(NumOfObjects: int, psaObjects: SAFEARRAY(IDispatch)*, bAdd: bool, fpcSide: FeaturePropertyConstants) -> void`. Confirmed live 2026-07-20 (AutoEDM). Returns `void` — no new feature registers anywhere; the only trace is the SOURCE `CopySurface`/`StitchSurface` migrating into `Model.Features` (previously only in `Constructions.CopySurfaces`). `fpcSide` is **required** (no `[opt]` in the dump) — try `igRight=2` then `igLeft=1`. **Pass the surface's BODY, not the feature (2026-09-21, 2 parts):** `new SolidEdgeGeometry.Body[] { body }` where `body = surf.Faces[1].Item(1).Body` (Copy/Stitch/SurfaceByBoundary features expose no `.Body`) — with `StitchSurface[]` it was `E_FAIL` on both sides, with the `Body[]` of the SAME surface it attached first try (fpcSide=2; 20→37 and 14→27 faces). The feature array (`CopySurface[]`) worked once in older logs and is kept as fallback. Pass the array by-ref (`ParameterModifier`). A rim lying EXACTLY on the block face (same Z) is enough — no need to penetrate. **Attach the surface the user prepared, not a copy of its faces:** a `CopySurface` of a `StitchSurface`'s faces lies on top of the original and `Attach` gives `E_FAIL`. **Must run in Sync mode** — same silent-no-op-outside-native-mode risk as `AddThickenFeature` if the doc is already Ordered from a previous step. |
+| Boolean unite, SYNCHRONOUS-capable alternative to `Unions` | `Model.BooleanFeatures.Add(NumberOfTools: int, Tools: VARIANT, Function: BooleanFeatureConstants, [opt]PlaneSide: VARIANT) -> BooleanFeature`. **With a construction SURFACE as tool it gave `E_NOINTERFACE` in EVERY AutoEDM run (2026-09-10 → 09-21)** — it is a body-vs-body boolean; for surface→solid use `Attach` with `Body[]`. No explicit Target param (implicit = the Model's own body). `Function=3` = `seBooleanUnite` (`1`=Intersect, `2`=Subtract, `4`=PlaneFront, `5`=PlaneBack — `python scripts/apiq.py enum BooleanFeatureConstants`). Less field-tested than `Attach` (found in the same 2026-07-20 probe run, not yet the primary path in AutoEDM). **Fetch the collection via `Type.InvokeMember("BooleanFeatures", BindingFlags.GetProperty, ...)`, not dynamic property access** — `model.BooleanFeatures` threw `E_NOINTERFACE` even though the collection genuinely exists live (PIA-version mismatch, see error table). |
+| Boolean subtract (also a hole workaround) | `Model.Subtracts.Add(nTargets, TargetArray, nTools, ToolsArray, DirectionArray SAFEARRAY(SESubtractDirection), targetOpt, constrOpt)` |
+| Boolean intersect | `Model.Intersects.Add(nTargets, TargetArray, nTools, ToolsArray, targetOpt, constrOpt)` |
+| Redefine/replace solid faces with a surface | `Model.RedefineFaces.Add(nFaces, [in,out] FacesArray, nEdges, [in,out] NonLaminarEdgesArray, [in,out] TangencyTypeArray, FaceMerge SurfaceByBoundaryPatchTopology, ReplaceFacesOnSolidBody bool) → RedefineFace` |
+| Also present on the Model | `ReplaceFaces, Thickens, TrimExtendCollection, FaceOffsets, BlankSurfaces, Threads, Holes, Rounds, Chamfers, Attach, Detach, BooleanFeatures` (no ExtendSurfaces/IntersectSurfaces) |
+
+## Stale PIA vs live methods
+
+**The stale PIA can have the COCLASS but be missing individual LIVE methods — check
+per-method, not just per-type** (found 2026-07-17: `SolidEdgePart.FaceOffsets` exists in
+this project's referenced `Interop.SolidEdge.dll` — a real, castable type — but that type
+only has the old 8-param `Add`; **`AddEx` (13-param, multi-face) is simply absent**, because
+the referenced interop was generated from an older SE SDK than what's installed. Casting to
+`(SolidEdgePart.FaceOffsets)x` compiles fine and `.Add(...)` works — it's only when you reach
+for `.AddEx` that you'd get a compile error "does not contain a definition." The fix is the
+same one used everywhere else in this skill for members the PIA doesn't know about: call it
+via `obj.GetType().InvokeMember("AddEx", BindingFlags.InvokeMethod, null, obj, args)` on the
+raw `object`/`__ComObject`, passing the typed SAFEARRAY as a **plain array element** in
+`args` (no `ref`, no `ParameterModifier` — those are only needed for true `[out]`/`[in,out]`
+params; a pure `[in]` SAFEARRAY(IDispatch) marshals fine as a normal arg through
+`IDispatch::Invoke`, same as `AddFiniteExtrudedProtrusion`'s profile array elsewhere in this
+skill).
+
+**Quick way to check whether a method exists in the referenced interop DLL before writing
+code that assumes it does** (avoids a build-time surprise or a wrongly-guessed `InvokeMember`
+call for something that was reachable directly all along):
+```powershell
+$asm = [System.Reflection.Assembly]::LoadFrom("path\to\Interop.SolidEdge.dll")
+$t = $asm.GetType("SolidEdgePart.FaceOffsets")
+$t.GetMethods() | Select-Object Name   # AddEx present? Add only?
+$t.GetMethod("Add").GetParameters() | % { "$($_.ParameterType) $($_.Name)" }  # ref Array or plain Array?
+```
+This also answers the "does this SAFEARRAY param need `ref`" question directly (tlbimp
+sometimes emits `ref Array` for params the IDL just calls `SAFEARRAY(...)*` with no
+`[out]`/`[in,out]` tag) — cheaper than guessing and hitting a runtime marshaling error.
+
+Stitch/offset/copy are on **`Constructions`** (also live-confirmed): `CopySurfaces.Add(nFaces,
+FaceArray, [opt]InternalBoundary, [opt]ExternalBoundary) → CopySurface`; `StitchSurfaces.Add(
+nSurfaces, SurfaceArray, [opt]Heal, [opt]Tolerance) → StitchSurface`; `OffsetSurfaces.Add(Side
+FeaturePropertyConstants, offset double, FaceSet **IDispatch (single object, not array)**,
+[opt]Boundary) → OffsetSurface`.
+
+## Patching an open boundary; typed arrays of mixed surfaces
+
+**Patch an open boundary loop ("Limite" / Surface Patch)** — `Constructions.SurfaceByBoundaries.Add(
+NumberOfEdges int, [in,out] EdgesArray SAFEARRAY(IDispatch), [opt]NumberOfExcludeEdges,
+[opt]ExcludeEdgesArray, [opt]Tangent) → SurfaceByBoundary` (dump of SE 2023,
+`_ISurfaceByBoundariesAuto`; `AddEx`/`Add3` add guide wires, FaceMerge, fill preference). One call
+per **closed** loop of edges — so the caller has to chain the laminar edges into loops first
+(`Edge.GetEndPoints([out] StartPoint, [out] EndPoint)`, two by-ref SAFEARRAY(double) in meters,
+same out-param trap as `GetRange`).
+
+> ⚠ **The static PIA disagrees with the typelib on this one — and the PIA is the wrong one.**
+> `Interop.SolidEdge` 219 imports it as `Add(int, out Array&, object, object, object)` — an
+> **`out`** array, which would NOT carry your edges into the call — while the live SE 2023 dump
+> marks the param `[in,out]`. Call it **late-bound via `InvokeMember` with a `ParameterModifier`
+> marking that arg by-ref** (works for `[in,out]` and `[out]` alike) instead of through the PIA.
+> A reminder that the interop package (219) is older than the SE build (223): where they differ,
+> the dump wins.
+
+**Surfaces of different kinds can't share one typed array.** `CopySurface`, `StitchSurface` and
+`SurfaceByBoundary` are unrelated interop interfaces (no common base), so a stitch of "the copied
+surface + its boundary patches" has **no** valid `SAFEARRAY(IDispatch)` element type. Workaround
+that keeps the array homogeneous: harvest every piece's **faces** (`x.Faces[igQueryAll]`) and
+build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch/unite that single surface.
+
+- **SAFEARRAY marshaling needs a TYPED-element array, not `object[]`.** `List<object>.ToArray()`
+  (→ `object[]`) marshals as `SAFEARRAY(VARIANT)` and the call fails with
+  **"não foi possível converter argumento N da chamada em Add"** (a binder error, not
+  DISP_E_TYPEMISMATCH). Build a typed array whose element type is the interop COM interface:
+  `SolidEdgeGeometry.Face[]` / `Edge[]` / `Body[]` (or `SolidEdgePart.Profile[]`). That marshals
+  as `SAFEARRAY(IDispatch)`. Cast element-by-element, but **tolerantly**: casting a live
+  `__ComObject` to the coclass can throw `E_NOINTERFACE (0x80004002)` when the object **isn't
+  actually that type** (e.g. a `SelectSet` item that's a body/edge, not a Face) — skip those and
+  log the count, don't let one bad element abort the array.
+- **The `ref`-array-reuse trap.** Reusing the SAME `System.Array` variable across two calls with
+  `ref` corrupts the second call (seen as **"converter argumento 0"** — the error even points at
+  the wrong arg). **Rebuild a fresh typed array for each call**, and pass `[in]` array params
+  **by value** (no `ref`) — only genuine `[in,out]`/`[out]` params need `ref`. (`AddThickenFeature`'s
+  `Faces` is `[in]`; `RedefineFaces` marks its arrays `[in,out]`.)
+- **A surface→solid pipeline with what actually exists:** create/verify a `CopySurface`
+  (`CopySurfaces.Add(typed Face[])`) → **`AddThickenFeature`** the burn faces toward the block
+  (overshoot INTO the block so they overlap) → **`Unions.Add(blockBody, thickenedBody)`**. The
+  earlier "ExtendSurfaces.Add1 → IntersectSurfaces.AddByAutoTrim → Unions" pipeline **does not
+  run** (first two calls don't exist on the live Model). `RedefineFaces`/`ReplaceFaces` (Replace
+  Face) is the alternative — but the surface must cover the solid's whole face cross-section.
+- **`AddThickenFeature` side is unknown up front** — the surface normal decides which way it
+  thickens; try both `Side` values and keep the one whose new body reaches toward the block
+  (measure the new body's max Z), deleting the wrong-way body. A thicken that fails mid-op can
+  **poison the proxy** (next `Holes.AddSync` → `E_FAIL`) — so isolate it (see the isolation rule at the end of `errors.md`).
+- Full `Constructions` set (SE 2023, 43 members) worth knowing: `BlueSurfs, BSplineSurfaces,
+  CopyConstructions, CopySurfaces, ExtrudedSurfaces, InterpartConstructions, LoftedSurfaces,
+  MidSurfaces, OffsetSurfaces, PartingSurfaces, RevolvedSurfaces, RuledSurfaces, StitchSurfaces,
+  SurfaceByBoundaries, SweptSurfaces, UnitedBodies, WrapSketchs`.
+- A user **`SelectSet`** of individual faces gives you the faces (enough for a footprint bbox and
+  for `CopySurfaces.Add`) — you no longer need the human to do "Surface→Copy" by hand; auto-create
+  the CopySurface from the selected faces with the typed `Face[]` array.

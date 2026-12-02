@@ -1,7 +1,7 @@
 # EDM electrode workflow (AutoEDM project)
 
 Specific to the electrode workflow. The general discovery method lives in SKILL.md;
-the call signatures in `references/api-signatures.md`.
+the call signatures in `references/surfaces-and-booleans.md`.
 
 **The EDM "close the burn surface and join it to the block" manual recipe (SE 2023 PT, decoded
 by SPY 2026-07-16).** The human's steps and the exact features they create (feature `Name` /
@@ -63,7 +63,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
      convention as extrude `ExtentSide`).
    - The tool array (`psaObjects`) must be a **typed** `SolidEdgePart.CopySurface[]` (or
      `StitchSurface[]` if you stitched first) — `object[]` marshals as `SAFEARRAY(VARIANT)` and
-     throws `DISP_E_TYPEMISMATCH` (the general SAFEARRAY-typing rule in `api-signatures.md`,
+     throws `DISP_E_TYPEMISMATCH` (the general SAFEARRAY-typing rule in `com-rules.md` and `surfaces-and-booleans.md`,
      confirmed again here).
    - **`Model.Attach` is SYNCHRONOUS-only** — same class of bug as `AddThickenFeature` (silent
      no-op outside its native mode) — if the document is already in Ordered mode (leftover from a
@@ -112,7 +112,7 @@ by SPY 2026-07-16).** The human's steps and the exact features they create (feat
 
 To find WHICH open edges bound each X,Y gap, count adjacent faces with **`Edge.GetFaces`** —
 `Edge` has no `Faces` property (the earlier note here said "not readable by late binding"; the
-real cause was calling a member that doesn't exist). Recipe in `api-signatures.md` (typed
+real cause was calling a member that doesn't exist). Recipe in `geometry-and-topology.md` (typed
 `Face[0]` out array, by-ref).
 
 **What actually unites (2026-09-21, two live parts):** (1) take the surface the human prepared —
@@ -120,7 +120,7 @@ the latest `StitchSurface` if there is one — never a `CopySurface` of its face
 with that surface's **`Body[]`** (`surf.Faces[1].Item(1).Body`), fpcSide=2; (3) don't re-stitch an
 existing stitch and don't delete it afterwards (it owns the human's `Extend Surface` features).
 Extending the rim up to the block by COM is still unsolved (`ExtendSurfaces.AddEx` = `E_FAIL` in
-sync; see `api-signatures.md`), so the human extends by hand and the button warns when the rim
+sync; see `surfaces-and-booleans.md`), so the human extends by hand and the button warns when the rim
 stops below the block.
 
 **✅ SOLVED without in-place (measured 2026-10-19, SE 2023 v223).** In the electrode part:

@@ -148,7 +148,7 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
   counter-clockwise so hole cuts "just work" and hide the rule; a triangle drawn the other
   way removed 17 700 mm³ instead of 1 060. Measure the loop's signed area in sketch
   coordinates and reverse if negative.
-  → `references/modeling-recipes.md`
+  → `references/modeling-recipes.md`; profile orientation: `references/mesh-reverse.md`
 
 **The user's undo history**
 - **A throwaway sketch wipes the user's Ctrl+Z.** `ProfileSet.Delete()` of a sketch no feature
@@ -230,8 +230,11 @@ Read only the file you need; each is self-contained.
 | A specific HRESULT, binder error, or "it succeeded but nothing happened" | `references/errors.md` |
 | Variables and dimensions: driving a sketch/extrusion/cut from the variable table, linking new dimensions, a plate fully parametric in ordered mode, editing and saving parts through an assembly or subassembly; learning a company standard from its template assembly (links, poses, faces) and placing its library parts | `references/variables.md` |
 | Setting up discovery, the typelib dumper, the SPY, the action recorder | `references/discovery.md` |
-| A confirmed call signature, enum value, geometry-type enums, face color, face traversal, bbox, occurrence transform, profile plane frame, in-place editing, surface collections, cutouts, ordered-tree groups, feature↔body face IDs, document properties, ribbon GuiVersion cache | `references/api-signatures.md` |
-| Building geometry: sketch+extrude, cylinders, holes, threaded holes, annular grooves and revolved cuts, sync vs ordered | `references/modeling-recipes.md` |
+| Confirmed facts: connecting, face color, face traversal, occurrence transform, in-place editing, SAFEARRAY marshaling; ordered-tree groups, rounds/chamfers, saved-view thumbnail, assembly links without SE, physical properties, scale body, multi-body, **undo and preview**, foreign import, ribbon GuiVersion cache | `references/api-signatures.md` |
+| Surface collections (copy, offset, inter-part), surface features, attach/unite/boolean signatures on the live `Model`, stale-PIA traps | `references/surfaces-and-booleans.md` |
+| Reading geometry: `Model.Holes` adders, the two geometry enums, `Face`/`Edge` geometry and IDs, face style, profile plane frame, cutouts, revolve axis, bounding boxes, derived curves, positioning by mates | `references/geometry-and-topology.md` |
+| Building geometry: sketch+extrude, cylinders, sync vs ordered, sketches and their cleanup, revolved cuts, plate blank + laser DXF | `references/modeling-recipes.md` |
+| Holes, hole groups, threaded holes / physical threads · annular grooves (O-ring, snap ring, reliefs) · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/annular-grooves.md` · `references/body-booleans.md` |
 | Placing parts, ground/contact/flush/axial relations, and why relations say "solved" and govern nothing; articulated joints (`FixedRotate`); animating poses and recording a movie (WMV) of the assembly; the native Animation (Motion/DDM) environment by API; reordering occurrences in the PathFinder (`ReorderOccurrence` flag is inverted) | `references/assembly-relations.md` |
 | Draft sheets and sections (a new draft has **6** sheets, not 1), drawing views in any orientation, dimensions from code (attach to `.Reference`, born-wrong flips, keypoint placement), tolerances, GD&T frames and datums, balloons, title block, PDF export, file properties, events and the message pump | `references/draft-properties-events.md` |
 | Putting a button inside SE: add-in registration, the two interfaces people confuse, ribbon XML, RT_BITMAP icons, HKCU registration, deploy folder, .NET 10 comhost, modeless dialogs, picking a face or edge | `references/addin-ribbon.md` |

@@ -1,5 +1,23 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.4 — the two big references split by topic
+
+`modeling-recipes.md` (66 KB) and `api-signatures.md` (63 KB) cost ~17 k tokens each to load whole while a task
+usually needs one section. Split by script, content moved byte for byte (only titles, scope lines, Contents lists and
+a few `##` headings added), each file 15–27 KB:
+
+- `modeling-recipes.md` — sketch + extrude, positioned part, sync vs ordered, sketches, revolved corrections, plate
+  blank + laser DXF; `holes-and-threads.md`; `annular-grooves.md`; `body-booleans.md` (block − cavity).
+- `api-signatures.md` — confirmed facts and the short dated sections (groups, rounds, thumbnail, links without SE,
+  physical properties, scale body, multi-body, undo, foreign import); `surfaces-and-booleans.md` (construction
+  collections, the live `Model`, stale PIA — was the first half of "Modeling the electrode");
+  `geometry-and-topology.md` (hole adders, the two geometry enums, Face/Edge, bounding boxes, curves, mates — the
+  second half).
+
+"above"/"below" references that now cross files name the file; pointers in other references and the SKILL.md routing
+table follow the moves. Also CORRECTED: SKILL.md sent the closed-profile orientation rule (the 17 700 mm³ triangle) to
+`modeling-recipes.md`; the measurement is in `mesh-reverse.md`.
+
 ## 2026.12.3 — api.json in ~/.solid-edge-com (outside AppData)
 
 Found on the author's SE 2026 machine (AutoEDM commit 42763c8): the Microsoft Store Python and pwsh see a
