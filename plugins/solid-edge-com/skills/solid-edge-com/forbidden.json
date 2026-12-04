@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "about": "Code patterns this skill's references prove harmful, in a form a checker can match. Each pattern is a .NET regex matched line by line against C# with comments and string contents removed ('strings': true keeps the strings, for rules about a ProgID or a registry path);'unless' (optional) clears a match on the same line. 'gate' limits every rule to files whose text, or whose nearest .csproj, matches it. A line whose comment carries 'se-allow: <id>' (or the line above it) is exempt. Add a rule only with evidence in a reference; keep false positives rare: a warning nobody trusts is noise.",
+  "gate": "(?i)SolidEdge",
+  "rules": [
+    {
+      "id": "activator-hidden-instance",
+      "severity": "warning",
+      "strings": true,
+      "pattern": "GetTypeFromProgID\\s*\\(\\s*@?\"SolidEdge\\.Application\"",
+      "why": "Activator.CreateInstance(ProgID) does not attach: it starts a second, INVISIBLE SE instance and everything then runs where the user cannot see. Attach with GetActiveObject; start SE only on purpose, make it Visible, and compare the Edge PIDs before and after.",
+      "evidence": "references/connecting.md § Activator.CreateInstance(ProgID) does NOT attach",
+      "se": "2023"
+    },
+    {
+      "id": "variable-formula-read",
+      "severity": "warning",
+      "pattern": "\\.(Try)?Parse\\s*\\([^;]*\\.Formula\\b",
+      "why": "Read a variable's Value, never parse its Formula for the number: the Formula of a constant reads back EMPTY.",
+      "evidence": "references/variables.md § Traps, each one measured",
+      "se": "2023"
+    },
+    {
+      "id": "modelingmode-set",
+      "severity": "warning",
+      "pattern": "\\.ModelingMode\\s*=(?!=)",
+      "why": "Switching ModelingMode on the user's document creates orphan sketches the user cannot delete and kills every face proxy read before the switch. Declare the environment and refuse instead; switching is fine only on a document your code just created, or when the user asked for it in that click.",
+      "evidence": "SKILL.md § Environment discipline",
+      "se": "2023"
+    },
+    {
+      "id": "undo-transaction",
+      "severity": "error",
+      "pattern": "\\.\\s*BeginUndoTransaction\\s*\\(",
+      "why": "Undo transactions wipe the user's Ctrl+Z history (UndoTransactionCount() reads 0). Cancel with PartDocument.Undo(n), n measured as the change in UndoTransactionCount().",
+      "evidence": "SKILL.md § The user's undo history; references/errors.md § Ctrl+Z does nothing after a command",
+      "se": "2023"
+    },
+    {
+      "id": "enum-unsigned",
+      "severity": "warning",
+      "pattern": "Convert\\.ToUInt(32|64)\\s*\\(",
+      "why": "SE enum values can be negative as int32 (igCylinder), so an unsigned conversion throws or never matches. Compare through Convert.ToInt64.",
+      "evidence": "references/com-rules.md § Enum comparisons have no single integer type",
+      "se": "2023"
+    },
+    {
+      "id": "face-type-shape",
+      "severity": "warning",
+      "pattern": "(?i)\\b(face|edge)\\w*\\s*\\.\\s*Type\\b\\s*[!=]=\\s*[\\w.()]*\\big(Cylinder|Plane|Cone|Sphere|Torus|Line|Circle|Ellipse|BSplineSurface|BSplineCurve)\\b",
+      "why": ".Type on a Face/Edge is TOPOLOGY (always igFace/igEdge), never shape: compare Face.Geometry.Type instead.",
+      "evidence": "SKILL.md § Silent wrong results; references/geometry-and-topology.md",
+      "se": "2023"
+    },
+    {
+      "id": "item-index-zero",
+      "severity": "error",
+      "pattern": "\\.Item\\s*\\(\\s*(0|-1)\\s*\\)",
+      "why": "SE collections are 1-based, and a bad index can crash SE itself (Properties.Item(0): NULL dereference in FWKAUTO.DLL, RPC_E_SERVERFAULT + Edge.exe APPCRASH). Loop 1..Count and match Name.",
+      "evidence": "SKILL.md § Names are not always in English; references/localization.md",
+      "se": "2023"
+    },
+    {
+      "id": "occurrence-document-save",
+      "severity": "error",
+      "pattern": "OccurrenceDocument\\b[^;]*\\.Save\\s*\\(\\s*\\)",
+      "why": "Occurrence.OccurrenceDocument is ReadOnly: Save() raises a MODAL box that blocks the call (forever on a locked session). Save through AssemblyDocument.Save() or Documents.Open(path), with Application.DisplayAlerts = false around automation.",
+      "evidence": "references/errors.md § error table: \"A COM call never returns; SE shows 'Não é possível salvar o arquivo'\"",
+      "se": "2023"
+    },
+    {
+      "id": "addins-hklm",
+      "severity": "error",
+      "strings": true,
+      "pattern": "(LocalMachine|HKEY_LOCAL_MACHINE|HKLM)[^;]*AddIns",
+      "why": "The Solid Edge AddIns key exists only in HKCU, never HKLM: add-ins are per-user and register without elevation.",
+      "evidence": "references/addin-ribbon.md § registration (\"The AddIns key exists only in HKCU\")",
+      "se": "2023"
+    },
+    {
+      "id": "holes-addsync-stale-doc",
+      "severity": "warning",
+      "pattern": "(?i)holes\\w*\\s*\\.\\s*AddSync\\s*\\(",
+      "why": "Holes.AddSync's regen permanently disconnects the part document proxy: the next call through any cached reference to that document fails with RPC_E_DISCONNECTED, even when the hole succeeded. Re-acquire the document from app.ActiveDocument for each hole and each later operation.",
+      "evidence": "references/errors.md § error table: RPC_E_DISCONNECTED after Holes.AddSync",
+      "se": "2023"
+    },
+    {
+      "id": "ungroup-destructive",
+      "severity": "warning",
+      "pattern": "\\.Ungroup\\s*\\(",
+      "why": "Ungroup() is destructive: never call it from a read-only tool or as a probe.",
+      "evidence": "references/api-signatures.md (ordered-tree groups)",
+      "se": "2023"
+    }
+  ]
+}

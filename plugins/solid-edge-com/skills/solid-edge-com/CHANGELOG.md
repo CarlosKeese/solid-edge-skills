@@ -1,5 +1,16 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.6 — forbidden.json: the harmful calls, machine-readable
+
+- NEW `forbidden.json` (skill root): 11 rules a checker can match line by line in C# (comments and string contents removed;
+  `strings: true` keeps the strings for the ProgID/registry rules), each with
+  regex, severity, why, evidence (reference § section) and SE version; `gate` limits them to files or projects that
+  mention SolidEdge; `se-allow: <id>` in a comment exempts a line. First consumer: `trilha check` (Trilha), also run
+  by its post-edit hook on the edited lines. Rules: hidden instance via ProgID, Formula read, ModelingMode set, undo
+  transactions, unsigned enum conversion, Face.Type vs shape, Item(0/-1), OccurrenceDocument.Save(), AddIns in HKLM,
+  Holes.AddSync with a cached document, Ungroup().
+- `SKILL.md` § Reporting findings back: a new "never call X" finding also gets a rule there.
+
 ## 2026.12.5 — line-by-line review of the references and the code
 
 Every reference re-read (4 reviewers, each finding checked against the text and the typelib before applying;
