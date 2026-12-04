@@ -1,5 +1,14 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.7 — forbidden.json rules carry their own tests
+
+- Every rule in `forbidden.json` now has one-line `examples.bad` (must match) and `examples.good` (must not): 35 in
+  all, the good ones taken from the false positives met while calibrating on AutoEDM (a record's own `f.Type`, an
+  interface declaration, `Item(0)` inside a string, a legitimate read of `Formula`). `trilha check
+  --testar-catalogo <file>` runs them; a rule without a `bad` example fails. `schema` stays 1 and is now the format
+  contract: a checker that meets another number refuses the catalog instead of misreading it.
+- `SKILL.md` § Reporting findings back: a new rule comes with its examples and the test.
+
 ## 2026.12.6 — forbidden.json: the harmful calls, machine-readable
 
 - NEW `forbidden.json` (skill root): 11 rules a checker can match line by line in C# (comments and string contents removed;

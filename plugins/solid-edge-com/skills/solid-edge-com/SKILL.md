@@ -293,8 +293,9 @@ steps 1, 5 and 6 still apply — they are about not corrupting the user's work.)
 
 When a run confirms or refutes something, record it in the matching reference file with
 the date and how it was confirmed. When the finding is a call that code must not make and a
-regex can spot it, also add a rule to `forbidden.json` (pattern, why, evidence, SE version):
-checkers such as `trilha check` read it from the installed plugin. Three habits keep these files trustworthy:
+regex can spot it, also add a rule to `forbidden.json` (pattern, why, evidence, SE version, and
+one-line `bad`/`good` examples; `trilha check --testar-catalogo <file>` proves the rule catches the
+bad and spares the good): checkers such as `trilha check` read it from the installed plugin. Three habits keep these files trustworthy:
 
 - **State which source confirmed a fact**, because they disagree. Static metadata and
   reflection are cross-checks; the live object wins.
