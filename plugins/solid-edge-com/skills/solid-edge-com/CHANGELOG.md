@@ -1,5 +1,11 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.8 — hole Ø pulled out, tight dims, bend table anchor
+
+- `references/draft-properties-events.md` § Placement: Ø out of the part = `AddRadialDiameter` + `SetKeyPoint(3)`;
+  `Leader` (horizontal text with shoulder) is read-only on a diameter; tight-dim text outside; bend table
+  `AnchorPoint = 1` for a top-right origin. Measured on AutoEDM's sheet-metal drawing (BASE, 2026-12-07).
+
 ## 2026.12.7 — forbidden.json rules carry their own tests
 
 - Every rule in `forbidden.json` now has one-line `examples.bad` (must match) and `examples.good` (must not): 35 in

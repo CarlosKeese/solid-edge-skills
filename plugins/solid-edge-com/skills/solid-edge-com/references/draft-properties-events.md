@@ -169,6 +169,18 @@ the dimension is created, attached to something, and shows a wrong number.
   = knee leg; `TrackDistance` = vertical leg, sign depends on the picked line — verify by k4.
   The text side flips with `BreakPosition`: on a leader going UP, 3 puts the text right of
   the knee and 1 puts it left (measured 2026-10-20; the leader going down already falls left with 3).
+- Hole Ø pulled out of the part (SE 2023, 2026-12-07): use `AddRadialDiameter` (DimensionType 4), not
+  `AddCircularDiameter` (5, the line across the circle, whose key points do not move the text). Then
+  `TerminatorPosition = false`, `BreakPosition = 3`, `SetKeyPoint(3, x, y, 0)` → text at (x, y), leader from the
+  circle; SE recomputes `TrackDistance` (= leader ANGLE, rad) and `BreakDistance` (= leader length). The
+  horizontal-text-with-shoulder look a human gets by dragging is `Leader = True` (5 key points instead of 4) —
+  **`Leader` is read-only on a diameter**: the setter throws "Erro ao chamar Leader" in every order tried
+  (after BreakPosition, TerminatorPosition, TrackAngle, BreakDistance, SetKeyPoint); `OffsetLeader` and `Jogged`
+  too. By API the text stays parallel to the leader (ISO-valid).
+- Tight linear dim (text does not fit between the extension lines): `TerminatorPosition = true`,
+  `BreakPosition = 3` (text left; 1 = right), `BreakDistance = 0.0045` — copied from a human's fix.
+- Bend table position: `DraftBendTable.AnchorPoint = 1` (TableAnchorPoint igUpperRight) then `SetOrigin(x, y)` =
+  the table's top-RIGHT corner (default 0 = upper left); there is no GetOrigin.
 - A radius label's text always runs to the RIGHT of the knee, whatever `BreakPosition` or
   `TerminatorPosition` says — to get it out of the way, move the knee (lower), not the side.
 - Angle: `SetKeyPoint(6, x, y)` moves the text and the arc follows.
