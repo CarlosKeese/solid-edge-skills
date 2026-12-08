@@ -1,5 +1,14 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.9 — turned-part drawings: section view, leader text, datums, balloon text
+
+- `references/draft-properties-events.md` new § *Turned-part drawings*: section view from an end view
+  (`CuttingPlanes.Add` → profile line → `ViewSide` → `CreateView`), caption position, `TextOrientation = 1` after
+  `SetKeyPoint(3)`, `MeasurementAxisEx = 3`, the angle-combination search for nearly parallel lines, datum leaders
+  attached at the extension-line point, `CenterMarks.AddByCenter`, click pairs for parallel-line distances.
+  Balloons: the `Add` point is ignored and `Move` does nothing; `SetVertex(1, …)` moves the text. Measured on
+  AutoEDM's turned drawing (14862.100, 2026-12-08).
+
 ## 2026.12.8 — hole Ø pulled out, tight dims, bend table anchor
 
 - `references/draft-properties-events.md` § Placement: Ø out of the part = `AddRadialDiameter` + `SetKeyPoint(3)`;

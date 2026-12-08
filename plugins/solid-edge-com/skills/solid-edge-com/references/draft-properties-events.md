@@ -14,6 +14,7 @@ Measured against **SE 2026 build 226.00.08.004 x64**, pt-BR install, 2026-10-17.
 - Plate drawings: default dimension placement (`TrackDistance`, PDF of a saved draft, title block)
 - Sheet-metal and welded-assembly drawings (flat pattern, bend tables, weld symbols, assembly drawings, PDF)
 - Plastic plates with partial-depth grooves: CNC DXF and part drawings
+- Turned-part drawings: section view, leader text, datums on extension lines, balloon text position
 
 # Draft: a new document has SIX sheets, not one
 
@@ -188,6 +189,8 @@ the dimension is created, attached to something, and shows a wrong number.
 - Balloon with leader: `Balloons.Add(textX, textY, 0)` → `Leader/Callout=1/BalloonType=0`
   → `BalloonText` (property text, `\r` between lines) → **`SetTerminator(ref, x,y,0,false)`
   last**. `AddByTerminator` or terminator-first loses the leader (only 1 key point).
+  The `Add` point is then IGNORED (the text lands next to the terminator, over the view); `Balloon.Move` does
+  nothing — move the text with `SetVertex(1, x, y, 0)` afterwards (see *Turned-part drawings*).
 - Custom iso: `SetViewOrientation` works on iso views too; the "lying" turned-part iso is
   view = (v + up − axis), localX = −(v + axis) in the side-view frame.
 - Background `TextBox.Text = ...` resets `VerticalAlignment`/`Justification` (template had
@@ -546,3 +549,42 @@ was checked against the 3D range and every dimension against the model.
   `Documents.Open(path).Save()` on the same file works.
 - PanFlight Part custom property "Espessura do Material" is linked: writing it → `E_ACCESSDENIED`.
 - A draft script without `DisplayAlerts = false` hung > 10 min after `SaveAs` + PDF, on the draft `Close`.
+
+# Turned-part drawings: section view, leader text, datums on extension lines (SE 2023 v223, 2026-12-08)
+
+Measured on AutoEDM's turned/turning-centre drawing (14862.100), against a layout the user fixed by hand.
+
+**Section view (A-A) from an end view**
+- `endView.CuttingPlanes.Add()` → `.Profile.Lines2d.AddBy2Points(x1, y1, x2, y2)` in SHEET coordinates (the line
+  through the view centre) → `.ViewSide = 2` → `.CreateView(0)` → `.Update()`; then place the new view with
+  `SetOrigin`/`Move`. `DrawingView.Annotation` of the section returns its `CuttingPlane`.
+- `DrawingView.SetCaptionPosition(x, y)` / `GetCaptionPosition` move the "SECTION A-A" caption.
+- `ModelToView` works on the section view like on any other: map model points to it the same way.
+
+**Leader text and measurement axis**
+- `Dimension.Style.TextOrientation = 1` (horizontal) gives level text with a shoulder even on a slanted radial
+  leader; `3` = parallel. `Dimension.Style` belongs to that dimension, the others are untouched.
+- Order matters: set it AFTER `SetKeyPoint(3, knee)`. Before it, a leader pulled to the LEFT puts the text on the
+  inside (over the part).
+- `AddDistanceBetweenObjects` between two hole centres measures ALIGNED (18,028 for 15 × 10);
+  `MeasurementAxisEx = 3` (explicit) measures horizontal/vertical, `MeasurementAxisDirection` picks which.
+- Distance between two parallel lines picked by points is position-sensitive: the same view 5 mm to the side
+  measured 44,8 instead of 6. Try several click pairs (midpoint + foot, ends, 1/4 and 3/4 along the line) and keep
+  the first whose value matches the model.
+
+**Angle between nearly parallel lines** (internal 2,5° cone, vertex ~180 mm away)
+- Of the 8 combinations (line order × `MeasureLineDirection` × `AngleClockwise`) only one gives the right value
+  WITH the arc next to the view; the others put the arc past the vertex, off the sheet. Search them: keep the
+  one whose value matches and whose key points 4/5 are near the view, then solve `TrackDistance` linearly from two
+  samples of key point 4's y. `SetKeyPoint(6, x, y)` then moves the text.
+
+**Datum symbols and frames attached to a dimension**
+- `DatumFrame`/feature-control-frame terminators attach to a dimension (`igDimension` 488188096). The leader is
+  always PERPENDICULAR to the attached element: for a vertical leader on a vertical Ø dimension, attach at the
+  extension-line point (key point 0/2), not on the dimension line.
+
+**Other**
+- `CenterMarks.AddByCenter(arcRef, x, y, 0, true)` puts a centre mark on a hole arc.
+- `Edge.GetEndPoints([in,out] double[3], [in,out] double[3])`: pass allocated arrays; metres.
+- Balloon text: `SetVertex(1, x, y, 0)` moves it (after `SetTerminator`); a 5-line property block spans about
+  +3 mm to −16 mm around that vertex.
