@@ -1,6 +1,6 @@
 {
   "name": "solid-edge-com",
-  "version": "2026.12.12",
+  "version": "2026.12.13",
   "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, features, assemblies, variables, properties and events. Core of the family: the domain plugins load it first.",
   "author": {
     "name": "Carlos Keese"

@@ -52,7 +52,8 @@ assembly without in-place edit: build the part **standalone** (recipe above),
 validated. When the part was already built in the assembly's coordinates (mesh → solid), place it
 with `PutMatrix(identity, Replace: true)` and nothing moves — the cheapest correct placement there
 is. (`Occurrences.AddByTemplate(newPartPath, template)` creates a part in-context —
-arg1 is the NEW part's path, arg2 the template — but still does **not** grant in-place edit.)
+arg1 is the NEW part's path, arg2 the template — but still does **not** grant in-place edit. The default part
+template comes from `Application.GetDefaultTemplatePath(1 /*igPartDocument*/)`.)
 
 ## Synchronous vs ordered
 

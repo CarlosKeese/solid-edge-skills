@@ -1,5 +1,18 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.13 — thicken solid faces and delete faces in ordered
+
+- `surfaces-and-booleans.md`: `Model.Thickens.Add(Side, offset, n, Face[])` on the solid's own faces (ordered):
+  side 2 grows into a hole, band merges; plain and stepped holes measured; in-context part failed (suspected).
+- `body-booleans.md`: `Model.DeleteFaces.Add(Body.CreateCollection(1)…)` works and heals in ORDERED (the E_FAIL
+  was synchronous). `FaceOffset.Distance` get/put (typelib only).
+- Audit of the AutoEDM project memory against the skill (`MEMORIA_SOLID_EDGE_COM.md`, `INTER-PART.md`): brought
+  over what was missing. `geometry-and-topology.md`: measured U = Y, V = Z on the +X plane, as a reason to ask the
+  profile. `api-signatures.md`: `.ImmediateParent` and the other members of the assembly pick wrapper; typed
+  `Edge[]` + `double[]` in `Rounds.Add`; untested `StartCommand` helpers (`CommandCategories`, `CommandEnabled`,
+  `AbortCommand`). `surfaces-and-booleans.md`: inter-part leads never executed. `modeling-recipes.md`:
+  `GetDefaultTemplatePath(1)`.
+
 ## 2026.12.12 — local clone found by rule, not by a fixed drive
 
 - SKILL.md "Where this skill is edited": the fixed `U:\Code\solid-edge-skills` path became a lookup that works on

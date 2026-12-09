@@ -106,6 +106,10 @@ A machinability check that ignores this flags every external rounded corner: the
   `Face` and with `Body.CreateCollection(1 /*seFaceCollection*/, 1, object[]{face})`, on a design body (a
   concave R0.302 of the electrode) and on the CONSTRUCTION copy of the steel (`ConstructionModel.DeleteBlends`/
   `DeleteFaces` on a convex R0.302). Passing `object[]` from PowerShell does not even marshal. Unsolved.
+- **In ORDERED, `Model.DeleteFaces.Add(collection)` works and heals** (SE 2023, 2026-12-09, standalone parts):
+  `Body.CreateCollection(1 /*seFaceCollection*/, Missing, Missing)` → `collection.Add(face)` per face →
+  `Model.DeleteFaces.Add(collection)`. Deleting the inner walls of a through pocket closes the void; faces left
+  out of the collection (a chamfer at the mouth) stay. Read `Status`; if the void is still there, delete the feature.
 - **`BooleanFeatures.Add` (subtract the steel copy) answers E_NOINTERFACE on degenerate contact**, not only on a
   wrong argument type: (a) the prism side EXACTLY on the wall plane that an R0.1 fillet is tangent to — moving the
   side 0.0005 mm towards the wall makes it pass, 0.002 mm towards the fillet makes it fail; (b) the prism bottom
@@ -151,6 +155,9 @@ A machinability check that ignores this flags every external rounded corner: the
   `FaceOffsets.AddEx` +0.10 mm on ONE pink face → OK (+5.873 mm³, area × 0.10 = 3.658), on all 105 pink faces →
   igFeatureFailed. Trap: after `feature.Delete()` in ordered, Face objects read before are dead (Area reads 0 and the
   next AddEx creates nothing) — re-enumerate.
+- **Editing an existing offset (typelib only, never exercised):** `FaceOffset.Distance` is a plain `double`
+  get/put (metres, negative shrinks); the feature comes from enumerating the collection, so `feature.Distance = v`
+  should bind without `InvokeMember`. Read `Status` after.
 - **Face-by-face GAP map (T3c, 2026-11-13, whole 15428.100 electrode, ordered copy, −0.10 mm, blends 194):**
   182 faces below the closing plane; ONE face at a time → 32 OK (29 planes, 3 cylinders) and 150 igFeatureFailed
   (37/66 planes, 68/71 cylinders, ALL 29 tori, 9 cones, 5 spheres, 2 B-splines); 139 of the 150 failures are a small

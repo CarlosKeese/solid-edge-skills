@@ -145,6 +145,10 @@ give the plane's **origin** and its two in-plane unit vectors in 3D; their cross
   reason about which local sketch axis is which. This is the single biggest source of
   sign/axis errors in sketch-driven modeling, and it just goes away.
 (Units: these take/return METRES like everything else.)
+One measured case, to show why: on a new synchronous part of SE 2026 (226.00.10.03), RefPlane index 2
+(normal +X) gave a profile with **U = Y and V = Z**: a Ø6 circle at (U 8, V 15) mm extruded symmetric
+came out with its axis at Y 8, Z 15, along X (AutoEDM bridge, 2026-11-14). Another plane, version or
+template can differ: ask the profile.
 
 **Cutouts.** `ExtrudedCutouts`: `AddFinite(Profile, ProfileSide, ProfilePlaneSide, Depth)`,
 `AddThroughAll`, `AddFromTo`, `AddFiniteMulti(nProfiles, ProfileArray, …)` — and note there is

@@ -108,6 +108,11 @@ API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi
   part really in context): `CopySurfaces.Add(6, Face[] typed)` with the faces of ANOTHER occurrence's
   `PartDocument.Models.Item(1).Body` → `E_FAIL`, nothing created; `Occurrence.Body` → `E_FAIL`. Use the file route
   (`CopyConstructions.Add`, in `surfaces-and-booleans.md`).
+- **Driving a native command, untested helpers (in the typelib, never executed by us):**
+  `Environment.CommandCategories` → categories → command infos (caption + id) enumerates every command by name, so an
+  id need not be guessed; `Application.CommandEnabled(id, …, [out] …)` (4 params) tests an id without running it;
+  `Application.AbortCommand(bool)` is the way out on every error path, because `StartCommand` returns at once and
+  a command that wants its own pick waits for the human. Read each signature with `apiq.py` before the first call.
 - **Inter-Part Copy via COM is effectively blocked** (confirmed over ~11 runs). Even with the part truly in place (see above),
   `Constructions.CopySurfaces.Add` behaves as **intra-part**
   (copies the part's own faces) and returns `E_FAIL` when fed another part's faces;
@@ -158,7 +163,8 @@ and appends the unknown id) — it is not an XML error, and re-registering alone
 - **`Model.Rounds.Add(NumberOfEdgeSets, EdgeSetArray, RadiusArray)` works with ONE SET PER EDGE**:
   `Add(edges.Count, object[] edges, double[] radii /*same length, meters*/)` — accepted on the 1st try
   with an untyped `object[]` of Edge proxies via `InvokeMember` (EdgeSetArray is VARIANT, not SAFEARRAY(IDispatch)).
-  Status OK, 2 bottom edges of an annular groove rounded R0.25.
+  Status OK, 2 bottom edges of an annular groove rounded R0.25. A typed `Edge[]` with a `double[]` also works
+  (`Add(1, Edge[]{edge}, double[]{0.0005})`, one circular hole edge, ordered, AutoEDM bridge, 2026-12-09).
 - **`Chamfers.AddEqualSetback` right after that Round → `E_FAIL` with every array form** (count N / 1,
   object[] / typed `Edge[]`). Cause under test: the edge proxies were read BEFORE the Round, which
   regenerates the body. Re-read edges from the feature's faces after every feature you add.
@@ -361,5 +367,8 @@ switch to ordered.
   It returned about 20k facets in 0.2 s, with points in metres in part coordinates. Move them to assembly
   coordinates with `Occurrence.GetTransform()` (m, rad).
 - **Faces picked in an assembly come back as `Reference`** (`SelectSet.Item(i)`). Use `.Parent` for the
-  occurrence and `.Object` for the face in part coordinates (`GetRange` works). `Reference.GetMatrix([0.0]*16)`
+  occurrence and `.Object` for the face in part coordinates (`GetRange` works). From .NET (AutoEDM add-in, SE 2023,
+  2026-07-21) the same wrapper also has `.ImmediateParent` (the owning `Occurrence`, more reliable than matching by
+  document name), `.GetMatrix`, `.GetOccurrencesInPath`, `.Style` and `.Type`; geometry calls on the wrapper itself
+  fail with `DISP_E_UNKNOWNNAME`, so unwrap first. A face picked in the part's own window comes back raw. `Reference.GetMatrix([0.0]*16)`
   failed from pywin32, so use `Parent.GetTransform()`. The AutoEDM `se_medir_selecao` does not measure `Reference`.
