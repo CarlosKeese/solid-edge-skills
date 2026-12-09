@@ -1,5 +1,15 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.14 — closing pockets: what really failed
+
+- `surfaces-and-booleans.md`: the `Thickens` refusal on the Ø4.05 ejector guide was **not** in-context (failed
+  standalone and on a copy too); fallback that works: extruded plug (`ExtrudedProtrusions.AddFinite`) for a
+  straight cylinder with circular, perpendicular edges.
+- `body-booleans.md`: `DeleteFaces` after `Thickens` fails on an inclined hole (elliptic mouth); straight and tapered
+  holes on X/Y/Z work.
+- `api-signatures.md`: a part `SelectSet` can return a coincident `ConstructionModel` face; map by box and shape,
+  not by ID.
+
 ## 2026.12.13 — thicken solid faces and delete faces in ordered
 
 - `surfaces-and-booleans.md`: `Model.Thickens.Add(Side, offset, n, Face[])` on the solid's own faces (ordered):

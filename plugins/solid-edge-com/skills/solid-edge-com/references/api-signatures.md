@@ -366,6 +366,11 @@ switch to ordered.
   tol, VARIANT(VT_BYREF|VT_I4,0), VARIANT(VT_BYREF|VT_ARRAY|VT_R8,[]) ×3, VARIANT(VT_BYREF|VT_ARRAY|VT_I4,[]) ×2)`.
   It returned about 20k facets in 0.2 s, with points in metres in part coordinates. Move them to assembly
   coordinates with `Occurrence.GetTransform()` (m, rad).
+- **A face picked in a part can belong to a `ConstructionModel`, not to the body**: when a construction surface
+  coincides with a body face, `SelectSet.Item(i)` may return the construction face (SE 2023, 2026-12-09: a cone of
+  a bushing hole came back with ID 330 from a ConstructionModel; the body's cone was ID 68874). Its `ID` can even
+  collide with another body face. Map it back by range and shape (same `GetExactRange` box, same round/flat kind)
+  among `Body.Faces`, not by ID.
 - **Faces picked in an assembly come back as `Reference`** (`SelectSet.Item(i)`). Use `.Parent` for the
   occurrence and `.Object` for the face in part coordinates (`GetRange` works). From .NET (AutoEDM add-in, SE 2023,
   2026-07-21) the same wrapper also has `.ImmediateParent` (the owning `Occurrence`, more reliable than matching by

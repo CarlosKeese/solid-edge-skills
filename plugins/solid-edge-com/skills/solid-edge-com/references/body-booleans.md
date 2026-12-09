@@ -110,6 +110,9 @@ A machinability check that ignores this flags every external rounded corner: the
   `Body.CreateCollection(1 /*seFaceCollection*/, Missing, Missing)` → `collection.Add(face)` per face →
   `Model.DeleteFaces.Add(collection)`. Deleting the inner walls of a through pocket closes the void; faces left
   out of the collection (a chamfer at the mouth) stay. Read `Status`; if the void is still there, delete the feature.
+  **Fails on an inclined hole** (Ø10, ~18° off the plate normal): the 1 mm `Thickens` band goes in, but
+  `DeleteFaces` of its inner face gives `igFeatureFailed` — the band's mouth on the top face is an ellipse and its
+  end does not close (SE 2023, 2026-12-09, copy of a process part). Straight and tapered (≤ ~15°) holes on X/Y/Z work.
 - **`BooleanFeatures.Add` (subtract the steel copy) answers E_NOINTERFACE on degenerate contact**, not only on a
   wrong argument type: (a) the prism side EXACTLY on the wall plane that an R0.1 fillet is tangent to — moving the
   side 0.0005 mm towards the wall makes it pass, 0.002 mm towards the fillet makes it fail; (b) the prism bottom
