@@ -87,6 +87,25 @@ A clone on a network drive goes through GitHub instead: push, then `/plugin mark
 Record each change in the skill's `CHANGELOG.md` and bump `version` in `plugins/<name>/.claude-plugin/plugin.json`:
 users only get an update when that string changes.
 
+## Using the skills on claude.ai
+
+`python tools/pack_skills.py` writes one `dist/<skill>-<version>.skill` per skill (or name the ones you want:
+`python tools/pack_skills.py solid-edge-com solid-edge-draft`). Upload them in claude.ai's skills settings. Upload `solid-edge-com` too: every domain skill tells Claude to load it first. On
+claude.ai the skills are knowledge only — there is no Solid Edge there, so the scripts and the live-object
+checks run on your own computer.
+
 ## License
 
 MIT. Solid Edge is a trademark of Siemens; this project is not affiliated with Siemens.
+
+## Trigger tests
+
+Each plugin has `evals/`: one case that must load its skill and, for the domain skills, one request that
+belongs to a neighbour and must NOT load it. Run one plugin at a time, by path, one run per case:
+
+```
+claude plugin eval plugins/solid-edge-draft --runs 1 --ablation none --no-publish
+```
+
+A full pass over the six plugins costs about US$ 2 (2026-12-08: 11/11 passed). Run it after changing a
+`description`, or after adding a skill whose subject borders an existing one.

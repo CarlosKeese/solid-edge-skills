@@ -10,3 +10,8 @@ bin/
 obj/
 __pycache__/
 *.bak
+
+# pacotes .skill para o claude.ai (tools/pack_skills.py)
+dist/
+# resultados do claude plugin eval (relatório e traces locais)
+**/evals/results/
