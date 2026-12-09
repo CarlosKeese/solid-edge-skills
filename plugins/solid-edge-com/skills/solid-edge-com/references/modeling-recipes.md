@@ -1,6 +1,6 @@
 # Validated modeling recipes
 
-Basics of building geometry by API. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `annular-grooves.md`, `body-booleans.md`.
+Basics of building geometry by API. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `body-booleans.md`; annular grooves are in the `solid-edge-mold` skill.
 
 ## Contents
 - Solid modeling that works: sketch + extrude

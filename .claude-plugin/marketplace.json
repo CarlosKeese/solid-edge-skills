@@ -10,12 +10,32 @@
     {
       "name": "solid-edge-com",
       "source": "./plugins/solid-edge-com",
-      "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, assemblies, drafts, meshes and add-ins."
+      "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, features, assemblies, variables, properties and events. Core of the family: the domain plugins load it first."
     },
     {
       "name": "solid-edge-motion",
       "source": "./plugins/solid-edge-motion",
       "description": "Animate and simulate Solid Edge assemblies: articulated joints, poses frame by frame, movie recording, and the Animation (Motion/DDM) environment with gravity, contact and springs. Requires solid-edge-com."
+    },
+    {
+      "name": "solid-edge-draft",
+      "source": "./plugins/solid-edge-draft",
+      "description": "Generate Solid Edge drawings through COM: draft sheets, views, section views, dimensions on model edges, GD&T, balloons, title blocks, sheet-metal, weldment and turned-part drawings, PDF and CNC DXF. Requires solid-edge-com."
+    },
+    {
+      "name": "solid-edge-mesh",
+      "source": "./plugins/solid-edge-mesh",
+      "description": "Reverse-engineer meshes into Solid Edge solids through COM: reading facets, sectioning, surface recognition (plane, cylinder, cone, torus, sphere, fillets), mesh to solid by bands and corrections, verification by deviation. Requires solid-edge-com."
+    },
+    {
+      "name": "solid-edge-mold",
+      "source": "./plugins/solid-edge-mold",
+      "description": "Injection-mold features in Solid Edge through COM: EDM electrodes (burn surface, stitch, attach, spark GAP offset) and annular grooves (O-ring housings, snap rings, reliefs). Requires solid-edge-com."
+    },
+    {
+      "name": "solid-edge-addin",
+      "source": "./plugins/solid-edge-addin",
+      "description": "Build Solid Edge ribbon add-ins in C#/.NET: HKCU registration, ribbon XML, icons, deploy folder, greying out buttons, modeless pick dialogs, edge picking, .NET 10 comhost. Requires solid-edge-com."
     }
   ]
 }

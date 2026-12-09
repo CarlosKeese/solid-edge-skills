@@ -4,8 +4,12 @@ Claude Code plugin marketplace with skills for automating **Solid Edge** (2023/2
 
 | Plugin | Skill | What it does |
 |---|---|---|
-| `solid-edge-com` | `solid-edge-com` | Discover the API from the machine's own type libraries instead of guessing signatures; measured recipes for parts, features, assemblies and relations, drafts (views, dimensions, GD&T, PDF), mesh reverse engineering, ribbon add-ins and COM error diagnosis. |
-| `solid-edge-motion` | `solid-edge-motion` | Make an assembly move: articulated joints that really turn, poses frame by frame, recording a movie of the window, and the native Animation (Motion/DDM) environment by API, with gravity, contact and springs. Needs `solid-edge-com`. |
+| `solid-edge-com` | `solid-edge-com` | **Core.** Discover the API from the machine's own type libraries instead of guessing signatures; measured recipes for parts, features, holes, surfaces and booleans, assemblies and relations, variables, file properties and events, and COM error diagnosis. |
+| `solid-edge-draft` | `solid-edge-draft` | Drawings: sheets, views, section views, dimensions on model edges, GD&T, balloons, title blocks, plate / sheet-metal / weldment / turned-part drawings, PDF and CNC DXF. |
+| `solid-edge-addin` | `solid-edge-addin` | Buttons inside Solid Edge: ribbon add-in in C#/.NET, HKCU registration, deploy folder, greying out commands, pick dialogs, edge picking, .NET 10 comhost. |
+| `solid-edge-mold` | `solid-edge-mold` | Mold features: EDM electrodes (burn surface, stitch, attach, spark GAP) and annular grooves (O-ring housings, snap rings, reliefs). |
+| `solid-edge-mesh` | `solid-edge-mesh` | Reverse engineering: mesh/STL to solid, surface recognition, verification by deviation. |
+| `solid-edge-motion` | `solid-edge-motion` | Make an assembly move: articulated joints that really turn, poses frame by frame, recording a movie of the window, and the native Animation (Motion/DDM) environment by API, with gravity, contact and springs. |
 
 Every rule in the skills was measured against a live Solid Edge. Where a behaviour was not reproduced, the
 skill says so and under which conditions it was tried.
@@ -17,6 +21,10 @@ In Claude Code:
 ```
 /plugin marketplace add CarlosKeese/solid-edge-skills
 /plugin install solid-edge-com@solid-edge-skills
+/plugin install solid-edge-draft@solid-edge-skills      # optional: drawings
+/plugin install solid-edge-addin@solid-edge-skills      # optional: ribbon add-ins
+/plugin install solid-edge-mold@solid-edge-skills       # optional: electrodes and grooves
+/plugin install solid-edge-mesh@solid-edge-skills       # optional: mesh reverse engineering
 /plugin install solid-edge-motion@solid-edge-skills     # optional: animation and motion simulation
 ```
 
@@ -42,6 +50,7 @@ To make a project suggest it to everyone who clones it, add to the project's `.c
   },
   "enabledPlugins": {
     "solid-edge-com@solid-edge-skills": true,
+    "solid-edge-draft@solid-edge-skills": true,
     "solid-edge-motion@solid-edge-skills": true
   }
 }

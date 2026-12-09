@@ -2,11 +2,11 @@
 name: solid-edge-com
 description: >
   Automate Siemens Solid Edge (2023/2026) through COM from C#/.NET, with the API checked against the
-  machine's own type libraries and a live session instead of signatures guessed from memory. Use for ANY
-  Solid Edge automation: parts and features (sketches, extrudes, holes and threads, surfaces, booleans),
-  assemblies and relations that really govern, in-context edits, variables, drafts (views, dimensions on
-  model edges, GD&T, balloons, PDF), file properties, events, ribbon add-ins (.NET 10 comhost), meshes and
-  reverse engineering, EDM electrodes; and for COM failures: RPC_E_CALL_REJECTED, RPC_E_DISCONNECTED,
+  machine's own type libraries and a live session instead of signatures guessed from memory. The core of
+  the solid-edge-skills family: load it for ANY Solid Edge automation, alone or before a domain skill
+  (solid-edge-draft, solid-edge-addin, solid-edge-mold, solid-edge-mesh, solid-edge-motion). Covers parts and
+  features (sketches, extrudes, holes and threads, surfaces, booleans), assemblies and relations that really
+  govern, in-context edits, variables, file properties, events; and COM failures: RPC_E_CALL_REJECTED, RPC_E_DISCONNECTED,
   DISP_E_TYPEMISMATCH, E_INVALIDARG, E_NOINTERFACE, RuntimeBinder errors, out-parameter marshaling, hangs on
   connect, calls that hit the wrong instance. Trigger whenever Solid Edge, SolidEdgeFramework/Part/Geometry/
   Assembly/Draft or Edge.exe come up, even if the request looks like a plain C# question.
@@ -132,7 +132,7 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
 - **`Properties.Item` with a bad key can crash SE itself** (index 0, or a set the document
   lacks): NULL dereference in `FWKAUTO.DLL`, seen out of process as `RPC_E_SERVERFAULT` plus
   an Edge.exe APPCRASH in the event log. Loop `1..Count` and match `Name`.
-  → `references/draft-properties-events.md`
+  → `references/properties-and-events.md`
 
 **Environment discipline**
 - **Never set `ModelingMode` on the user's document — declare the environment instead.**
@@ -148,7 +148,7 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
   counter-clockwise so hole cuts "just work" and hide the rule; a triangle drawn the other
   way removed 17 700 mm³ instead of 1 060. Measure the loop's signed area in sketch
   coordinates and reverse if negative.
-  → `references/modeling-recipes.md`; profile orientation: `references/mesh-reverse.md`
+  → `references/modeling-recipes.md`; profile orientation: the `solid-edge-mesh` skill
 
 **The user's undo history**
 - **A throwaway sketch wipes the user's Ctrl+Z.** `ProfileSet.Delete()` of a sketch no feature
@@ -234,13 +234,22 @@ Read only the file you need; each is self-contained.
 | Surface collections (copy, offset, inter-part), surface features, attach/unite/boolean signatures on the live `Model`, stale-PIA traps | `references/surfaces-and-booleans.md` |
 | Reading geometry: `Model.Holes` adders, the two geometry enums, `Face`/`Edge` geometry and IDs, face style, profile plane frame, cutouts, revolve axis, bounding boxes, derived curves, positioning by mates | `references/geometry-and-topology.md` |
 | Building geometry: sketch+extrude, cylinders, sync vs ordered, sketches and their cleanup, revolved cuts, plate blank + laser DXF | `references/modeling-recipes.md` |
-| Holes, hole groups, threaded holes / physical threads · annular grooves (O-ring, snap ring, reliefs) · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/annular-grooves.md` · `references/body-booleans.md` |
+| Holes, hole groups, threaded holes / physical threads · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/body-booleans.md` |
 | Placing parts, ground/contact/flush/axial relations, and why relations say "solved" and govern nothing; reordering occurrences in the PathFinder (`ReorderOccurrence` flag is inverted); replace with copy | `references/assembly-relations.md` |
-| Joints that turn, animating poses, recording a movie of the assembly, the Animation (Motion/DDM) environment, gravity/contact/springs | the separate skill **`solid-edge-motion`** (plugin `solid-edge-motion@solid-edge-skills`) |
-| Draft sheets and sections (a new draft has **6** sheets, not 1), drawing views in any orientation, section views (A-A), dimensions from code (attach to `.Reference`, born-wrong flips, keypoint placement), tolerances, GD&T frames and datums, balloons, title block, PDF export, file properties, events and the message pump | `references/draft-properties-events.md` |
-| Putting a button inside SE: add-in registration, the two interfaces people confuse, ribbon XML, RT_BITMAP icons, HKCU registration, deploy folder, .NET 10 comhost, modeless dialogs, picking a face or edge | `references/addin-ribbon.md` |
-| The EDM electrode flow specifically: burn-surface copy, stitch, attach-to-block, GAP offset | `references/edm-electrode.md` |
-| Meshes and reverse engineering: reading facets, what SE will and will not fit for you, sectioning a mesh, writing a surface recogniser, mesh → solid with boundary corrections, choosing the extrusion direction, band steps and hairline gaps, batch conversion, verifying by deviation | `references/mesh-reverse.md` |
+| File properties (bad-key crash, `Custom`), events and the message pump, sheet-metal / weldment / frame documents | `references/properties-and-events.md` |
+
+**Domain skills** (separate plugins in the same marketplace; each one loads this skill first):
+
+| Task at hand | Skill (plugin `<name>@solid-edge-skills`) |
+|---|---|
+| Joints that turn, animating poses, recording a movie of the assembly, the Animation (Motion/DDM) environment, gravity/contact/springs | `solid-edge-motion` |
+| Draft sheets (a new draft has **6** sheets), drawing views, section views (A-A), dimensions from code, tolerances, GD&T, balloons, title block, PDF, plate / sheet-metal / weldment / turned-part drawings, CNC DXF of plates | `solid-edge-draft` |
+| Putting a button inside SE: add-in registration, the two interfaces people confuse, ribbon XML, icons, deploy folder, .NET 10 comhost, modeless dialogs, picking a face or edge | `solid-edge-addin` |
+| EDM electrodes (burn-surface copy, stitch, attach, GAP offset) and annular grooves (O-ring, snap ring, reliefs) | `solid-edge-mold` |
+| Meshes and reverse engineering: reading facets, sectioning, surface recognition, mesh → solid, verifying by deviation | `solid-edge-mesh` |
+
+If the domain skill is not installed, say so and suggest `/plugin install <name>@solid-edge-skills`: its
+measured recipes are not in this skill any more.
 
 ## Working loop when a human runs SE for you
 

@@ -1,5 +1,7 @@
 # Mesh and reverse engineering (what SE gives you, and what you have to build)
 
+> Moved out of the `solid-edge-com` skill on 2026-12-08. A file named here without a path that is not in this skill's `references/` (`com-rules.md`, `errors.md`, `modeling-recipes.md`, `surfaces-and-booleans.md`, `SKILL.md`…) is in the `solid-edge-com` skill.
+
 Measured on SE 2026 (build 226.00.08.004) against a real imported mesh body, 2026-09-18.
 Everything here was confirmed live or read from the typelib dump — nothing is from memory.
 

@@ -106,7 +106,7 @@
       "strings": true,
       "pattern": "(LocalMachine|HKEY_LOCAL_MACHINE|HKLM)[^;]*AddIns",
       "why": "The Solid Edge AddIns key exists only in HKCU, never HKLM: add-ins are per-user and register without elevation.",
-      "evidence": "references/addin-ribbon.md § registration (\"The AddIns key exists only in HKCU\")",
+      "evidence": "solid-edge-addin skill, references/addin-ribbon.md § registration (\"The AddIns key exists only in HKCU\")",
       "se": "2023",
       "examples": {
         "bad": ["Registry.LocalMachine.CreateSubKey(@\"Software\\Solid Edge\\AddIns\\x\");"],

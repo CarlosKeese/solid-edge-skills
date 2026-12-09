@@ -1,5 +1,7 @@
 # Annular grooves
 
+> Moved out of the `solid-edge-com` skill on 2026-12-08. A file named here without a path that is not in this skill's `references/` (`com-rules.md`, `errors.md`, `modeling-recipes.md`, `surfaces-and-booleans.md`, `SKILL.md`…) is in the `solid-edge-com` skill.
+
 O-ring housings, snap-ring grooves and reliefs: one recipe for all three. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `annular-grooves.md`, `body-booleans.md`.
 
 ## Contents

@@ -130,7 +130,7 @@ Cross-checking the typelibs against the shipped interops, **46 294 members compa
 (typedefs) exist in the typelib and not the interop.
 
 Those **230 delegates are not noise** — they are the practical way to handle events in C#
-(see `draft-properties-events.md`).
+(see `properties-and-events.md`).
 
 Expect these `tlbimp` projections when comparing signatures:
 

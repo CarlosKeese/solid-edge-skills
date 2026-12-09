@@ -1,0 +1,20 @@
+{
+  "name": "solid-edge-mesh",
+  "version": "2026.12.11",
+  "description": "Reverse-engineer meshes into Solid Edge solids through COM: reading facets, sectioning, surface recognition (plane, cylinder, cone, torus, sphere, fillets), mesh to solid by bands and corrections, verification by deviation. Requires solid-edge-com.",
+  "author": {
+    "name": "Carlos Keese"
+  },
+  "homepage": "https://github.com/CarlosKeese/solid-edge-skills",
+  "repository": "https://github.com/CarlosKeese/solid-edge-skills",
+  "license": "MIT",
+  "keywords": [
+    "solid-edge",
+    "com",
+    "cad",
+    "mesh",
+    "stl",
+    "reverse-engineering",
+    "scan"
+  ]
+}

@@ -1,6 +1,6 @@
 # Holes and threads
 
-Fixation holes, hole groups, several holes in one feature, threaded holes and physical threads. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `annular-grooves.md`, `body-booleans.md`.
+Fixation holes, hole groups, several holes in one feature, threaded holes and physical threads. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `body-booleans.md`; annular grooves are in the `solid-edge-mold` skill.
 
 ## Contents
 - Holes: fixation holes, identical-hole groups, several holes in one feature

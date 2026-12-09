@@ -1,0 +1,20 @@
+{
+  "name": "solid-edge-draft",
+  "version": "2026.12.11",
+  "description": "Generate Solid Edge drawings through COM: draft sheets, views, section views, dimensions on model edges, GD&T, balloons, title blocks, sheet-metal, weldment and turned-part drawings, PDF and CNC DXF. Requires solid-edge-com.",
+  "author": {
+    "name": "Carlos Keese"
+  },
+  "homepage": "https://github.com/CarlosKeese/solid-edge-skills",
+  "repository": "https://github.com/CarlosKeese/solid-edge-skills",
+  "license": "MIT",
+  "keywords": [
+    "solid-edge",
+    "com",
+    "cad",
+    "draft",
+    "drawing",
+    "dimensions",
+    "pdf"
+  ]
+}

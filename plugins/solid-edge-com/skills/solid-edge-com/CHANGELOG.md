@@ -1,5 +1,18 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.11 — drafts, add-ins, mold features and meshes moved to their own skills
+
+- `solid-edge-com` is now the core of a family of plugins. Moved out, unchanged, each with its own SKILL.md:
+  `solid-edge-draft` (draft part of `draft-properties-events.md`, now `references/drafts.md`), `solid-edge-addin`
+  (`addin-ribbon.md`), `solid-edge-mold` (`edm-electrode.md`, `annular-grooves.md`), `solid-edge-mesh` (`mesh-reverse.md`).
+- `references/properties-and-events.md`: file properties, events and the sheet-metal / weldment / frame documents
+  that were in `draft-properties-events.md` stay in the core.
+- Modeling (`modeling-recipes`, holes, booleans, surfaces) stays in the core: it is cross-referenced 30+ times by
+  the core files and used by every domain skill.
+- SKILL.md: description names the domain skills; "Where to look next" has a domain-skill table and says to
+  suggest installing a missing one. Cross-references in `errors.md`, `inventory-and-binding.md`, the modeling
+  files and `forbidden.json` updated.
+
 ## 2026.12.10 — animation and motion moved to the solid-edge-motion skill
 
 - Joints that turn (`FixedRotate`), poses by `PutTransform`, movie recording and the Animation (Motion/DDM)

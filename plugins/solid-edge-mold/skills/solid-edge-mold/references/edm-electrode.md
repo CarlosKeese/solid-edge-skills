@@ -1,5 +1,7 @@
 # EDM electrode workflow (AutoEDM project)
 
+> Moved out of the `solid-edge-com` skill on 2026-12-08. A file named here without a path that is not in this skill's `references/` (`com-rules.md`, `errors.md`, `modeling-recipes.md`, `surfaces-and-booleans.md`, `SKILL.md`…) is in the `solid-edge-com` skill.
+
 Specific to the electrode workflow. The general discovery method lives in SKILL.md;
 the call signatures in `references/surfaces-and-booleans.md`.
 

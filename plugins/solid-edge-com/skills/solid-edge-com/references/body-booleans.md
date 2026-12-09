@@ -1,6 +1,6 @@
 # Body booleans
 
-Subtracting a copied part body from a design body (electrode = block − cavity), concave vs convex, splitting an electrode. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `annular-grooves.md`, `body-booleans.md`.
+Subtracting a copied part body from a design body (electrode = block − cavity), concave vs convex, splitting an electrode. Modeling references: `modeling-recipes.md` (basics, sync vs ordered, sketches, revolves, plate DXF), `holes-and-threads.md`, `body-booleans.md`; annular grooves are in the `solid-edge-mold` skill.
 
 ## Contents
 - Subtracting a copied part body from a design body (the "electrode = block − cavity" boolean)

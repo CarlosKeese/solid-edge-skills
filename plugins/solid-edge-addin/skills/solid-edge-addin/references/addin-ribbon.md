@@ -1,5 +1,7 @@
 # Ribbon add-in inside Solid Edge
 
+> Moved out of the `solid-edge-com` skill on 2026-12-08. A file named here without a path that is not in this skill's `references/` (`com-rules.md`, `errors.md`, `modeling-recipes.md`, `surfaces-and-booleans.md`, `SKILL.md`…) is in the `solid-edge-com` skill.
+
 > Two routes. The first section uses the **`SolidEdge.Community.AddIn`** NuGet (.NET
 > Framework), which hides the COM plumbing and is the fastest path when it is available.
 > **"The raw COM contract"** at the end of this file is the plumbing itself — the two
