@@ -319,9 +319,18 @@ bad and spares the good): checkers such as `trilha check` read it from the insta
 
 **Where this skill is edited.** The installed copy (`${CLAUDE_SKILL_DIR}`) is a plugin cache that
 is replaced on every update: **never edit it.** The source is the `solid-edge-skills` repository
-(github.com/CarlosKeese/solid-edge-skills), at `plugins/solid-edge-com/skills/solid-edge-com/`; the
-author's clone is `U:\Code\solid-edge-skills`. A fact measured in another project goes there: edit
-the reference file, add a line to `CHANGELOG.md`, bump `version` in
-`plugins/solid-edge-com/.claude-plugin/plugin.json`, then `claude plugin marketplace update
-solid-edge-skills` to load it. Commit and push only when the user asks. Facts that only matter to
-one project stay in that project (AutoEDM: `docs/MEMORIA_SOLID_EDGE_COM.md`).
+(github.com/CarlosKeese/solid-edge-skills), at `plugins/<plugin>/skills/<plugin>/` for this skill and for
+each domain skill. **Find the local clone** — the author works on more than one computer, and the drive
+letter differs between them — in this order:
+1. the folder in the environment variable `SOLID_EDGE_SKILLS_REPO`, if it is set;
+2. a `solid-edge-skills` folder **next to the current project** (the project's parent folder, e.g.
+   `<drive>:\Code\solid-edge-skills` when the project is `<drive>:\Code\AutoEDM`);
+3. none found: `git clone https://github.com/CarlosKeese/solid-edge-skills.git` into that sibling folder.
+
+Before editing, `git pull` in the clone: the other computer may have pushed. A fact measured in another
+project goes there: edit the reference file, add a line to the skill's `CHANGELOG.md`, bump `version` in
+`plugins/<plugin>/.claude-plugin/plugin.json` (users only get an update when that string changes). The
+installed marketplace reads GitHub, so the change reaches this machine only after a push (only when the
+user asks) followed by `claude plugin marketplace update solid-edge-skills` and
+`claude plugin update <plugin>@solid-edge-skills`. Facts that only matter to one project stay in that
+project (AutoEDM: `docs/MEMORIA_SOLID_EDGE_COM.md`).

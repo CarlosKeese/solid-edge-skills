@@ -1,5 +1,12 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.12 — local clone found by rule, not by a fixed drive
+
+- SKILL.md "Where this skill is edited": the fixed `U:\Code\solid-edge-skills` path became a lookup that works on
+  any computer (`SOLID_EDGE_SKILLS_REPO`, then a `solid-edge-skills` folder next to the current project, else clone
+  it there), with `git pull` before editing. Also corrected: the installed marketplace reads GitHub, so a local
+  edit reaches Claude only after push + `marketplace update` + `plugin update`. Applies to every plugin of the family.
+
 ## 2026.12.11 — drafts, add-ins, mold features and meshes moved to their own skills
 
 - `solid-edge-com` is now the core of a family of plugins. Moved out, unchanged, each with its own SKILL.md:
