@@ -1,5 +1,12 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.10 — animation and motion moved to the solid-edge-motion skill
+
+- Joints that turn (`FixedRotate`), poses by `PutTransform`, movie recording and the Animation (Motion/DDM)
+  environment left `references/assembly-relations.md` for the new plugin `solid-edge-motion`, with
+  `scripts/examples/spider-walk-movie.ps1` and `scripts/examples/ddm-motion/`. `assembly-relations.md` keeps a
+  pointer and the `FixedRotate = True` fact; the "Where to look next" table sends motion tasks to the new skill.
+
 ## 2026.12.9 — turned-part drawings: section view, leader text, datums, balloon text
 
 - `references/draft-properties-events.md` new § *Turned-part drawings*: section view from an end view

@@ -11,6 +11,11 @@
       "name": "solid-edge-com",
       "source": "./plugins/solid-edge-com",
       "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, assemblies, drafts, meshes and add-ins."
+    },
+    {
+      "name": "solid-edge-motion",
+      "source": "./plugins/solid-edge-motion",
+      "description": "Animate and simulate Solid Edge assemblies: articulated joints, poses frame by frame, movie recording, and the Animation (Motion/DDM) environment with gravity, contact and springs. Requires solid-edge-com."
     }
   ]
 }

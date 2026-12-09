@@ -5,6 +5,7 @@ Claude Code plugin marketplace with skills for automating **Solid Edge** (2023/2
 | Plugin | Skill | What it does |
 |---|---|---|
 | `solid-edge-com` | `solid-edge-com` | Discover the API from the machine's own type libraries instead of guessing signatures; measured recipes for parts, features, assemblies and relations, drafts (views, dimensions, GD&T, PDF), mesh reverse engineering, ribbon add-ins and COM error diagnosis. |
+| `solid-edge-motion` | `solid-edge-motion` | Make an assembly move: articulated joints that really turn, poses frame by frame, recording a movie of the window, and the native Animation (Motion/DDM) environment by API, with gravity, contact and springs. Needs `solid-edge-com`. |
 
 Every rule in the skills was measured against a live Solid Edge. Where a behaviour was not reproduced, the
 skill says so and under which conditions it was tried.
@@ -16,7 +17,11 @@ In Claude Code:
 ```
 /plugin marketplace add CarlosKeese/solid-edge-skills
 /plugin install solid-edge-com@solid-edge-skills
+/plugin install solid-edge-motion@solid-edge-skills     # optional: animation and motion simulation
 ```
+
+`solid-edge-com` is the core: every other plugin here assumes its rules (connecting, units, marshaling) and
+tells Claude to load it first. Install only the domain plugins you use.
 
 Update with `/plugin marketplace update solid-edge-skills` (or turn on auto-update in `/plugin` → Marketplaces).
 The skill is then available as `solid-edge-com:solid-edge-com` and loads by itself on Solid Edge tasks.
@@ -35,7 +40,10 @@ To make a project suggest it to everyone who clones it, add to the project's `.c
   "extraKnownMarketplaces": {
     "solid-edge-skills": { "source": { "source": "github", "repo": "CarlosKeese/solid-edge-skills" } }
   },
-  "enabledPlugins": { "solid-edge-com@solid-edge-skills": true }
+  "enabledPlugins": {
+    "solid-edge-com@solid-edge-skills": true,
+    "solid-edge-motion@solid-edge-skills": true
+  }
 }
 ```
 
