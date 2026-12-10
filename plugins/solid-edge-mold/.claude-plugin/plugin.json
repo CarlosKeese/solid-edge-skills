@@ -1,7 +1,7 @@
 {
   "name": "solid-edge-mold",
-  "version": "2026.12.11",
-  "description": "Injection-mold features in Solid Edge through COM: EDM electrodes (burn surface, stitch, attach, spark GAP offset) and annular grooves (O-ring housings, snap rings, reliefs). Requires solid-edge-com.",
+  "version": "2026.12.15",
+  "description": "Injection-mold features in Solid Edge through COM: EDM electrodes (burn surface, stitch, attach, spark GAP offset), annular grooves (O-ring housings, snap rings, reliefs) and closing pockets for wire EDM. Requires solid-edge-com.",
   "author": {
     "name": "Carlos Keese"
   },

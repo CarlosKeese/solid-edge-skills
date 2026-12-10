@@ -206,6 +206,15 @@ tracked the body diagonal, ~0.04% of it, not a fixed epsilon). On **lines and ar
 agree**, so code that has only ever seen analytic geometry looks correct for years and then
 fails the first time a profile is a spline.
 
+**On a whole BODY the pad can be millimetres, not microns.** A 58.35 × 48.93 × 20.01 plate whose real Z
+runs 0 → 20.01 came back from `Body.GetRange` as −4.795 → 24.808. The plate had two inclined holes
+plugged with stitched surfaces, so its faces included B-spline plug disks (SE 2023, 2026-12-10).
+`GetExactRange` gave 0 → 20.013.
+
+The bad range broke two things:
+- the "thinnest side of the body" came out as the wrong axis;
+- a hole meant to run "from one face of the body to the other" started 4.8 mm in the air.
+
 **Consequence: pick the method by what the number is FOR.**
 - *Deciding whether something is planar / horizontal / degenerate* — anything compared against
   a tight tolerance: use **`GetExactRange`**. A micron-level test against a padded box

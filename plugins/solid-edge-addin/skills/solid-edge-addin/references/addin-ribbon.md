@@ -21,6 +21,15 @@ To put a button inside SE (vs an external EXE), build a COM add-in with the
   missing from the Win32 `.res` shows the label only (no error).
 - `OnCreateRibbon(RibbonController controller, Guid environmentCategory, bool firstTime)`
   → `controller.Add<MyRibbon>(environmentCategory, firstTime)`.
+- **Synchronous and ordered are TWO environments, each with its own cached ribbon.** Logging
+  `OnConnectToEnvironment` showed the synchronous part as `DMPart` {D9B0BB85-3A6C-4086-A0BB-88A1AAD57A58} and the
+  ordered part as `Part` {26618396-09D6-11D1-BA07-080036230602} (SE 2023, AutoEDM, 2026-12-10).
+  - The symptom: only in ordered, the add-in tab showed every button small, in ONE group named after the add-in,
+    and the XML groups were gone. Synchronous was fine.
+  - In both environments SE called `OnCreateRibbon` with `firstTime = False`, so it was reusing a cache.
+  - Bumping `GuiVersion` made SE call it with `firstTime = True` for every environment and rebuilt the ordered tab.
+  - **Log the environment name and `firstTime` in both callbacks:** one log line tells "stale cache" from "SE never
+    asked for the ribbon here".
 - `[ComRegisterFunction] static OnRegister(Type t)`: `new RegistrationSettings(t){Enabled=true}`,
   `.Environments.Add(SolidEdgeSDK.EnvironmentCategories.AllDocumentEnvrionments)`,
   `.Titles/.Summaries.Add(culture, ...)`, `MyAddIn.Register(settings)`. `[ComUnregisterFunction]` → `Unregister(t)`.

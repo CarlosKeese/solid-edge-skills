@@ -8,6 +8,7 @@ Construction collections (copy, offset, inter-part), surface features, what the 
 - What the live Model exposes: attach, unite, booleans
 - Stale PIA vs live methods
 - Patching an open boundary; typed arrays of mixed surfaces
+- Plugging a hole with surfaces; a face replaced by a plane
 
 ## Modeling the electrode — real call signatures (SE 2023, from the dump)
 
@@ -179,3 +180,37 @@ build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch that single 
 - A user **`SelectSet`** of individual faces gives you the faces (enough for a footprint bbox and
   for `CopySurfaces.Add`) — you no longer need the human to do "Surface→Copy" by hand; auto-create
   the CopySurface from the selected faces with the typed `Face[]` array.
+
+## Plugging a hole with surfaces; a face replaced by a plane
+
+**Plug a through hole whose ends `DeleteFaces` cannot close (inclined hole, elliptic mouths), ORDERED**
+(SE 2023, 2026-12-10, copies of two process parts; Ø10 hole ~18° off the plate normal, both mouths elliptic):
+
+1. `Constructions.SurfaceByBoundaries.Add(1, Edge[]{mouth edge}, Missing, Missing, Missing)` on each mouth: an
+   elliptic edge closes too.
+2. `Constructions.CopySurfaces.Add(1, Face[]{hole wall}, Missing, Missing)`.
+3. `Constructions.StitchSurfaces.Add(3, Body[]{copy, patch 1, patch 2}, true, Missing)`: check `IsSolid` on the
+   stitched body.
+4. `Model.Unions.Add(1, Body[]{model body}, 1, Body[]{stitched body}, 0, 0)`: `igFeatureOK`, and the hole is gone.
+
+Notes on the route:
+- Pass the typed arrays by value; no `ParameterModifier` was needed.
+- So in ordered, a **closed** stitch does unite with `Unions.Add`. That is the exception to "use `Attach`, not
+  `Unions`" above, which is about open surfaces.
+- After the union, the six `ConstructionModel` bodies answer `Body` with E_FAIL: they were consumed.
+
+What failed on the same parts:
+- `Unions.Add` with the two boundary patches directly as tools (options 0,0 and 2,1).
+- Stitching a 3-face copy on its own: `igFeatureWarned`, not solid.
+
+**A boundary patch on a non-planar edge is a warped B-spline disk.** One mouth edge varied 0.1 mm in Z, and its
+patch came out B-spline, not `igPlane`. Flatten it with the next recipe.
+
+**Replace a face with a plane: `Model.ReplaceFaces.Add(FacesToReplace, ReplaceSurface) → ReplaceFace`**
+(2 parameters, dump). With the face and a `RefPlane` parallel to the base plane at the wanted level, it returned
+`igFeatureOK`, and the neighbouring faces extend to meet the plane. Proven on:
+- the conical end caps of a thickened band (two caps, copy of a process part);
+- the warped plug disk above (an adjacent chamfer extended).
+
+Choose the replace over a delete: **`DeleteFaces` of a conical cap also returns OK, but SE heals by extending the
+neighbouring countersink cone** into the hole. The pocket only shrinks instead of getting a flat bottom.

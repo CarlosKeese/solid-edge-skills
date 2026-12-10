@@ -9,6 +9,7 @@ Basics of building geometry by API. Modeling references: `modeling-recipes.md` (
 - Sketches (`ProfileSets`): who owns them, cleanup, one plane per set, 3D sketches
 - Revolved correction features and sections of a surface
 - Plate blank with a hole, and its laser DXF
+- Inclined hole: an angular plane and a symmetric cut
 - Revolve with an inclined axis
 
 ## Solid modeling that works: sketch + extrude
@@ -238,6 +239,20 @@ with NO solid yet, AutoEDM "Eletrodo de interpolação", tools/InterpolationProb
   smallest envelope side (20 mm): profiles 701.03 / 801.02, the box 701.01. Report it; don't export.
 - Post-processing the DXF to drop chamfer circles (the larger of two concentric circles): never touch
   `OUTER_LOOP` — a disc with a centred hole lost its Ø200 outline to that rule.
+
+## Inclined hole: an angular plane and a symmetric cut
+
+Measured on SE 2023, 2026-12-10, ORDERED, on a scratch plate 80 × 40 × 10 centred on the origin.
+
+1. **Angular plane:** `RefPlanes.AddAngularByAngle(RefPlanes.Item(1), 1.0471975512, 2 /*igNormalSide*/,
+   RefPlanes.Item(2), 3 /*igPivotStart*/)`.
+   - The pivot can be a second reference **plane**: the plane turns about its intersection line with the parent.
+   - The angle is in **radians**.
+   - Result: `GetNormal` = (0.866, 0, 0.5), so 60° from Z; `GetRootPoint` = origin.
+2. **Sketch:** `ProfileSets.Add` → `Profiles.Add(plane)` → `Circles2d.AddByCenterRadius(0, 0, 0.003)` → `End(1)`.
+3. **Cut:** `ExtrudedCutouts.AddFinite(profile, 1 /*ProfileSide*/, 3 /*igSymmetric*/, 0.1)`.
+   - `Status` = `igFeatureOK`.
+   - It left one cylinder face with elliptic mouths on both plate faces.
 
 ## Revolve with an inclined axis
 

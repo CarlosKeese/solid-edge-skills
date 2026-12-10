@@ -95,6 +95,11 @@ What does NOT work (all measured):
   user's model: use a throwaway part.
 - `Hole.Faces(igQueryAll)` of a grouped feature can list only one hole's faces: verify a multi-hole
   feature by scanning the BODY (a cylinder of the relief Ø centred on each hole).
+- **Deleting a hole can take its sketch plane with it** (SE 2023, 2026-12-10, ordered). The case: a
+  `RefPlanes.AddParallelByDistance` plane made only for that hole's sketch. After `hole.Delete()` the plane
+  proxy answers `RPC_E_DISCONNECTED`, so the "retry on the other side" sketch on the same plane fails.
+  - Before reusing the plane, check that it still answers (read `Name`), and rebuild it if not.
+  - Clean-up code should treat `RPC_E_DISCONNECTED` on `Delete` as "already gone", not as a plane left visible.
 
 ## Threaded holes and physical threads
 

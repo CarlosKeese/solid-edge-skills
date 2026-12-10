@@ -1,5 +1,20 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.15 — inclined hole closed by a surface plug; a face replaced by a plane
+
+- `surfaces-and-booleans.md` (new section):
+  - Plug of an inclined hole with two elliptic mouths: `SurfaceByBoundaries` per mouth, `CopySurfaces` of the
+    wall, `StitchSurfaces` → `IsSolid` → `Unions.Add`. What failed is listed with it.
+  - `ReplaceFaces.Add(face, RefPlane)` flattens a conical cap or a warped patch disk. `DeleteFaces` of a conical
+    cap extends the neighbouring countersink instead.
+- `body-booleans.md`: the inclined-hole `DeleteFaces` failure points to the plug.
+- `api-signatures.md`: a duplicate feature `Name` fails `0x807B003F`.
+- `modeling-recipes.md`: inclined hole from `RefPlanes.AddAngularByAngle`, with a reference plane as the pivot and
+  the angle in radians, then a symmetric `ExtrudedCutouts.AddFinite`.
+- `geometry-and-topology.md`: `Body.GetRange` loose by 4.8 mm on a plate with B-spline plug disks; use
+  `GetExactRange` for the body.
+- `holes-and-threads.md`: deleting a hole can delete its sketch plane (`RPC_E_DISCONNECTED` on reuse).
+
 ## 2026.12.14 — closing pockets: what really failed
 
 - `surfaces-and-booleans.md`: the `Thickens` refusal on the Ø4.05 ejector guide was **not** in-context (failed

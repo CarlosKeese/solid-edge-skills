@@ -1,6 +1,6 @@
 {
   "name": "solid-edge-addin",
-  "version": "2026.12.11",
+  "version": "2026.12.15",
   "description": "Build Solid Edge ribbon add-ins in C#/.NET: HKCU registration, ribbon XML, icons, deploy folder, greying out buttons, modeless pick dialogs, edge picking, .NET 10 comhost. Requires solid-edge-com.",
   "author": {
     "name": "Carlos Keese"

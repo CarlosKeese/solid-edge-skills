@@ -4,10 +4,11 @@ description: >
   Plastic injection mold features in Solid Edge (2023/2026) through COM: EDM electrodes (copy the burn surface,
   patch the side gaps, stitch, extend the rim, attach to the electrode block, offset by the spark GAP, unite),
   inter-part copy in context, and annular grooves (O-ring housings, snap-ring grooves, reliefs) associative to
-  the edge in ordered and synchronous parts. Use whenever the task is an electrode, an EDM burn, a cavity or
-  core detail, an O-ring or seal groove, or any mold-making automation in Solid Edge — also in Portuguese
-  ("eletrodo", "eletroerosão", "GAP de faísca", "superfície de queima", "alojamento de o'ring", "canal de anel",
-  "cavidade", "macho").
+  the edge in ordered and synchronous parts, and closing through pockets and inclined holes before wire EDM
+  (flat bottoms, vertical wire start hole). Use whenever the task is an electrode, an EDM burn, a cavity or
+  core detail, an O-ring or seal groove, a wire-EDM preparation, or any mold-making automation in Solid Edge — also
+  in Portuguese ("eletrodo", "eletroerosão", "GAP de faísca", "superfície de queima", "alojamento de o'ring",
+  "canal de anel", "fechar alojamento", "passagem do fio", "cavidade", "macho").
 ---
 
 # Solid Edge mold features: EDM electrodes and annular grooves
@@ -40,6 +41,7 @@ Use mold terminology as the toolroom does: cavity, core, gate, runner, ejector, 
 |---|---|
 | Electrode: burn-surface copy, patch, stitch, extend, attach, GAP offset, what really unites | `references/edm-electrode.md` |
 | O-ring housings, snap-ring grooves, reliefs; sketch plane, overshoot, proving the cut | `references/annular-grooves.md` |
+| Closing through pockets and inclined holes for wire EDM, flat bottoms, the vertical wire start hole | `references/wire-pocket-close.md` |
 
 ## Reporting findings back
 

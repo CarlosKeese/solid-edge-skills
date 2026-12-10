@@ -268,6 +268,9 @@ Goal: add solids to a part that already has a body WITHOUT uniting them (gate/ru
   shows nothing; **without it the base extrusion creates NOTHING** (no body, no union, no error).
   Re-using an `AddBody` name while that body still exists fails `0x807B003F`; after its extrusion is
   deleted the name is free again.
+- **A feature's `Name` must be unique in the tree.** Putting a name that another feature already has fails
+  `0x807B003F`, the same code as the `AddBody` clash. When a command can run more than once on a part, read the
+  existing names first and number past the highest (SE 2023, 2026-12-10).
 - **`Model.Name` is shared by all bodies of the part** (every body reads "Design Model"; renaming
   the new one renamed the part's own body). Never identify or rename bodies through it.
 - **`Model.ExtrudedProtrusions` is the WHOLE PART's list, not the body's** — every Model returns
