@@ -178,14 +178,14 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
    ```
    Every `scripts/…` and `references/…` path in this skill, including inside the reference files,
    is relative to `${CLAUDE_SKILL_DIR}`. `doc` also prints the notes the current project measured
-   (`docs/MEMORIA_SOLID_EDGE_COM.md`, `docs/sdk/`), found from the working directory or `APIQ_PROJECT`.
+   (`docs/MEMORIA_SOLID_EDGE_COM.md`), found from the working directory or `APIQ_PROJECT`.
    The full `api.json` is looked up in `~/.solid-edge-com/` (or `SOLID_EDGE_COM_DATA`, or `APIQ_DB`; not in
    AppData, which the Microsoft Store Python sees virtualized).
    The official one-line descriptions on the Siemens SDK site are the typelib **helpstrings**:
    ~74 % of members carry one, so `apiq sig`/`doc` with an `api.json` shows the same text offline.
-   In AutoEDM, `tools\build-sdk.ps1` dumps every typelib (embedded ones included) and writes a
-   browsable local SDK to `docs/sdk/` (one page per object, measured notes linked) — machine-generated,
-   not versioned.
+   `scripts/build-sdk.ps1` dumps every typelib (embedded ones included) and writes a browsable local
+   SDK to `~/.solid-edge-com/sdk/` (one page per object, measured notes linked) — one per machine,
+   shared by every project, never committed.
    It runs with no setup: without an `api.json` it answers from the bundled `scripts/index/`
    (existence, param count, DISPID, return type, out-param flag); per-parameter names and
    direction need the `api.json` from ApiDump. The bundled index is **one build** (SE 2026) —

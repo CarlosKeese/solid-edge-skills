@@ -1,5 +1,15 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.25 — the local SDK generator lives here, one SDK per machine
+
+- `scripts/build-sdk.ps1` and `scripts/build_sdk.py` (new, moved from AutoEDM): inventory plus a browsable SDK in
+  `~/.solid-edge-com/sdk/`, shared by every project instead of one copy in each `docs/sdk/`. `--project` adds a
+  project's measured notes. The generator refuses to empty a folder that is not an earlier SDK.
+  Fixed on the way: the old script missed `PropAuto.dll` (`SolidEdgeFileProperties`, registered with an 8.3 path) and
+  `SEScreenCapture.dll` (not registered), and its registry scan could take minutes.
+- `apiq.py doc` points to that folder; `docs/sdk/` of a project is no longer read.
+- `discovery.md`, `geometry-and-topology.md`: references to AutoEDM's removed `docs/api/` and its generators dropped.
+
 ## 2026.12.23 — generic examples
 
 - Examples rewritten without project-specific names. No change to the recipes.

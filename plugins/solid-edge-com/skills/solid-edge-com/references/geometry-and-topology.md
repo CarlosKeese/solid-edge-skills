@@ -101,9 +101,9 @@ a body face against a feature face *in one pass* (above), but it is not a durabl
 2026-09-11 the same two R0.277 mm faces came back as IDs 253/218 before an edit and 636/550 after.
 Anything that must survive an edit wants `Face.GetReferenceKey([out] ReferenceKey, [opt][out] KeySize)`.
 
-**The live object exposes more than the generated reference lists** (AutoEDM's `docs/api/`, built from a reflection dump). Introspecting a real `Face` on SE 2023
+**The live object exposes more than the generated reference lists** (a catalog AutoEDM once built by interop reflection). Introspecting a real `Face` on SE 2023
 printed **42** members, including `GetFacetDataEx`, `GetRenderLineData` and `FeatureIDsAndNames` —
-none of which appear in `docs/api/SolidEdgeGeometry.md`. The generated reference is a floor, not a
+none of which appeared in it. The generated reference is a floor, not a
 ceiling: when something you need seems absent, dump the live member list before concluding it
 doesn't exist.
 
