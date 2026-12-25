@@ -20,7 +20,7 @@ Commands:
   apiq find <regex>                 members (of any type) whose name matches
   apiq sig <Type>.<Member>          detailed signature, with flags per parameter
   apiq doc <Type>.<Member>          sig + official description + the skill's measured notes + links
-                                    (local page in docs/sdk and the Siemens page)
+                                    (local page in ~/.solid-edge-com/sdk, if built, and the Siemens page)
   apiq enum <regex>                 enums whose name matches, with their values
   apiq const <regex>                constants whose name matches (in any enum)
   apiq value <number>               which constants have this value (reverse lookup)
@@ -240,13 +240,13 @@ SKILL_DIR = HERE.parent
 
 def find_project_root():
     """The project whose measured notes 'doc' includes: APIQ_PROJECT, or the first folder above the
-    current directory that has docs/MEMORIA_SOLID_EDGE_COM.md or docs/sdk/ (AutoEDM has both)."""
+    current directory that has docs/MEMORIA_SOLID_EDGE_COM.md (AutoEDM has it)."""
     env = os.environ.get("APIQ_PROJECT")
     if env:
         return Path(env).resolve()
     cwd = Path.cwd().resolve()
     for d in (cwd, *cwd.parents):
-        if (d / "docs" / "MEMORIA_SOLID_EDGE_COM.md").is_file() or (d / "docs" / "sdk").is_dir():
+        if (d / "docs" / "MEMORIA_SOLID_EDGE_COM.md").is_file():
             return d
     return SKILL_DIR
 
@@ -329,9 +329,9 @@ class Backend:
                     print(f"    ... and {len(notes) - 15} more")
             else:
                 print("  measured notes: none - behaviour not measured yet")
-            page = REPO_ROOT / "docs" / "sdk" / lib / f"{t}.md"
+            page = inventory_dir() / "sdk" / lib / f"{t}.md"
             if page.is_file():
-                print(f"  local SDK   : {page.relative_to(REPO_ROOT).as_posix()}#{m.lower()}")
+                print(f"  local SDK   : {page.as_posix()}#{m.lower()}")
             if not t.startswith("_"):
                 print(f"  Siemens SDK : {SIEMENS_SDK}{lib}~{t}~{m}.html  (SE 2023 online: remarks, parameters, example)")
         if not seen:

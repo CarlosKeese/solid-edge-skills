@@ -36,9 +36,8 @@ every `DumpObject`/"Inspect selection" click harvests the typelib of every objec
 Practical effect: `SolidEdgeGeometry`/`SolidEdgeAssembly` — which the one-shot `ModelingProbe`
 seeds never reliably reached — fill in naturally the moment the human selects any live Face,
 Edge, or Occurrence and clicks "Inspect selection." No need to re-run a big seeded probe once
-this is accumulating. `tools/generate_api_docs.py` auto-discovers the newest
-`SE_API_dump_*.txt` between `%LOCALAPPDATA%\AutoEDM\logs` and the old `bin/Debug` location (or
-takes an explicit path as `argv[1]`).
+this is accumulating. For browsable pages, use `scripts/build-sdk.ps1`: it reads the installed
+typelibs, not this dump.
 
 Emit **parameter types and direction**, not just names — read each param's
 `ELEMDESC` (`FUNCDESC.lprgelemdescParam`) for the `TYPEDESC` (resolve `VT_PTR` → `*`,

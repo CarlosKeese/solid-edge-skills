@@ -1,7 +1,7 @@
 # scripts/ — discover the API instead of guessing
 
-Three things live here: a **static inventory builder**, a **live introspection tool**, and
-**pre-built greppable indexes** of one real installation.
+Four things live here: a **static inventory builder**, a **browsable SDK generator** on top of it, a
+**live introspection tool**, and **pre-built greppable indexes** of one real installation.
 
 Start with the indexes — they answer most questions with no build and no running SE.
 
@@ -104,6 +104,18 @@ overrides it), and, to keep the version flags, the diff against an older build's
 python make-index.py --api api.json --out index
 python make-index.py --compare index path/to/older/index --older-label "Solid Edge 2023, build ..."
 ```
+
+### `build-sdk.ps1` — inventory and browsable SDK in one step
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build-sdk.ps1            # -SkipDump reuses the current api.json
+```
+
+It finds the install and the embedded typelibs, runs ApiDump into `~/.solid-edge-com/` (`SOLID_EDGE_COM_DATA`
+moves it) and then `build_sdk.py`, which writes `~/.solid-edge-com/sdk/README.md` and one page per object: official
+description, direction of each parameter, measured notes of the skills, link to the Siemens page. `-Project <folder>`
+adds a project's own notes. Page labels are in Portuguese. One copy per machine serves every project; do not commit
+it, the descriptions are Siemens' text.
 
 ## 3. `apiq.py` — query the inventory
 
