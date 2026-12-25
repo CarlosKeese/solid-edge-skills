@@ -90,6 +90,14 @@ the dimension is created, attached to something, and shows a wrong number.
 - `view.ModelToView(x,y,z, [out] vx, [out] vy)` and `DVLine2d.GetStartPoint/GetEndPoint`,
   `DVArc2d.GetCenterPoint/.Radius` share ONE space: **view-local, model metres, no scale**.
   Sheet = `view.GetOrigin` + `ScaleFactor` × local. Find 2D edges geometrically with these.
+- **`DrawingView.Range` is the view's frame on the sheet, not the geometry** — never read a part size from it
+  (SE 2026, 226.00.11.04, 2026-12-25). 20 × 20 × 5 mm part, front view from
+  `AddPartView(link, 4, 2, 0.297, 0.21, 0)`, scale 2: `Range` gave 52.7 × 22.7 mm on the sheet = the 40 × 10 mm of
+  geometry plus 6.35 mm on each side. Divided by the scale it reads 26.35 × 11.35 mm, a plausible wrong size. The
+  view's four `DVLines2d` gave `Length` 20, 20, 5 and 5 mm (the API returns metres), already in model size: do not
+  divide by the scale. Checked against the known part size. The 6.35 mm margin was measured on this one view only;
+  do not subtract it as a constant. Recipe: part sizes from `DVLines2d` (`Length`) or from the model; `Range` only
+  to place the view on the sheet.
 - The typed hop `DVLine2d.Reference/GetReferenceKey` → 3D edge throws `DISP_E_TYPEMISMATCH`
   with interop 219 against SE 223 — don't build on it; match geometry instead.
 
