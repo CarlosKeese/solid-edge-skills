@@ -1,5 +1,10 @@
 # CHANGELOG — solid-edge-draft
 
+## 2026.12.25 — `DrawingView.Range` is the view frame, not the geometry
+
+- `drafts.md` (views): `Range` came back 6.35 mm larger than the geometry on each side (one view measured, SE 2026).
+  Take part sizes from `DVLines2d` (`Length`) or the model; use `Range` only to place the view.
+
 ## 2026.12.23 — generic examples
 
 - Examples rewritten without project-specific names. No change to the recipes.
