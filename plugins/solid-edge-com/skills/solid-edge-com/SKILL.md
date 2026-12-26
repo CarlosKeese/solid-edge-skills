@@ -99,7 +99,7 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
 - **A feature `Add` that doesn't throw may still have failed.** Check
   `feature.Status == igFeatureOK (1216476310)` after every `Add` (compare via `Convert.ToInt64`). SE does
   **not** roll a failed feature back — `Delete()` it before retrying.
-- **Then MEASURE the geometry.** Status OK is not proof: read the face back
+- **Then MEASURE the geometry.** Status OK is not proof (a 1:1 scale is OK and changes nothing): read the face back
   (`Body.Faces[igQueryCylinder]` + `Geometry.Radius` / `GetRange`).
 - **Some exports act on the ACTIVE document, whatever object you call them on.**
   `Models.SaveAsFlatDXFEx` on an open-but-not-active part writes a DXF with zero entities, no
@@ -155,6 +155,8 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
   consumed empties `UndoTransactionCount()` to 0, silently. Locate a plane with
   `RefPlane.GetRootPoint`/`GetNormal`, never by probing it with a sketch. Undo transactions
   (`ISECommandEx.BeginUndoTransaction`) wipe it too — don't use them.
+- **So does opening a sketch while another one is still open.** Call `Profile.End` on each profile
+  before the next `ProfileSets.Add` or `Profiles.Add`; otherwise the count drops to 0, with no error.
 - **Cancel/preview = `PartDocument.Undo(n)`, n measured** as the change in `UndoTransactionCount()`
   (1 per ordered feature, 3 per synchronous one). Re-read every face afterwards — the old proxies
   are dead. Assemblies have no `Undo`.

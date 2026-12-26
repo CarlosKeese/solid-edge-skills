@@ -104,6 +104,9 @@ API references: `api-signatures.md` (confirmed facts, undo, groups, scale, multi
   (223.00.13.05), empty test part, through the AutoEDM bridge. Also works with a part that has geometry;
   the next call already sees `InPlaceActivated == True`. In this state `Documents` lists only the
   assembly — the part is reachable through `ActiveDocument`.
+  **If the part is already open in its own window, 57872 only activates that window** and
+  `InPlaceActivated` stays False (SE 2026 226.00.11.04, 2026-12-25, one case). It entered after closing the
+  part, saving the assembly, selecting the occurrence again and `DoIdle`. Check the flag, not the absence of an error.
   **Being in context does NOT unlock inter-part copy** (measured 2026-11-30, out of process, target
   part really in context): `CopySurfaces.Add(6, Face[] typed)` with the faces of ANOTHER occurrence's
   `PartDocument.Models.Item(1).Body` → `E_FAIL`, nothing created; `Occurrence.Body` → `E_FAIL`. Use the file route
@@ -251,6 +254,8 @@ Add(VT_I4 NumberOfBodies, [in] SAFEARRAY(VT_DISPATCH)* BodyArray,
 - Measured on an ordered part whose body is a part copy: 1.01/1.02/1.03 → exact range ratios
   1.01000/1.02000/1.03000, `Status` = `igFeatureOK`, `get_NonUniformScale` reads them back,
   `Name` is writable and shows in the PathFinder (`EdgebarName`). `Delete()` removes it cleanly.
+- Factors 1/1/1 are accepted: the feature is created with `Status` = `igFeatureOK` and the body does not
+  change (SE 2026 226.00.11.04, 2026-12-26). Compare the volume before and after.
 
 ```csharp
 object[] args = [1, bodies /* Body[] */, fx, fy, fz, new DispatchWrapper(null)];
@@ -299,7 +304,8 @@ stack with `PartDocument.UndoTransactionCount()` (method, 0 args).
 | Feature `Add` in ORDERED (extruded protrusion) | +1 per feature |
 | Feature `Add` in SYNCHRONOUS | +3 per feature |
 | Rename a feature / paint a face style | +1 to +2 / +1 |
-| `ProfileSets.Add`, `Profiles.Add`, `RefPlanes.AddParallelByDistance` | 0 (not undo steps) |
+| `ProfileSets.Add`, `Profiles.Add`, `RefPlanes.AddParallelByDistance` | 0 (not undo steps), if no other profile is open |
+| **`ProfileSets.Add` or `Profiles.Add` while another profile has not had its `End`** (SE 2026) | **→ 0**, at once |
 | `ProfileSet.Delete()` of a sketch a feature CONSUMED | no harm |
 | **`ProfileSet.Delete()` of a sketch NO feature consumed** (a probe sketch) | **→ 0**, at once or at the next `RefPlanes.Add…` |
 | **`ISECommandEx.BeginUndoTransaction` … `ISECommandEx2.EndUndoTransaction`** | **→ 0**, and stays 0 |
@@ -315,6 +321,21 @@ modifier). On a new part, `RefPlanes.Item(1..3)` read normals (0,0,1), (1,0,0), 
 origin; a plane parallel to the top face (Z 30) at 5 mm reads Z 35 on side 2 and Z 25 on side 1. The
 sign of `GetNormal` may differ from the sketch frame's U×V — compare distances in absolute value or
 test both sides. Only open the sketch on the plane that passed. (AutoEDM: `ProfilePlaneFrame.OfRefPlane`.)
+
+**The open-sketch trap (SE 2026 226.00.11.04, 2026-12-26, out of process, throwaway parts).** Opening a
+profile while another is still open empties the stack in ORDERED and in SYNCHRONOUS:
+
+| Sequence | Stack, ordered / synchronous |
+|---|---|
+| set → profile → circle → `End(1)`, then a new set → profile → circle → `End(1)` | 6 → 6 / 3 → 3 |
+| one set, three profiles, each with its `End(1)` before the next `Profiles.Add` | 6 → 6 / 3 → 3 |
+| set → profile (empty or with a circle), **no `End`**, then `ProfileSets.Add` | 6 → **0** / 3 → **0** |
+| one set, profile, **no `End`**, then a second `Profiles.Add` | 6 → **0** / not measured |
+
+8 of 8 on the third row, with the first profile empty or drawn. No call fails. The features stay, but
+`PartDocument.Undo(1)` afterwards returns with no error and undoes nothing (same call on an intact stack:
+7 → 6 steps, the cut gone). Rule: `End` each profile before opening the next one. An ended sketch that no
+feature consumed yet does no harm while it exists. Not measured on SE 2023.
 
 **Transactions — do not use.** `ISECommandEx2` (with `EndUndoTransaction`) is missing from
 Interop.SolidEdge 219; declared by hand it works: IID `{7c4aeeeb-93b0-48f4-b81d-07713327a293}`,

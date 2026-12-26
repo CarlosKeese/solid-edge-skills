@@ -80,6 +80,10 @@ reads `E_FAIL`, and `Delete()` on the wrong item is destructive. Occurrence name
 
 Keep one part grounded as the datum; delete the rest.
 
+**Removing a ground can MOVE parts.** A relation that was inert between two grounded parts
+(`DetailedStatus = 4`) starts to govern as soon as one side is free, and pulls it into place: 60 mm in the
+measured case (SE 2026 226.00.11.04, 2026-12-26). Read the poses before and after ungrounding.
+
 ## Trap 2 — the `NormalsAligned` flag ⚠️ status downgraded
 
 The field note said the flag **reads backwards**: face-to-face CONTACT (outward normals
@@ -255,6 +259,11 @@ occ.GetTransform(out double x, out double y, out double z,
 | 32832 | NonAlgebraic |
 | 32896 | Unknown |
 
+**A conflict shows on the OLD relation too.** Adding a relation that contradicts a solved one leaves the new
+one at 5 (Unsatisfied) and drops the **old** one from 1 to 0 (Unknown), while the part becomes OverDefined
+(SE 2026 226.00.11.04, 2026-12-26). So a status 0 on a relation you did not touch
+points to the one you just added. Not measured: whether deleting the new one restores the old.
+
 And **`GetTransform` is the only way to see that the relation actually moved the part.**
 Measured after a successful planar:
 
@@ -336,6 +345,8 @@ old file stays usable by other assemblies that still reference it.
   (`B` → `C`), make sure nothing else references the old file, move it to a backup folder, then copy
   the new source onto the name. Check by geometry afterwards (the new `B` measured 62 × 70 × 86, the
   tube it came from, not the old bracket).
+- `Occurrence.Replace` keeps `OccurrenceID` (SE 2026 226.00.11.04, 2026-12-26): the ID says "same
+  occurrence", not "same file". Compare `OccurrenceFileName` as well.
 - `Occurrence.Visible` filters "what is shown on screen"; under a visible subassembly use
   `SubOccurrence.Visible` / `SubOccurrenceFileName` / `SubOccurrenceDocument` (there is no
   `OccurrenceFileName` on a `SubOccurrence`).
