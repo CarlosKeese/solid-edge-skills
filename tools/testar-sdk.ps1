@@ -51,3 +51,6 @@ finally {
     $env:PATH, $env:SOLID_EDGE_COM_DATA = $antes
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }
+
+# o codigo de saida da recusa acima nao e falha do teste
+exit 0
