@@ -22,7 +22,7 @@ function Invoke-Generator {
 
 $antes = $env:PATH, $env:SOLID_EDGE_COM_DATA
 try {
-    $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
+    $env:PATH = "$env:WINDIR\System32"   # sem a C:\Windows: o instalador do Python poe o py.exe nela
     $env:SOLID_EDGE_COM_DATA = $dados
     foreach ($p in 'python', 'py', 'dotnet') { Assert-That (-not (Get-Command $p -ErrorAction SilentlyContinue)) "$p fora do caminho" }
 
