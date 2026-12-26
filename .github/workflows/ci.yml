@@ -1,0 +1,76 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # a versão é comparada com a da main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Conferir a árvore
+        if: github.event_name != 'pull_request'
+        run: python tools/conferir.py
+      - name: Conferir a árvore e a versão das skills mudadas
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: python tools/conferir.py --base "$BASE"
+      - name: Empacotar para o claude.ai
+        run: python tools/pack_skills.py
+      - name: Consultar o índice que vai no pacote, sem o api.json
+        env:
+          SOLID_EDGE_COM_DATA: ${{ runner.temp }}/vazio
+        run: |
+          apiq=plugins/solid-edge-com/skills/solid-edge-com/scripts/apiq.py
+          mkdir -p "$SOLID_EDGE_COM_DATA"
+          python $apiq sig Face.GetRange | tee /dev/stderr | grep -q 'Face.GetRange(2 params)'
+          python $apiq value 1216476310 | tee /dev/stderr | grep -q igFeatureOK
+  programas:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar os programas C# da skill
+        shell: pwsh
+        run: |
+          foreach ($p in Get-ChildItem plugins -Recurse -Filter *.csproj) {
+            dotnet build $p.FullName -c Release --nologo
+            if ($LASTEXITCODE) { throw "Não compilou: $($p.Name)" }
+          }
+  # O SolidEdgeMcp embute estas skills (se_guia e as notas do se_api_search): aqui ele é testado com o texto novo.
+  mcp:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosKeese/SolidEdgeMcp
+      - name: Embutir a skill deste commit
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          # Com a credencial do próprio CI: sem ela, o limite do GitHub é dividido com as outras máquinas do mesmo endereço.
+          $PSDefaultParameterValues['Invoke-RestMethod:Authentication'] = 'Bearer'
+          $PSDefaultParameterValues['Invoke-RestMethod:Token'] = ConvertTo-SecureString $env:GH_TOKEN -AsPlainText -Force
+          ./tools/atualizar-skills.ps1 -Commit $env:COMMIT
+          if ((Get-Content recursos/skills.json -Raw | ConvertFrom-Json).commit -ne $env:COMMIT) { throw 'Veio outra revisão da skill.' }
+      - name: Testar o servidor MCP com ela
+        run: dotnet test tests/SolidEdgeMcp.Tests.csproj -c Release --nologo

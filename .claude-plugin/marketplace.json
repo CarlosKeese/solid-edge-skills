@@ -15,7 +15,7 @@
     {
       "name": "solid-edge-motion",
       "source": "./plugins/solid-edge-motion",
-      "description": "Animate and simulate Solid Edge assemblies: articulated joints, poses frame by frame, movie recording, and the Animation (Motion/DDM) environment with gravity, contact and springs. Requires solid-edge-com."
+      "description": "Animate and simulate Solid Edge assemblies through COM: articulated joints, poses frame by frame, movie recording, and the native Animation (Motion/DDM) environment with joints, gravity, contact and springs. Requires solid-edge-com."
     },
     {
       "name": "solid-edge-draft",
