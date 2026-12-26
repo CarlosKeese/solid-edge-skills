@@ -1,5 +1,11 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.27 — deleting a sketch is safe after `Profile.End`
+
+- `api-signatures.md`, `errors.md`, `SKILL.md`: corrected the 2026-10-29 rule. The undo stack is emptied by deleting
+  a sketch whose profile never got its `End`, not by deleting one no feature consumed. `End(1)` then `Delete()` keeps
+  the stack, in ordered and synchronous (SE 2026 226.00.11.04, 2026-12-26).
+
 ## 2026.12.26 — an open sketch empties the undo stack; assembly findings
 
 Measured on SE 2026 (226.00.11.04), out of process, on throwaway parts, assemblies and copies.

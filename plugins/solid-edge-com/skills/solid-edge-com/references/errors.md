@@ -149,12 +149,13 @@ this was a part designed in context, not one in in-place edit.
 
 ## Ctrl+Z does nothing after a command; `UndoTransactionCount()` reads 0 (SE 2023, 2026-10-29)
 
-**Cause:** the command deleted a sketch that no feature consumed (`ProfileSet.Delete()` of a probe
+**Cause:** the command deleted a sketch without calling `Profile.End` first (`ProfileSet.Delete()` of a probe
 sketch, typically used to find where a new reference plane landed) — in ordered mode that empties the
 document's undo stack, at once or at the next `RefPlanes.Add…`. Opening a second profile or profile set while
 the first has not had its `End` does the same, in both modes (SE 2026, 2026-12-26). Wrapping the work in
 `ISECommandEx.BeginUndoTransaction`/`ISECommandEx2.EndUndoTransaction` empties it too. No error is raised.
-**Fix:** `End` each profile before opening the next; locate planes with `RefPlane.GetRootPoint`/`GetNormal` and open a sketch only on the plane
+**Fix:** `End` each profile before opening the next and before deleting its sketch (SE 2026);
+locate planes with `RefPlane.GetRootPoint`/`GetNormal` and open a sketch only on the plane
 that passed; discard unused API planes with `Visible = false`; do not use undo transactions. Guard
 with a before/after `UndoTransactionCount()` in a probe. → `api-signatures.md`, "Undo, preview…".
 
