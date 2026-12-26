@@ -15,30 +15,52 @@
 // Nada é registrado no sistema: LoadTypeLibEx usa REGKIND_NONE.
 // Nada é executado: a typelib é metadata, não código.
 //
+// Também escreve o SDK navegável (SdkPages.cs), a partir dos mesmos dados.
+//
+// C# 5 e só o .NET Framework: compila com o csc.exe que já vem no Windows, sem SDK, sem Python e
+// sem NuGet. Quem compila e chama é o build-sdk.ps1. Por isso nada de $"", ?., => em membro, out var.
+//
 // Uso:
-//   ApiDump --dir "C:\Program Files\Siemens\Solid Edge 2026\Program" \
-//           --out api.json --typelibs typelibs.json
+//   ApiDump --dir "C:\Program Files\Siemens\Solid Edge 2026\Program" ^
+//           --out api.json --typelibs typelibs.json --sdk sdk --skill <pasta da skill>
 //   ApiDump --file "...\Part.tlb" --out part.json
 
+using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
-using System.Runtime.Versioning;
 using System.Security.Cryptography;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Text;
+// Um a um: System.Runtime.InteropServices ainda tem versões antigas destes nomes.
+using ITypeInfo = System.Runtime.InteropServices.ComTypes.ITypeInfo;
+using ITypeLib = System.Runtime.InteropServices.ComTypes.ITypeLib;
+using TYPEKIND = System.Runtime.InteropServices.ComTypes.TYPEKIND;
+using TYPEDESC = System.Runtime.InteropServices.ComTypes.TYPEDESC;
+using INVOKEKIND = System.Runtime.InteropServices.ComTypes.INVOKEKIND;
+using FUNCKIND = System.Runtime.InteropServices.ComTypes.FUNCKIND;
+using PARAMFLAG = System.Runtime.InteropServices.ComTypes.PARAMFLAG;
+using TYPEFLAGS = System.Runtime.InteropServices.ComTypes.TYPEFLAGS;
+using IMPLTYPEFLAGS = System.Runtime.InteropServices.ComTypes.IMPLTYPEFLAGS;
+using TYPELIBATTR = System.Runtime.InteropServices.ComTypes.TYPELIBATTR;
+using TYPEATTR = System.Runtime.InteropServices.ComTypes.TYPEATTR;
+using FUNCDESC = System.Runtime.InteropServices.ComTypes.FUNCDESC;
+using VARDESC = System.Runtime.InteropServices.ComTypes.VARDESC;
+using ELEMDESC = System.Runtime.InteropServices.ComTypes.ELEMDESC;
+using VARKIND = System.Runtime.InteropServices.ComTypes.VARKIND;
 
-namespace SeApiRecon.ApiDump;
-
-[SupportedOSPlatform("windows")]
+namespace SeApiRecon.ApiDump
+{
 internal static class Program
 {
     private static int Main(string[] args)
     {
         try
         {
+            Console.OutputEncoding = new UTF8Encoding(false);
             var options = CliOptions.Parse(args);
-            if (options is null)
+            if (options == null)
             {
                 Console.Error.WriteLine(CliOptions.Usage);
                 return 2;
@@ -50,9 +72,10 @@ internal static class Program
                 Console.Error.WriteLine("ApiDump: nenhuma .tlb encontrada nos caminhos informados.");
                 return 1;
             }
+            // Antes da leitura: uma pasta errada em --sdk tem de falhar já, e sem tocar em nada.
+            if (options.SdkPath != null) SdkPages.CheckOutput(options.SdkPath);
 
-            Console.Error.WriteLine($"ApiDump: lendo {files.Count} type librar{(files.Count == 1 ? "y" : "ies")}...");
-
+            Console.Error.WriteLine("ApiDump: lendo " + files.Count + " type libraries...");
             var libs = new List<TypeLibRecord>(files.Count);
             var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in files)
@@ -60,175 +83,173 @@ internal static class Program
                 var record = TypeLibDumper.Dump(file);
                 // A mesma typelib pode vir solta (--dir) e embutida num .exe/.ocx (--file):
                 // SE3Dtrans, SEAcisTrans, SEPreview e SeThumbnail no SE 2023. Entra uma vez só.
-                if (record.Error is null && record.Libid is not null)
+                if (record.Error == null && record.Libid != null)
                 {
-                    var key = $"{record.Libid} {record.Major}.{record.Minor}";
-                    if (seen.TryGetValue(key, out var first))
+                    var key = record.Libid + " " + record.Major + "." + record.Minor;
+                    string first;
+                    if (seen.TryGetValue(key, out first))
                     {
-                        Console.Error.WriteLine($"  {Path.GetFileName(file),-28} ignorada: mesma typelib de {first}");
+                        Console.Error.WriteLine("  {0,-28} ignorada: mesma typelib de {1}", Path.GetFileName(file), first);
                         continue;
                     }
                     seen[key] = Path.GetFileName(file);
                 }
                 libs.Add(record);
-                var status = record.Error is null
-                    ? $"{record.TypeCount} tipos, {record.Types.Sum(t => t.Members.Count)} membros"
-                    : $"ERRO: {record.Error}";
-                Console.Error.WriteLine($"  {Path.GetFileName(file),-28} {status}");
+                Console.Error.WriteLine("  {0,-28} {1}", Path.GetFileName(file), record.Error == null
+                    ? record.TypeCount + " tipos, " + record.Types.Sum(t => t.Members.Count) + " membros"
+                    : "ERRO: " + record.Error);
             }
 
             var root = new DumpRoot
             {
                 GeneratedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
-                Tool = "ApiDump (SE-API-Recon) — ITypeLib/ITypeInfo, REGKIND_NONE",
+                Tool = "ApiDump (solid-edge-skills) — ITypeLib/ITypeInfo, REGKIND_NONE",
                 Host = new HostInfo
                 {
-                    Os = Environment.OSVersion.VersionString,
+                    Os = WindowsVersion(),
                     Is64BitProcess = Environment.Is64BitProcess,
-                    Runtime = RuntimeInformation.FrameworkDescription,
-                    Architecture = RuntimeInformation.ProcessArchitecture.ToString(),
+                    Runtime = ".NET Framework " + Environment.Version,
+                    Architecture = Environment.Is64BitProcess ? "X64" : "X86",
                 },
                 SolidEdge = SolidEdgeInstall.Find(options.Directory ?? options.Files.Select(Path.GetDirectoryName).FirstOrDefault()),
                 Totals = Totals.From(libs),
                 Typelibs = libs,
             };
-            if (root.SolidEdge is { } se)
-                Console.Error.WriteLine($"ApiDump: {se.Product}, build {se.Build}, language {se.Language}");
+            var se = root.SolidEdge;
+            if (se != null)
+                Console.Error.WriteLine("ApiDump: " + se.Product + ", build " + se.Build + ", language " + se.Language);
 
-            var json = JsonSerializer.Serialize(root, JsonOpts);
-            WriteOut(options.OutPath, json);
-
-            if (options.TypelibsPath is not null)
-            {
-                var summary = libs.Select(l => new TypeLibSummary
-                {
-                    File = l.File,
-                    FileName = l.FileName,
-                    Sha256 = l.Sha256,
-                    Bytes = l.Bytes,
-                    FileVersion = l.FileVersion,
-                    FileLastWriteUtc = l.FileLastWriteUtc,
-                    Name = l.Name,
-                    Doc = l.Doc,
-                    Libid = l.Libid,
-                    Major = l.Major,
-                    Minor = l.Minor,
-                    Lcid = l.Lcid,
-                    Flags = l.Flags,
-                    TypeCount = l.TypeCount,
-                    MemberCount = l.Types.Sum(t => t.Members.Count),
-                    Error = l.Error,
-                }).ToList();
-
-                var summaryRoot = new TypelibsRoot
+            if (options.OutPath != null || options.SdkPath == null) WriteOut(options.OutPath, root);
+            if (options.TypelibsPath != null)
+                WriteOut(options.TypelibsPath, new TypelibsRoot
                 {
                     GeneratedAtUtc = root.GeneratedAtUtc,
                     SourceDirectory = options.Directory,
-                    Count = summary.Count,
-                    Typelibs = summary,
-                };
-                WriteOut(options.TypelibsPath, JsonSerializer.Serialize(summaryRoot, JsonOpts));
-            }
+                    Count = libs.Count,
+                    Typelibs = libs.Select(l => new TypeLibSummary
+                    {
+                        File = l.File,
+                        FileName = l.FileName,
+                        Sha256 = l.Sha256,
+                        Bytes = l.Bytes,
+                        FileVersion = l.FileVersion,
+                        FileLastWriteUtc = l.FileLastWriteUtc,
+                        Name = l.Name,
+                        Doc = l.Doc,
+                        Libid = l.Libid,
+                        Major = l.Major,
+                        Minor = l.Minor,
+                        Lcid = l.Lcid,
+                        Flags = l.Flags,
+                        TypeCount = l.TypeCount,
+                        MemberCount = l.Types.Sum(t => t.Members.Count),
+                        Error = l.Error,
+                    }).ToList(),
+                });
 
-            var t = root.Totals;
-            Console.Error.WriteLine(
-                $"ApiDump: {t.Typelibs} typelibs lidas ({t.TypelibsFailed} com erro), " +
-                $"{t.Types} tipos, {t.Interfaces} interfaces/dispinterfaces, {t.CoClasses} coclasses, " +
-                $"{t.Enums} enums ({t.EnumValues} valores), {t.Members} membros, {t.Parameters} parâmetros.");
+            var n = root.Totals;
+            Console.Error.WriteLine("ApiDump: " + n.Typelibs + " typelibs lidas (" + n.TypelibsFailed + " com erro), "
+                + n.Types + " tipos, " + n.Interfaces + " interfaces/dispinterfaces, " + n.CoClasses + " coclasses, "
+                + n.Enums + " enums (" + n.EnumValues + " valores), " + n.Members + " membros, " + n.Parameters + " parâmetros.");
+
+            if (options.SdkPath != null)
+                Console.Error.WriteLine(SdkPages.Write(root, options.SdkPath, options.SkillPath, options.ProjectPath));
             return 0;
+        }
+        catch (UsageException ex)
+        {
+            Console.Error.WriteLine("ApiDump: " + ex.Message);
+            return 2;
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"ApiDump: falha inesperada: {ex}");
+            Console.Error.WriteLine("ApiDump: falha inesperada: " + ex);
             return 1;
         }
     }
 
-    private static void WriteOut(string? path, string json)
+    /// <summary>Do registro: sem manifesto, Environment.OSVersion diz 6.2 em qualquer Windows novo.</summary>
+    private static string WindowsVersion()
     {
-        if (path is null)
+        using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
         {
-            Console.Out.Write(json);
-            return;
+            var build = k == null ? null : k.GetValue("CurrentBuildNumber") as string;
+            return build == null ? Environment.OSVersion.VersionString : "Microsoft Windows NT 10.0." + build + ".0";
         }
-
-        var dir = Path.GetDirectoryName(Path.GetFullPath(path));
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        File.WriteAllText(path, json);
-        Console.Error.WriteLine($"ApiDump: escrito {path} ({new FileInfo(path).Length:N0} bytes)");
     }
 
-    internal static readonly JsonSerializerOptions JsonOpts = new()
+    private static void WriteOut(string path, object value)
     {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
+        if (path == null)
+        {
+            Json.Write(Console.Out, value);
+            return;
+        }
+        var dir = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        using (var w = new StreamWriter(path, false, new UTF8Encoding(false), 1 << 16)) Json.Write(w, value);
+        Console.Error.WriteLine("ApiDump: escrito " + path + " (" + new FileInfo(path).Length.ToString("N0", CultureInfo.InvariantCulture) + " bytes)");
+    }
+}
+
+/// <summary>Erro de quem chamou (caminho errado): só a mensagem, sem pilha.</summary>
+internal sealed class UsageException : Exception
+{
+    public UsageException(string message) : base(message) { }
 }
 
 internal sealed class CliOptions
 {
-    public const string Usage = """
-        Uso:
-          ApiDump --dir <pasta com .tlb> [--out api.json] [--typelibs typelibs.json]
-          ApiDump --file <arquivo.tlb> [--file ...] [--out api.json]
+    public const string Usage =
+        "Uso:\n" +
+        "  ApiDump --dir <pasta com .tlb> [--out api.json] [--typelibs typelibs.json]\n" +
+        "  ApiDump --file <arquivo.tlb> [--file ...] [--out api.json]\n" +
+        "  ... --sdk <pasta de saída> --skill <pasta da skill> [--project <pasta do projeto>]\n\n" +
+        "Sem --out nem --sdk, o JSON vai para stdout. Mensagens de progresso vão para stderr.";
 
-        Sem --out, o JSON vai para stdout. Mensagens de progresso vão para stderr.
-        """;
+    public string Directory, OutPath, TypelibsPath, SdkPath, SkillPath, ProjectPath;
+    public readonly List<string> Files = new List<string>();
 
-    public string? Directory { get; private init; }
-    public List<string> Files { get; private init; } = [];
-    public string? OutPath { get; private init; }
-    public string? TypelibsPath { get; private init; }
-
-    public static CliOptions? Parse(string[] args)
+    public static CliOptions Parse(string[] args)
     {
-        string? dir = null, outPath = null, tlPath = null;
-        var files = new List<string>();
-
+        var o = new CliOptions();
         for (var i = 0; i < args.Length; i++)
         {
             var a = args[i];
-            string Next()
-            {
-                if (i + 1 >= args.Length) throw new ArgumentException($"{a} exige um valor.");
-                return args[++i];
-            }
-
+            if (a == "-h" || a == "--help") return null;
+            if (i + 1 >= args.Length) throw new UsageException(a + " exige um valor.");
+            var value = args[++i];
             switch (a)
             {
-                case "--dir": dir = Next(); break;
-                case "--file": files.Add(Next()); break;
-                case "--out": outPath = Next(); break;
-                case "--typelibs": tlPath = Next(); break;
-                case "-h" or "--help": return null;
-                default:
-                    Console.Error.WriteLine($"ApiDump: argumento desconhecido: {a}");
-                    return null;
+                case "--dir": o.Directory = value; break;
+                case "--file": o.Files.Add(value); break;
+                case "--out": o.OutPath = value; break;
+                case "--typelibs": o.TypelibsPath = value; break;
+                case "--sdk": o.SdkPath = Path.GetFullPath(value); break;
+                case "--skill": o.SkillPath = Path.GetFullPath(value); break;
+                case "--project": o.ProjectPath = Path.GetFullPath(value); break;
+                default: throw new UsageException("argumento desconhecido: " + a);
             }
         }
-
-        if (dir is null && files.Count == 0) return null;
-        return new CliOptions { Directory = dir, Files = files, OutPath = outPath, TypelibsPath = tlPath };
+        if (o.Directory == null && o.Files.Count == 0) return null;
+        if (o.SdkPath != null && (o.SkillPath == null || !File.Exists(Path.Combine(o.SkillPath, "SKILL.md"))))
+            throw new UsageException("--sdk pede --skill com a pasta do SKILL.md.");
+        if (o.ProjectPath != null && !System.IO.Directory.Exists(o.ProjectPath))
+            throw new UsageException("pasta do projeto não encontrada: " + o.ProjectPath);
+        return o;
     }
 
     public List<string> ResolveFiles()
     {
         var result = new List<string>();
-        if (Directory is not null && System.IO.Directory.Exists(Directory))
-        {
-            result.AddRange(System.IO.Directory
-                .EnumerateFiles(Directory, "*.tlb", SearchOption.TopDirectoryOnly)
+        if (Directory != null && System.IO.Directory.Exists(Directory))
+            result.AddRange(System.IO.Directory.EnumerateFiles(Directory, "*.tlb", SearchOption.TopDirectoryOnly)
                 .OrderBy(p => Path.GetFileName(p), StringComparer.OrdinalIgnoreCase));
-        }
-
         foreach (var f in Files)
         {
             if (File.Exists(f)) result.Add(Path.GetFullPath(f));
-            else Console.Error.WriteLine($"ApiDump: aviso — não existe: {f}");
+            else Console.Error.WriteLine("ApiDump: aviso — não existe: " + f);
         }
-
         return result.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 }
@@ -237,7 +258,6 @@ internal sealed class CliOptions
 // Leitura da typelib
 // ---------------------------------------------------------------------------
 
-[SupportedOSPlatform("windows")]
 internal static class TypeLibDumper
 {
     private const int RegkindNone = 2;
@@ -260,7 +280,7 @@ internal static class TypeLibDumper
             FileVersion = TryFileVersion(path),
         };
 
-        ITypeLib? lib = null;
+        ITypeLib lib = null;
         try
         {
             // REGKIND_NONE: carrega sem registrar nada no sistema.
@@ -268,13 +288,15 @@ internal static class TypeLibDumper
         }
         catch (Exception ex)
         {
-            record.Error = $"LoadTypeLibEx: 0x{ex.HResult:X8} {ex.Message}";
+            record.Error = "LoadTypeLibEx: 0x" + ex.HResult.ToString("X8") + " " + ex.Message;
             return record;
         }
 
         try
         {
-            lib.GetDocumentation(MemberIdNil, out var libName, out var libDoc, out _, out _);
+            string libName, libDoc, file;
+            int context;
+            lib.GetDocumentation(MemberIdNil, out libName, out libDoc, out context, out file);
             record.Name = libName;
             record.Doc = NullIfBlank(libDoc);
 
@@ -301,27 +323,28 @@ internal static class TypeLibDumper
             {
                 try
                 {
-                    lib.GetTypeInfo(i, out var ti);
+                    ITypeInfo ti;
+                    lib.GetTypeInfo(i, out ti);
                     record.Types.Add(DumpType(ti));
                 }
                 catch (Exception ex)
                 {
                     record.Types.Add(new TypeRecord
                     {
-                        Name = $"<índice {i}>",
+                        Name = "<índice " + i + ">",
                         Kind = "error",
-                        Error = $"0x{ex.HResult:X8} {ex.Message}",
+                        Error = "0x" + ex.HResult.ToString("X8") + " " + ex.Message,
                     });
                 }
             }
         }
         catch (Exception ex)
         {
-            record.Error = $"leitura: 0x{ex.HResult:X8} {ex.Message}";
+            record.Error = "leitura: 0x" + ex.HResult.ToString("X8") + " " + ex.Message;
         }
         finally
         {
-            if (lib is not null) Marshal.ReleaseComObject(lib);
+            if (lib != null) Marshal.ReleaseComObject(lib);
         }
 
         return record;
@@ -329,8 +352,8 @@ internal static class TypeLibDumper
 
     private static TypeRecord DumpType(ITypeInfo ti)
     {
-        ti.GetDocumentation(MemberIdNil, out var name, out var doc, out _, out _);
-        var rec = new TypeRecord { Name = name, Doc = NullIfBlank(doc) };
+        string doc, name = NameAndDoc(ti, MemberIdNil, out doc);
+        var rec = new TypeRecord { Name = name, Doc = doc };
 
         var attrPtr = IntPtr.Zero;
         try
@@ -356,10 +379,14 @@ internal static class TypeLibDumper
             {
                 try
                 {
-                    ti.GetRefTypeOfImplType(i, out var href);
-                    ti.GetRefTypeInfo(href, out var impl);
-                    impl.GetDocumentation(MemberIdNil, out var implName, out _, out _, out _);
-                    ti.GetImplTypeFlags(i, out var implFlags);
+                    int href;
+                    ITypeInfo impl;
+                    IMPLTYPEFLAGS implFlags;
+                    string implDoc;
+                    ti.GetRefTypeOfImplType(i, out href);
+                    ti.GetRefTypeInfo(href, out impl);
+                    var implName = NameAndDoc(impl, MemberIdNil, out implDoc);
+                    ti.GetImplTypeFlags(i, out implFlags);
                     rec.Implements.Add(new ImplRecord
                     {
                         Name = implName,
@@ -369,7 +396,7 @@ internal static class TypeLibDumper
                 }
                 catch (Exception ex)
                 {
-                    rec.Implements.Add(new ImplRecord { Name = $"<impl {i}>", Flags = [$"error:0x{ex.HResult:X8}"] });
+                    rec.Implements.Add(new ImplRecord { Name = "<impl " + i + ">", Flags = new List<string> { "error:0x" + ex.HResult.ToString("X8") } });
                 }
             }
 
@@ -381,7 +408,7 @@ internal static class TypeLibDumper
         }
         catch (Exception ex)
         {
-            rec.Error ??= $"0x{ex.HResult:X8} {ex.Message}";
+            rec.Error = rec.Error ?? "0x" + ex.HResult.ToString("X8") + " " + ex.Message;
         }
         finally
         {
@@ -413,19 +440,21 @@ internal static class TypeLibDumper
             var names = new string[fd.cParams + 1];
             try
             {
-                ti.GetNames(fd.memid, names, names.Length, out var fetched);
-                m.Name = fetched > 0 ? names[0] : $"<memid {fd.memid}>";
+                int fetched;
+                ti.GetNames(fd.memid, names, names.Length, out fetched);
+                m.Name = fetched > 0 ? names[0] : "<memid " + fd.memid + ">";
             }
             catch
             {
-                ti.GetDocumentation(fd.memid, out var docName, out _, out _, out _);
-                m.Name = docName ?? $"<memid {fd.memid}>";
+                string ignored;
+                m.Name = NameAndDoc(ti, fd.memid, out ignored) ?? "<memid " + fd.memid + ">";
             }
 
             try
             {
-                ti.GetDocumentation(fd.memid, out _, out var doc, out _, out _);
-                m.Doc = NullIfBlank(doc);
+                string doc;
+                NameAndDoc(ti, fd.memid, out doc);
+                m.Doc = doc;
             }
             catch { /* documentação é opcional */ }
 
@@ -439,7 +468,7 @@ internal static class TypeLibDumper
                 {
                     Name = p + 1 < names.Length && !string.IsNullOrEmpty(names[p + 1])
                         ? names[p + 1]
-                        : $"arg{p + 1}",
+                        : "arg" + (p + 1),
                     Type = TypeNames.Of(elem.tdesc, ti),
                     Flags = Names.ParamFlags(flags),
                 };
@@ -460,16 +489,16 @@ internal static class TypeLibDumper
         }
         catch (Exception ex)
         {
-            m.Name ??= $"<func {index}>";
-            m.Error = $"0x{ex.HResult:X8} {ex.Message}";
+            m.Name = m.Name ?? "<func " + index + ">";
+            m.Error = "0x" + ex.HResult.ToString("X8") + " " + ex.Message;
         }
         finally
         {
             if (fdPtr != IntPtr.Zero) ti.ReleaseFuncDesc(fdPtr);
         }
 
-        m.Name ??= $"<func {index}>";
-        m.Kind ??= "unknown";
+        m.Name = m.Name ?? "<func " + index + ">";
+        m.Kind = m.Kind ?? "unknown";
         return m;
     }
 
@@ -490,15 +519,17 @@ internal static class TypeLibDumper
             var names = new string[1];
             try
             {
-                ti.GetNames(vd.memid, names, 1, out var fetched);
-                v.Name = fetched > 0 ? names[0] : $"<memid {vd.memid}>";
+                int fetched;
+                ti.GetNames(vd.memid, names, 1, out fetched);
+                v.Name = fetched > 0 ? names[0] : "<memid " + vd.memid + ">";
             }
-            catch { v.Name = $"<memid {vd.memid}>"; }
+            catch { v.Name = "<memid " + vd.memid + ">"; }
 
             try
             {
-                ti.GetDocumentation(vd.memid, out _, out var doc, out _, out _);
-                v.Doc = NullIfBlank(doc);
+                string doc;
+                NameAndDoc(ti, vd.memid, out doc);
+                v.Doc = doc;
             }
             catch { /* opcional */ }
 
@@ -509,32 +540,26 @@ internal static class TypeLibDumper
         }
         catch (Exception ex)
         {
-            v.Name ??= $"<var {index}>";
-            v.Error = $"0x{ex.HResult:X8} {ex.Message}";
+            v.Name = v.Name ?? "<var " + index + ">";
+            v.Error = "0x" + ex.HResult.ToString("X8") + " " + ex.Message;
         }
         finally
         {
             if (vdPtr != IntPtr.Zero) ti.ReleaseVarDesc(vdPtr);
         }
 
-        v.Name ??= $"<var {index}>";
+        v.Name = v.Name ?? "<var " + index + ">";
         return v;
     }
 
-    private static object? TryVariant(IntPtr ptr)
+    private static object TryVariant(IntPtr ptr)
     {
         if (ptr == IntPtr.Zero) return null;
         try
         {
             var value = Marshal.GetObjectForNativeVariant(ptr);
-            return value switch
-            {
-                null => null,
-                string or bool or byte or sbyte or short or ushort
-                    or int or uint or long or ulong or float or double or decimal => value,
-                DateTime dt => dt.ToString("O", CultureInfo.InvariantCulture),
-                _ => value.ToString(),
-            };
+            if (value == null || value is string || value is decimal || value.GetType().IsPrimitive) return value;
+            return value is DateTime ? ((DateTime)value).ToString("O", CultureInfo.InvariantCulture) : value.ToString();
         }
         catch
         {
@@ -542,7 +567,7 @@ internal static class TypeLibDumper
         }
     }
 
-    private static string? TryFileVersion(string path)
+    private static string TryFileVersion(string path)
     {
         try
         {
@@ -554,18 +579,27 @@ internal static class TypeLibDumper
 
     private static string Sha256File(string path)
     {
-        using var stream = File.OpenRead(path);
-        return Convert.ToHexStringLower(SHA256.HashData(stream));
+        using (var stream = File.OpenRead(path))
+        using (var sha = SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
     }
 
-    private static string? NullIfBlank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+    private static string NullIfBlank(string s) { return string.IsNullOrWhiteSpace(s) ? null : s.Trim(); }
+
+    internal static string NameAndDoc(ITypeInfo ti, int memberId, out string doc)
+    {
+        string name, text, file;
+        int context;
+        ti.GetDocumentation(memberId, out name, out text, out context, out file);
+        doc = NullIfBlank(text);
+        return name;
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Nomes de tipo
 // ---------------------------------------------------------------------------
 
-[SupportedOSPlatform("windows")]
 internal static class TypeNames
 {
     public static string Of(TYPEDESC td, ITypeInfo ti, int depth = 0)
@@ -579,16 +613,19 @@ internal static class TypeNames
                 return Of(Marshal.PtrToStructure<TYPEDESC>(td.lpValue), ti, depth + 1) + "*";
 
             case VarEnum.VT_SAFEARRAY:
-                return $"SAFEARRAY({Of(Marshal.PtrToStructure<TYPEDESC>(td.lpValue), ti, depth + 1)})";
+                return "SAFEARRAY(" + Of(Marshal.PtrToStructure<TYPEDESC>(td.lpValue), ti, depth + 1) + ")";
 
             case VarEnum.VT_CARRAY:
-                return $"{Of(Marshal.PtrToStructure<TYPEDESC>(td.lpValue), ti, depth + 1)}[]";
+                return Of(Marshal.PtrToStructure<TYPEDESC>(td.lpValue), ti, depth + 1) + "[]";
 
             case VarEnum.VT_USERDEFINED:
                 try
                 {
-                    ti.GetRefTypeInfo((int)td.lpValue, out var refTi);
-                    refTi.GetDocumentation(-1, out var name, out _, out _, out _);
+                    ITypeInfo refTi;
+                    string doc;
+                    // HREFTYPE tem 32 bits; no .NET Framework a conversão direta de IntPtr estoura com lixo na metade de cima.
+                    ti.GetRefTypeInfo(unchecked((int)td.lpValue.ToInt64()), out refTi);
+                    var name = TypeLibDumper.NameAndDoc(refTi, -1, out doc);
                     Marshal.ReleaseComObject(refTi);
                     return name ?? "UserDefined";
                 }
@@ -599,37 +636,40 @@ internal static class TypeNames
         }
     }
 
-    private static string Scalar(VarEnum vt) => vt switch
+    private static string Scalar(VarEnum vt)
     {
-        VarEnum.VT_EMPTY => "void",
-        VarEnum.VT_NULL => "NULL",
-        VarEnum.VT_VOID => "void",
-        VarEnum.VT_HRESULT => "HRESULT",
-        VarEnum.VT_I1 => "char",
-        VarEnum.VT_UI1 => "byte",
-        VarEnum.VT_I2 => "short",
-        VarEnum.VT_UI2 => "ushort",
-        VarEnum.VT_I4 => "int",
-        VarEnum.VT_UI4 => "uint",
-        VarEnum.VT_I8 => "long",
-        VarEnum.VT_UI8 => "ulong",
-        VarEnum.VT_INT => "int",
-        VarEnum.VT_UINT => "uint",
-        VarEnum.VT_R4 => "float",
-        VarEnum.VT_R8 => "double",
-        VarEnum.VT_CY => "CURRENCY",
-        VarEnum.VT_DATE => "DATE",
-        VarEnum.VT_BSTR => "BSTR",
-        VarEnum.VT_BOOL => "VARIANT_BOOL",
-        VarEnum.VT_VARIANT => "VARIANT",
-        VarEnum.VT_DECIMAL => "DECIMAL",
-        VarEnum.VT_DISPATCH => "IDispatch",
-        VarEnum.VT_UNKNOWN => "IUnknown",
-        VarEnum.VT_LPSTR => "LPSTR",
-        VarEnum.VT_LPWSTR => "LPWSTR",
-        VarEnum.VT_RECORD => "RECORD",
-        _ => vt.ToString().Replace("VT_", string.Empty),
-    };
+        switch (vt)
+        {
+            case VarEnum.VT_EMPTY: return "void";
+            case VarEnum.VT_NULL: return "NULL";
+            case VarEnum.VT_VOID: return "void";
+            case VarEnum.VT_HRESULT: return "HRESULT";
+            case VarEnum.VT_I1: return "char";
+            case VarEnum.VT_UI1: return "byte";
+            case VarEnum.VT_I2: return "short";
+            case VarEnum.VT_UI2: return "ushort";
+            case VarEnum.VT_I4: return "int";
+            case VarEnum.VT_UI4: return "uint";
+            case VarEnum.VT_I8: return "long";
+            case VarEnum.VT_UI8: return "ulong";
+            case VarEnum.VT_INT: return "int";
+            case VarEnum.VT_UINT: return "uint";
+            case VarEnum.VT_R4: return "float";
+            case VarEnum.VT_R8: return "double";
+            case VarEnum.VT_CY: return "CURRENCY";
+            case VarEnum.VT_DATE: return "DATE";
+            case VarEnum.VT_BSTR: return "BSTR";
+            case VarEnum.VT_BOOL: return "VARIANT_BOOL";
+            case VarEnum.VT_VARIANT: return "VARIANT";
+            case VarEnum.VT_DECIMAL: return "DECIMAL";
+            case VarEnum.VT_DISPATCH: return "IDispatch";
+            case VarEnum.VT_UNKNOWN: return "IUnknown";
+            case VarEnum.VT_LPSTR: return "LPSTR";
+            case VarEnum.VT_LPWSTR: return "LPWSTR";
+            case VarEnum.VT_RECORD: return "RECORD";
+            default: return vt.ToString().Replace("VT_", string.Empty);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -638,37 +678,46 @@ internal static class TypeNames
 
 internal static class Names
 {
-    public static string TypeKind(TYPEKIND k) => k switch
+    public static string TypeKind(TYPEKIND k)
     {
-        TYPEKIND.TKIND_ENUM => "enum",
-        TYPEKIND.TKIND_RECORD => "struct",
-        TYPEKIND.TKIND_MODULE => "module",
-        TYPEKIND.TKIND_INTERFACE => "interface",
-        TYPEKIND.TKIND_DISPATCH => "dispinterface",
-        TYPEKIND.TKIND_COCLASS => "coclass",
-        TYPEKIND.TKIND_ALIAS => "typedef",
-        TYPEKIND.TKIND_UNION => "union",
-        _ => k.ToString(),
-    };
+        switch (k)
+        {
+            case TYPEKIND.TKIND_ENUM: return "enum";
+            case TYPEKIND.TKIND_RECORD: return "struct";
+            case TYPEKIND.TKIND_MODULE: return "module";
+            case TYPEKIND.TKIND_INTERFACE: return "interface";
+            case TYPEKIND.TKIND_DISPATCH: return "dispinterface";
+            case TYPEKIND.TKIND_COCLASS: return "coclass";
+            case TYPEKIND.TKIND_ALIAS: return "typedef";
+            case TYPEKIND.TKIND_UNION: return "union";
+            default: return k.ToString();
+        }
+    }
 
-    public static string InvokeKind(INVOKEKIND k) => k switch
+    public static string InvokeKind(INVOKEKIND k)
     {
-        INVOKEKIND.INVOKE_FUNC => "method",
-        INVOKEKIND.INVOKE_PROPERTYGET => "propget",
-        INVOKEKIND.INVOKE_PROPERTYPUT => "propput",
-        INVOKEKIND.INVOKE_PROPERTYPUTREF => "propputref",
-        _ => k.ToString(),
-    };
+        switch (k)
+        {
+            case INVOKEKIND.INVOKE_FUNC: return "method";
+            case INVOKEKIND.INVOKE_PROPERTYGET: return "propget";
+            case INVOKEKIND.INVOKE_PROPERTYPUT: return "propput";
+            case INVOKEKIND.INVOKE_PROPERTYPUTREF: return "propputref";
+            default: return k.ToString();
+        }
+    }
 
-    public static string FuncKind(FUNCKIND k) => k switch
+    public static string FuncKind(FUNCKIND k)
     {
-        FUNCKIND.FUNC_VIRTUAL => "virtual",
-        FUNCKIND.FUNC_PUREVIRTUAL => "purevirtual",
-        FUNCKIND.FUNC_NONVIRTUAL => "nonvirtual",
-        FUNCKIND.FUNC_STATIC => "static",
-        FUNCKIND.FUNC_DISPATCH => "dispatch",
-        _ => k.ToString(),
-    };
+        switch (k)
+        {
+            case FUNCKIND.FUNC_VIRTUAL: return "virtual";
+            case FUNCKIND.FUNC_PUREVIRTUAL: return "purevirtual";
+            case FUNCKIND.FUNC_NONVIRTUAL: return "nonvirtual";
+            case FUNCKIND.FUNC_STATIC: return "static";
+            case FUNCKIND.FUNC_DISPATCH: return "dispatch";
+            default: return k.ToString();
+        }
+    }
 
     public static List<string> ParamFlags(PARAMFLAG f)
     {
@@ -686,42 +735,40 @@ internal static class Names
     public static List<string> FuncFlags(short f)
     {
         var r = new List<string>();
-        void T(int bit, string n) { if ((f & bit) != 0) r.Add(n); }
-        T(0x0001, "restricted");
-        T(0x0002, "source");
-        T(0x0004, "bindable");
-        T(0x0008, "requestedit");
-        T(0x0010, "displaybind");
-        T(0x0020, "defaultbind");
-        T(0x0040, "hidden");
-        T(0x0080, "usesgetlasterror");
-        T(0x0100, "defaultcollelem");
-        T(0x0200, "uidefault");
-        T(0x0400, "nonbrowsable");
-        T(0x0800, "replaceable");
-        T(0x1000, "immediatebind");
+        if ((f & 0x0001) != 0) r.Add("restricted");
+        if ((f & 0x0002) != 0) r.Add("source");
+        if ((f & 0x0004) != 0) r.Add("bindable");
+        if ((f & 0x0008) != 0) r.Add("requestedit");
+        if ((f & 0x0010) != 0) r.Add("displaybind");
+        if ((f & 0x0020) != 0) r.Add("defaultbind");
+        if ((f & 0x0040) != 0) r.Add("hidden");
+        if ((f & 0x0080) != 0) r.Add("usesgetlasterror");
+        if ((f & 0x0100) != 0) r.Add("defaultcollelem");
+        if ((f & 0x0200) != 0) r.Add("uidefault");
+        if ((f & 0x0400) != 0) r.Add("nonbrowsable");
+        if ((f & 0x0800) != 0) r.Add("replaceable");
+        if ((f & 0x1000) != 0) r.Add("immediatebind");
         return r;
     }
 
     public static List<string> TypeFlags(TYPEFLAGS f)
     {
         var r = new List<string>();
-        void T(TYPEFLAGS bit, string n) { if ((f & bit) != 0) r.Add(n); }
-        T(TYPEFLAGS.TYPEFLAG_FAPPOBJECT, "appobject");
-        T(TYPEFLAGS.TYPEFLAG_FCANCREATE, "cancreate");
-        T(TYPEFLAGS.TYPEFLAG_FLICENSED, "licensed");
-        T(TYPEFLAGS.TYPEFLAG_FPREDECLID, "predeclid");
-        T(TYPEFLAGS.TYPEFLAG_FHIDDEN, "hidden");
-        T(TYPEFLAGS.TYPEFLAG_FCONTROL, "control");
-        T(TYPEFLAGS.TYPEFLAG_FDUAL, "dual");
-        T(TYPEFLAGS.TYPEFLAG_FNONEXTENSIBLE, "nonextensible");
-        T(TYPEFLAGS.TYPEFLAG_FOLEAUTOMATION, "oleautomation");
-        T(TYPEFLAGS.TYPEFLAG_FRESTRICTED, "restricted");
-        T(TYPEFLAGS.TYPEFLAG_FAGGREGATABLE, "aggregatable");
-        T(TYPEFLAGS.TYPEFLAG_FREPLACEABLE, "replaceable");
-        T(TYPEFLAGS.TYPEFLAG_FDISPATCHABLE, "dispatchable");
-        T(TYPEFLAGS.TYPEFLAG_FREVERSEBIND, "reversebind");
-        T(TYPEFLAGS.TYPEFLAG_FPROXY, "proxy");
+        if ((f & TYPEFLAGS.TYPEFLAG_FAPPOBJECT) != 0) r.Add("appobject");
+        if ((f & TYPEFLAGS.TYPEFLAG_FCANCREATE) != 0) r.Add("cancreate");
+        if ((f & TYPEFLAGS.TYPEFLAG_FLICENSED) != 0) r.Add("licensed");
+        if ((f & TYPEFLAGS.TYPEFLAG_FPREDECLID) != 0) r.Add("predeclid");
+        if ((f & TYPEFLAGS.TYPEFLAG_FHIDDEN) != 0) r.Add("hidden");
+        if ((f & TYPEFLAGS.TYPEFLAG_FCONTROL) != 0) r.Add("control");
+        if ((f & TYPEFLAGS.TYPEFLAG_FDUAL) != 0) r.Add("dual");
+        if ((f & TYPEFLAGS.TYPEFLAG_FNONEXTENSIBLE) != 0) r.Add("nonextensible");
+        if ((f & TYPEFLAGS.TYPEFLAG_FOLEAUTOMATION) != 0) r.Add("oleautomation");
+        if ((f & TYPEFLAGS.TYPEFLAG_FRESTRICTED) != 0) r.Add("restricted");
+        if ((f & TYPEFLAGS.TYPEFLAG_FAGGREGATABLE) != 0) r.Add("aggregatable");
+        if ((f & TYPEFLAGS.TYPEFLAG_FREPLACEABLE) != 0) r.Add("replaceable");
+        if ((f & TYPEFLAGS.TYPEFLAG_FDISPATCHABLE) != 0) r.Add("dispatchable");
+        if ((f & TYPEFLAGS.TYPEFLAG_FREVERSEBIND) != 0) r.Add("reversebind");
+        if ((f & TYPEFLAGS.TYPEFLAG_FPROXY) != 0) r.Add("proxy");
         return r;
     }
 
@@ -738,31 +785,29 @@ internal static class Names
     public static List<string> VarFlags(short f)
     {
         var r = new List<string>();
-        void T(int bit, string n) { if ((f & bit) != 0) r.Add(n); }
-        T(0x0001, "readonly");
-        T(0x0002, "source");
-        T(0x0004, "bindable");
-        T(0x0008, "requestedit");
-        T(0x0010, "displaybind");
-        T(0x0020, "defaultbind");
-        T(0x0040, "hidden");
-        T(0x0080, "restricted");
-        T(0x0100, "defaultcollelem");
-        T(0x0200, "uidefault");
-        T(0x0400, "nonbrowsable");
-        T(0x0800, "replaceable");
-        T(0x1000, "immediatebind");
+        if ((f & 0x0001) != 0) r.Add("readonly");
+        if ((f & 0x0002) != 0) r.Add("source");
+        if ((f & 0x0004) != 0) r.Add("bindable");
+        if ((f & 0x0008) != 0) r.Add("requestedit");
+        if ((f & 0x0010) != 0) r.Add("displaybind");
+        if ((f & 0x0020) != 0) r.Add("defaultbind");
+        if ((f & 0x0040) != 0) r.Add("hidden");
+        if ((f & 0x0080) != 0) r.Add("restricted");
+        if ((f & 0x0100) != 0) r.Add("defaultcollelem");
+        if ((f & 0x0200) != 0) r.Add("uidefault");
+        if ((f & 0x0400) != 0) r.Add("nonbrowsable");
+        if ((f & 0x0800) != 0) r.Add("replaceable");
+        if ((f & 0x1000) != 0) r.Add("immediatebind");
         return r;
     }
 
     public static List<string> LibFlags(short f)
     {
         var r = new List<string>();
-        void T(int bit, string n) { if ((f & bit) != 0) r.Add(n); }
-        T(0x01, "restricted");
-        T(0x02, "control");
-        T(0x04, "hidden");
-        T(0x08, "hasdiskimage");
+        if ((f & 0x01) != 0) r.Add("restricted");
+        if ((f & 0x02) != 0) r.Add("control");
+        if ((f & 0x04) != 0) r.Add("hidden");
+        if ((f & 0x08) != 0) r.Add("hasdiskimage");
         return r;
     }
 }
@@ -773,20 +818,21 @@ internal static class Names
 
 internal sealed class DumpRoot
 {
-    public string GeneratedAtUtc { get; set; } = "";
-    public string Tool { get; set; } = "";
-    public HostInfo Host { get; set; } = new();
-    public SolidEdgeInstall? SolidEdge { get; set; }
-    public Totals Totals { get; set; } = new();
-    public List<TypeLibRecord> Typelibs { get; set; } = [];
+    public string GeneratedAtUtc { get; set; }
+    public string Tool { get; set; }
+    public HostInfo Host { get; set; }
+    public SolidEdgeInstall SolidEdge { get; set; }
+    public Totals Totals { get; set; }
+    private List<TypeLibRecord> _Typelibs = new List<TypeLibRecord>();
+    public List<TypeLibRecord> Typelibs { get { return _Typelibs; } set { _Typelibs = value; } }
 }
 
 internal sealed class HostInfo
 {
-    public string Os { get; set; } = "";
+    public string Os { get; set; }
     public bool Is64BitProcess { get; set; }
-    public string Runtime { get; set; } = "";
-    public string Architecture { get; set; } = "";
+    public string Runtime { get; set; }
+    public string Architecture { get; set; }
 }
 
 internal sealed class Totals
@@ -812,7 +858,7 @@ internal sealed class Totals
 
     public static Totals From(List<TypeLibRecord> libs)
     {
-        var t = new Totals { Typelibs = libs.Count, TypelibsFailed = libs.Count(l => l.Error is not null) };
+        var t = new Totals { Typelibs = libs.Count, TypelibsFailed = libs.Count(l => l.Error != null) };
         foreach (var lib in libs)
         {
             foreach (var ty in lib.Types)
@@ -820,10 +866,10 @@ internal sealed class Totals
                 t.Types++;
                 switch (ty.Kind)
                 {
-                    case "interface" or "dispinterface": t.Interfaces++; break;
+                    case "interface": case "dispinterface": t.Interfaces++; break;
                     case "coclass": t.CoClasses++; break;
                     case "enum": t.Enums++; t.EnumValues += ty.Vars.Count; break;
-                    case "struct" or "union": t.Structs++; break;
+                    case "struct": case "union": t.Structs++; break;
                     case "module": t.Modules++; break;
                     case "typedef": t.Typedefs++; break;
                 }
@@ -837,7 +883,7 @@ internal sealed class Totals
                     {
                         case "method": t.Methods++; break;
                         case "propget": t.PropertyGets++; break;
-                        case "propput" or "propputref": t.PropertyPuts++; break;
+                        case "propput": case "propputref": t.PropertyPuts++; break;
                     }
 
                     foreach (var p in m.Params)
@@ -856,112 +902,125 @@ internal sealed class Totals
 
 internal sealed class TypeLibRecord
 {
-    public string File { get; set; } = "";
-    public string FileName { get; set; } = "";
-    public string? Sha256 { get; set; }
+    public string File { get; set; }
+    public string FileName { get; set; }
+    public string Sha256 { get; set; }
     public long Bytes { get; set; }
-    public string? FileVersion { get; set; }
-    public string? FileLastWriteUtc { get; set; }
-    public string? Name { get; set; }
-    public string? Doc { get; set; }
-    public string? Libid { get; set; }
+    public string FileVersion { get; set; }
+    public string FileLastWriteUtc { get; set; }
+    public string Name { get; set; }
+    public string Doc { get; set; }
+    public string Libid { get; set; }
     public short Major { get; set; }
     public short Minor { get; set; }
     public int Lcid { get; set; }
-    public List<string> Flags { get; set; } = [];
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
     public int TypeCount { get; set; }
-    public string? Error { get; set; }
-    public List<TypeRecord> Types { get; set; } = [];
+    public string Error { get; set; }
+    private List<TypeRecord> _Types = new List<TypeRecord>();
+    public List<TypeRecord> Types { get { return _Types; } set { _Types = value; } }
 }
 
 internal sealed class TypeRecord
 {
-    public string Name { get; set; } = "";
-    public string Kind { get; set; } = "";
-    public string? Guid { get; set; }
+    public string Name { get; set; }
+    public string Kind { get; set; }
+    public string Guid { get; set; }
     public short MajorVersion { get; set; }
     public short MinorVersion { get; set; }
-    public List<string> Flags { get; set; } = [];
-    public string? Doc { get; set; }
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
+    public string Doc { get; set; }
     public int SizeInstance { get; set; }
     public short VtableSize { get; set; }
-    public string? AliasFor { get; set; }
-    public string? Error { get; set; }
-    public List<ImplRecord> Implements { get; set; } = [];
-    public List<MemberRecord> Members { get; set; } = [];
-    public List<VarRecord> Vars { get; set; } = [];
+    public string AliasFor { get; set; }
+    public string Error { get; set; }
+    private List<ImplRecord> _Implements = new List<ImplRecord>();
+    public List<ImplRecord> Implements { get { return _Implements; } set { _Implements = value; } }
+    private List<MemberRecord> _Members = new List<MemberRecord>();
+    public List<MemberRecord> Members { get { return _Members; } set { _Members = value; } }
+    private List<VarRecord> _Vars = new List<VarRecord>();
+    public List<VarRecord> Vars { get { return _Vars; } set { _Vars = value; } }
 }
 
 internal sealed class ImplRecord
 {
-    public string Name { get; set; } = "";
-    public List<string> Flags { get; set; } = [];
+    public string Name { get; set; }
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
 }
 
 internal sealed class MemberRecord
 {
-    public string? Name { get; set; }
-    public string? Kind { get; set; }
+    public string Name { get; set; }
+    public string Kind { get; set; }
     public int DispId { get; set; }
-    public string? FuncKind { get; set; }
-    public string? CallConv { get; set; }
+    public string FuncKind { get; set; }
+    public string CallConv { get; set; }
     public short VtblOffset { get; set; }
-    public string? Returns { get; set; }
-    public string? EffectiveReturns { get; set; }
+    public string Returns { get; set; }
+    public string EffectiveReturns { get; set; }
     public short OptionalParams { get; set; }
-    public List<string> Flags { get; set; } = [];
-    public string? Doc { get; set; }
-    public string? Error { get; set; }
-    public List<ParamRecord> Params { get; set; } = [];
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
+    public string Doc { get; set; }
+    public string Error { get; set; }
+    private List<ParamRecord> _Params = new List<ParamRecord>();
+    public List<ParamRecord> Params { get { return _Params; } set { _Params = value; } }
 }
 
 internal sealed class ParamRecord
 {
-    public string Name { get; set; } = "";
-    public string Type { get; set; } = "";
-    public List<string> Flags { get; set; } = [];
-    public object? Default { get; set; }
+    public string Name { get; set; }
+    public string Type { get; set; }
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
+    public object Default { get; set; }
 }
 
 internal sealed class VarRecord
 {
-    public string? Name { get; set; }
+    public string Name { get; set; }
     public int DispId { get; set; }
-    public string? Type { get; set; }
-    public string? VarKind { get; set; }
-    public object? Value { get; set; }
+    public string Type { get; set; }
+    public string VarKind { get; set; }
+    public object Value { get; set; }
     public int? Offset { get; set; }
-    public List<string> Flags { get; set; } = [];
-    public string? Doc { get; set; }
-    public string? Error { get; set; }
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
+    public string Doc { get; set; }
+    public string Error { get; set; }
 }
 
 internal sealed class TypelibsRoot
 {
-    public string GeneratedAtUtc { get; set; } = "";
-    public string? SourceDirectory { get; set; }
+    public string GeneratedAtUtc { get; set; }
+    public string SourceDirectory { get; set; }
     public int Count { get; set; }
-    public List<TypeLibSummary> Typelibs { get; set; } = [];
+    private List<TypeLibSummary> _Typelibs = new List<TypeLibSummary>();
+    public List<TypeLibSummary> Typelibs { get { return _Typelibs; } set { _Typelibs = value; } }
 }
 
 internal sealed class TypeLibSummary
 {
-    public string File { get; set; } = "";
-    public string FileName { get; set; } = "";
-    public string? Sha256 { get; set; }
+    public string File { get; set; }
+    public string FileName { get; set; }
+    public string Sha256 { get; set; }
     public long Bytes { get; set; }
-    public string? FileVersion { get; set; }
-    public string? FileLastWriteUtc { get; set; }
-    public string? Name { get; set; }
-    public string? Doc { get; set; }
-    public string? Libid { get; set; }
+    public string FileVersion { get; set; }
+    public string FileLastWriteUtc { get; set; }
+    public string Name { get; set; }
+    public string Doc { get; set; }
+    public string Libid { get; set; }
     public short Major { get; set; }
     public short Minor { get; set; }
     public int Lcid { get; set; }
-    public List<string> Flags { get; set; } = [];
+    private List<string> _Flags = new List<string>();
+    public List<string> Flags { get { return _Flags; } set { _Flags = value; } }
     public int TypeCount { get; set; }
     public int MemberCount { get; set; }
-    public string? Error { get; set; }
+    public string Error { get; set; }
 }
 
 /// <summary>
@@ -973,43 +1032,47 @@ internal sealed class TypeLibSummary
 /// </summary>
 internal sealed class SolidEdgeInstall
 {
-    public string? Product { get; set; }
-    public string? Build { get; set; }
+    public string Product { get; set; }
+    public string Build { get; set; }
     public int? Language { get; set; }
-    public string? ProgramFolder { get; set; }
+    public string ProgramFolder { get; set; }
 
-    public static SolidEdgeInstall? Find(string? folder)
+    public static SolidEdgeInstall Find(string folder)
     {
         if (string.IsNullOrEmpty(folder)) return null;
         try
         {
-            var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+            var target = Path.GetFullPath(folder).TrimEnd('\\');
             foreach (var rootKey in new[] { @"SOFTWARE\Siemens\Solid Edge", @"SOFTWARE\Unigraphics Solutions\Solid Edge" })
             {
-                using var se = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(rootKey);
-                if (se is null) continue;
-                foreach (var version in se.GetSubKeyNames())
+                using (var se = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(rootKey))
                 {
-                    using var cv = se.OpenSubKey(version + @"\CurrentVersion");
-                    var path = (cv?.GetValue("PathName") ?? cv?.GetValue("InstallPath")) as string;
-                    if (cv is null || string.IsNullOrEmpty(path)) continue;
-                    if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)), target,
-                            StringComparison.OrdinalIgnoreCase)) continue;
-                    return new SolidEdgeInstall
+                    if (se == null) continue;
+                    foreach (var version in se.GetSubKeyNames())
                     {
-                        Product = cv.GetValue("BaseProduct") as string,
-                        Build = cv.GetValue("Build") as string,
-                        Language = int.TryParse(Convert.ToString(cv.GetValue("InstalledLanguage"), CultureInfo.InvariantCulture),
-                            out var lcid) ? lcid : null,
-                        ProgramFolder = path,
-                    };
+                        using (var cv = se.OpenSubKey(version + @"\CurrentVersion"))
+                        {
+                            if (cv == null) continue;
+                            var path = (cv.GetValue("PathName") ?? cv.GetValue("InstallPath")) as string;
+                            if (string.IsNullOrEmpty(path) || !string.Equals(Path.GetFullPath(path).TrimEnd('\\'), target, StringComparison.OrdinalIgnoreCase)) continue;
+                            int lcid;
+                            return new SolidEdgeInstall
+                            {
+                                Product = cv.GetValue("BaseProduct") as string,
+                                Build = cv.GetValue("Build") as string,
+                                Language = int.TryParse(Convert.ToString(cv.GetValue("InstalledLanguage"), CultureInfo.InvariantCulture), out lcid) ? lcid : (int?)null,
+                                ProgramFolder = path,
+                            };
+                        }
+                    }
                 }
             }
         }
-        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException or ArgumentException)
-        {
-            // registry unreadable: the dump is still valid, it just does not name its build
-        }
+        catch (System.Security.SecurityException) { }   // registry unreadable: the dump is still valid, it just does not name its build
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+        catch (ArgumentException) { }
         return null;
     }
+}
 }
