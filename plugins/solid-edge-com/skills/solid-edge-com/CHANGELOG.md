@@ -1,5 +1,17 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.26 — an open sketch empties the undo stack; assembly findings
+
+Measured on SE 2026 (226.00.11.04), out of process, on throwaway parts, assemblies and copies.
+
+- `api-signatures.md`, `errors.md`, `SKILL.md`: opening a profile while another has not had its `End` empties the
+  undo stack, in ordered and synchronous; `Undo(n)` then does nothing and reports no error.
+- `api-signatures.md`: 57872 only activates the window when the part is already open on its own; a 1:1 scale is
+  `igFeatureOK` and changes nothing.
+- `errors.md`: `Close(false)` of an assembly hangs on "Salvar Configuração"; `ActiveDocument` fails right after a `Close`.
+- `assembly-relations.md`: ungrounding can move parts; a conflict drops the old relation to status 0; `Replace`
+  keeps `OccurrenceID`.
+
 ## 2026.12.25 — the local SDK generator lives here, one SDK per machine
 
 - `scripts/build-sdk.ps1` and `scripts/build_sdk.py` (new, moved from AutoEDM): inventory plus a browsable SDK in
