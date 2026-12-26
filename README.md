@@ -97,6 +97,11 @@ A clone on a network drive goes through GitHub instead: push, then `/plugin mark
 Record each change in the skill's `CHANGELOG.md` and bump `version` in `plugins/<name>/.claude-plugin/plugin.json`:
 users only get an update when that string changes.
 
+`python tools/conferir.py --base origin/main` checks what a user would only notice after installing: manifests, versions
+and changelogs that disagree, a changed skill without a new version, dead `references/` and `scripts/` links, `forbidden.json`
+rules that miss their own examples, personal paths. CI runs it on every pull request, builds the C# programs, and tests
+[SolidEdgeMcp](https://github.com/CarlosKeese/SolidEdgeMcp), which embeds these skills, with the new text.
+
 ## Using the skills on claude.ai
 
 `python tools/pack_skills.py` writes one `dist/<skill>-<version>.skill` per skill (or name the ones you want:
