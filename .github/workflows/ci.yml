@@ -46,6 +46,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Gerar um SDK só com o que vem no Windows
+        shell: powershell
+        run: ./tools/testar-sdk.ps1
       - name: Compilar os programas C# da skill
         shell: pwsh
         run: |

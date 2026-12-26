@@ -187,7 +187,8 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
    ~74 % of members carry one, so `apiq sig`/`doc` with an `api.json` shows the same text offline.
    `scripts/build-sdk.ps1` dumps every typelib (embedded ones included) and writes a browsable local
    SDK to `~/.solid-edge-com/sdk/` (one page per object, measured notes linked) — one per machine,
-   shared by every project, never committed.
+   shared by every project, never committed. It needs neither Python nor the .NET SDK; with no Python on the
+   machine, read those pages (`sdk/<Library>/<Type>.md`) in place of `apiq`.
    It runs with no setup: without an `api.json` it answers from the bundled `scripts/index/`
    (existence, param count, DISPID, return type, out-param flag); per-parameter names and
    direction need the `api.json` from ApiDump. The bundled index is **one build** (SE 2026) —

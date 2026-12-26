@@ -65,25 +65,29 @@ Names compare case-insensitively, as COM does, and constants by name, because th
 
 ## 2. `ApiDump` — rebuild the inventory for the machine in front of you
 
-C#, `net10.0-windows`, x64. Reads every type library via `ITypeLib`/`ITypeInfo` with
-**`REGKIND_NONE`** — nothing is registered, nothing is executed, **no SE license and no
-running SE needed**.
+Reads every type library via `ITypeLib`/`ITypeInfo` with **`REGKIND_NONE`** — nothing is registered, nothing
+is executed, **no SE license and no running SE needed**. It is C# 5 on the .NET Framework, so the compiler that ships
+with Windows builds it: **no .NET SDK, no Python, no internet.** One script does everything:
 
-```bash
-cd ApiDump && dotnet build -c Release
+```powershell
+powershell -ExecutionPolicy Bypass -File build-sdk.ps1
+```
 
-# all the loose .tlb in the install:
-./bin/Release/net10.0-windows/ApiDump.exe \
-    --dir "C:/Program Files/Siemens/Solid Edge 2026/Program" \
-    --out api.json --typelibs typelibs.json
+It finds the install and the embedded typelibs (a `*.tlb` sweep alone misses those), compiles ApiDump into
+`~/.solid-edge-com/bin/` (`SOLID_EDGE_COM_DATA` moves the folder) and writes, in a few seconds:
 
-# plus the EMBEDDED ones — a *.tlb sweep alone misses these:
-#   --file ".../PropAuto.dll" --file ".../SEScreenCapture.dll"
-#   --file ".../autosketch.dll" --file ".../basic.dcx" --file ".../CADDBSr.exe"
-#   --file ".../SEInstallData.dll" --file ".../DiskVol.dll"
-#   --file ".../SE3Dtrans.exe" --file ".../SEAcisTrans.exe"
-#   --file ".../SECatiaV5Trans.exe"   <- has NO .tlb at all
-#   --file ".../SEPreview.ocx" --file ".../SeThumbnail.dll"
+| in `~/.solid-edge-com/` | what |
+|---|---|
+| `api.json`, `typelibs.json` | the full record, for `apiq.py` and `make-index.py` |
+| `sdk/README.md` and one page per object | browsable SDK: official description, direction of each parameter, measured notes of the skills, link to the Siemens page (labels in Portuguese) |
+
+`-Project <folder>` adds a project's own notes; `-ProgramDir <folder>` picks another install. One copy per machine
+serves every project; do not commit it, the descriptions are Siemens' text.
+
+To read a single file, call the compiled program (each embedded typelib is one `--file`):
+
+```powershell
+~/.solid-edge-com/bin/ApiDump.exe --file "C:/Program Files/Siemens/Solid Edge 2026/Program/PropAuto.dll" --out props.json
 ```
 
 `api.json` is the full record: per-parameter direction (`[in]`/`[out]`/`[in,out]`/`[opt]`/
@@ -104,18 +108,6 @@ overrides it), and, to keep the version flags, the diff against an older build's
 python make-index.py --api api.json --out index
 python make-index.py --compare index path/to/older/index --older-label "Solid Edge 2023, build ..."
 ```
-
-### `build-sdk.ps1` — inventory and browsable SDK in one step
-
-```powershell
-powershell -ExecutionPolicy Bypass -File build-sdk.ps1            # -SkipDump reuses the current api.json
-```
-
-It finds the install and the embedded typelibs, runs ApiDump into `~/.solid-edge-com/` (`SOLID_EDGE_COM_DATA`
-moves it) and then `build_sdk.py`, which writes `~/.solid-edge-com/sdk/README.md` and one page per object: official
-description, direction of each parameter, measured notes of the skills, link to the Siemens page. `-Project <folder>`
-adds a project's own notes. Page labels are in Portuguese. One copy per machine serves every project; do not commit
-it, the descriptions are Siemens' text.
 
 ## 3. `apiq.py` — query the inventory
 
@@ -188,7 +180,8 @@ everything "works" where the user cannot see it. See `references/connecting.md`.
 
 ## Requirements
 
-- **.NET 10 SDK** (or adjust `TargetFramework`), building **x64** — SE 2026 is 64-bit only
+- `build-sdk.ps1` and `ApiDump`: nothing beyond 64-bit Windows (the .NET Framework 4.x compiler is part of it).
+- `LiveProbe`: **.NET 10 SDK** (or adjust `TargetFramework`), building **x64** — SE 2026 is 64-bit only
   and a 32-bit build will not connect.
 - **Python 3.8+** for `apiq.py` and `make-index.py` (standard library only).
 - `ApiDump`, `apiq` and `make-index` need **no Solid Edge license and no running SE**.

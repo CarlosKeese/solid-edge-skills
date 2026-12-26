@@ -71,7 +71,7 @@ The skill ships a compact index of the Solid Edge 2026 type libraries, so `apiq.
 On Solid Edge 2023 it flags the members, types and constants that build lacks (`[not in Solid Edge 2023]`,
 from `scripts/index/version-diff.txt`).
 For the full detail (parameter names, types and directions), build the inventory of the install in front of you
-with `scripts/build-sdk.ps1` (see `scripts/README.md`); it also writes a browsable SDK, one page per object, to
+with `scripts/build-sdk.ps1` (see `scripts/README.md`; it needs neither Python nor the .NET SDK); it also writes a browsable SDK, one page per object, to
 `~/.solid-edge-com/sdk/`. `apiq.py` looks for `api.json` in this order: `--db`,
 `APIQ_DB`, `~/.solid-edge-com/api.json` (move the folder with `SOLID_EDGE_COM_DATA`; `apiq.py --inventory-dir`
 prints it), the old `%LOCALAPPDATA%\solid-edge-com\api.json`, then `inventory/api.json` next to the skill. The

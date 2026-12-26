@@ -1,5 +1,13 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.28 — the SDK generator needs nothing but Windows
+
+- `scripts/build-sdk.ps1`: no Python and no .NET SDK any more. ApiDump is now C# 5 on the .NET Framework, compiled by
+  the `csc.exe` that ships with Windows, and writes the SDK pages itself (`SdkPages.cs`); `build_sdk.py` and
+  `ApiDump.csproj` are gone. Same result, checked on SE 2026 (226.00.11.04): `api.json` with the same types, members
+  and values, and the 3 831 pages identical; only the SDK's front page changed (it now names the Solid Edge build).
+- `-SkipDump` is accepted and ignored: the whole run takes seconds.
+
 ## 2026.12.27 — deleting a sketch is safe after `Profile.End`
 
 - `api-signatures.md`, `errors.md`, `SKILL.md`: corrected the 2026-10-29 rule. The undo stack is emptied by deleting
