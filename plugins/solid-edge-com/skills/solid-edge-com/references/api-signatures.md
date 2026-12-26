@@ -307,7 +307,8 @@ stack with `PartDocument.UndoTransactionCount()` (method, 0 args).
 | `ProfileSets.Add`, `Profiles.Add`, `RefPlanes.AddParallelByDistance` | 0 (not undo steps), if no other profile is open |
 | **`ProfileSets.Add` or `Profiles.Add` while another profile has not had its `End`** (SE 2026) | **→ 0**, at once |
 | `ProfileSet.Delete()` of a sketch a feature CONSUMED | no harm |
-| **`ProfileSet.Delete()` of a sketch NO feature consumed** (a probe sketch) | **→ 0**, at once or at the next `RefPlanes.Add…` |
+| **`ProfileSet.Delete()` of a sketch whose profile never got its `End`** (a probe sketch) | **→ 0**, at once or at the next `RefPlanes.Add…` / `ProfileSets.Add` |
+| `Profile.End(1)`, then `ProfileSet.Delete()`, sketch not consumed (SE 2026) | no harm |
 | **`ISECommandEx.BeginUndoTransaction` … `ISECommandEx2.EndUndoTransaction`** | **→ 0**, and stays 0 |
 
 **The probe-sketch trap.** Minimal repro in ORDERED: `ps = ProfileSets.Add(); ps.Profiles.Add(RefPlanes.Item(1)); ps.Delete();`
@@ -321,6 +322,21 @@ modifier). On a new part, `RefPlanes.Item(1..3)` read normals (0,0,1), (1,0,0), 
 origin; a plane parallel to the top face (Z 30) at 5 mm reads Z 35 on side 2 and Z 25 on side 1. The
 sign of `GetNormal` may differ from the sketch frame's U×V — compare distances in absolute value or
 test both sides. Only open the sketch on the plane that passed. (AutoEDM: `ProfilePlaneFrame.OfRefPlane`.)
+
+**Corrected 2026-12-26: what matters is the missing `End`, not that no feature consumed the sketch.** The repro
+above never calls `Profile.End`. SE 2026 (226.00.11.04), throwaway parts, stack before → after `Delete` → after
+the next call:
+
+| Sketch deleted | next call | ordered | synchronous |
+|---|---|---|---|
+| without `End` | `AddParallelByDistance` | 6 → 6 → **0** | 3 → 3 → **0** |
+| without `End` | `ProfileSets.Add` + `Profiles.Add` | 6 → 6 → **0** | 3 → 3 → **0** |
+| after `End(1)` | `AddParallelByDistance` | 6 → 6 → 6 | 3 → 3 → 3 |
+| after `End(1)` | `ProfileSets.Add` + `Profiles.Add` | 6 → 6 → 6 | 3 → 3 → 3 |
+
+**Safe way to discard a sketch: `Profile.End(1)`, then `ProfileSet.Delete()`.** It holds when `End` refuses the
+contour (−103), and `Undo(1)` after the next cut removed only that cut. Not measured on SE 2023: there, keep
+locating planes from geometry. (AutoEDM: `SketchScope.AbandonOpenSketch`.)
 
 **The open-sketch trap (SE 2026 226.00.11.04, 2026-12-26, out of process, throwaway parts).** Opening a
 profile while another is still open empties the stack in ORDERED and in SYNCHRONOUS:

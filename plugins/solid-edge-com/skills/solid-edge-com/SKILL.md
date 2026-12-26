@@ -151,8 +151,8 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
   → `references/modeling-recipes.md`; profile orientation: the `solid-edge-mesh` skill
 
 **The user's undo history**
-- **A throwaway sketch wipes the user's Ctrl+Z.** `ProfileSet.Delete()` of a sketch no feature
-  consumed empties `UndoTransactionCount()` to 0, silently. Locate a plane with
+- **Deleting a sketch that never got its `Profile.End` wipes the user's Ctrl+Z.** `UndoTransactionCount()`
+  drops to 0 at the next plane or sketch, silently. To discard one: `End(1)`, then `Delete()`. Locate a plane with
   `RefPlane.GetRootPoint`/`GetNormal`, never by probing it with a sketch. Undo transactions
   (`ISECommandEx.BeginUndoTransaction`) wipe it too — don't use them.
 - **So does opening a sketch while another one is still open.** Call `Profile.End` on each profile
