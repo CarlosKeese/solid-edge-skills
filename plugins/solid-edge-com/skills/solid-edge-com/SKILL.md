@@ -239,6 +239,8 @@ Read only the file you need; each is self-contained.
 | Building geometry: sketch+extrude, cylinders, sync vs ordered, sketches and their cleanup, revolved cuts, plate blank + laser DXF | `references/modeling-recipes.md` |
 | Holes, hole groups, threaded holes / physical threads · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/body-booleans.md` |
 | Placing parts, ground/contact/flush/axial relations, and why relations say "solved" and govern nothing; reordering occurrences in the PathFinder (`ReorderOccurrence` flag is inverted); replace with copy | `references/assembly-relations.md` |
+| Clearance, contact and interference between parts of an assembly (`MinimumDistance` + `CheckInterference`), inner parts of subassemblies | `references/clearance-and-interference.md` |
+| Screenshot of a part, assembly or sheet without moving the user's view or dirtying the document | `references/view-capture.md` |
 | File properties (bad-key crash, `Custom`), events and the message pump, sheet-metal / weldment / frame documents | `references/properties-and-events.md` |
 
 **Domain skills** (separate plugins in the same marketplace; each one loads this skill first):
