@@ -586,8 +586,19 @@ s.RoughnessValue = "Ra 1,6"
 the Ø dimension stayed attached with the right value (4 = driven). The new file was a disk copy of the same part;
 an unrelated part was not tried.
 
-- Not measured: `GetFilesToUpdate` and `DimensionTrackerEntry` (the MCP connector used here could not build their
-  `BSTR[]` and `IDispatch` out arguments), `UpdateRetrievedDimensionsAndAnnotations`.
+**Which dimension changed, one by one** (2026-12-27): `doc.DimensionTrackerNumEntries(out n)`, then for `1..n`
+`doc.DimensionTrackerEntry(i, out balloonId, out obj, out reason, out previous, out current, out sheetName)`.
+- `obj` is the live `Dimension`; `previous`/`current` in metres; `reason` 1 = value changed, 3 and 4 = detached, 5 = deleted
+  (`DimensionTrackerReasonCode`; only 1 was seen).
+- Index 0 raises nothing and returns garbage: stay in `1..n`.
+- The `obj` slot must go in as `new DispatchWrapper(null)`: solid-edge-com skill, `com-rules.md`.
+
+**Which files are out of date**: `link.GetFilesToUpdate(out n, ref files)`, with `files` going in as `new string[0]`.
+- Link to an **assembly** whose part had changed: 1, the path of the assembly. It also answered with only the draft open, and after reopening it.
+- Link to a **part** that had changed: 0, even with the views out of date. Update without asking, as above.
+- `assembly.InterDocumentUpdate.GetFilesToUpdate(ref files)` listed the changed **part**; on a just-opened assembly, nothing.
+
+- Not measured: `UpdateRetrievedDimensionsAndAnnotations`.
 
 # Several sheets, backgrounds, PDF and printing (SE 2026, 226.00.11.04, 2026-12-27)
 

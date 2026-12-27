@@ -7,6 +7,7 @@
   hole circles. The gaps left are listed again.
 - New rules in `SKILL.md`: new sheet without background, break lines in sheet coordinates, auxiliary view that drags its
   parent, printing options that stay in the user's session.
+- `drafts.md`, updating a drawing: which dimension changed (`DimensionTrackerEntry`) and which files are out of date (`GetFilesToUpdate`).
 
 ## 2026.12.26 — hole tables, sections, assembly views, parts list, surface finish, revision
 
