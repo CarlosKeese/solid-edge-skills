@@ -1,5 +1,14 @@
 # CHANGELOG — solid-edge-draft
 
+## 2026.12.27 — sheets, printing, auxiliary and broken views, arranging dimensions, tables, blocks
+
+- `drafts.md`, four new sections measured on SE 2026 (226.00.11.04), closing the "Known gaps" of 2026.12.26: several sheets,
+  backgrounds, PDF and printing; auxiliary and broken views; retrieving and arranging dimensions; free tables, blocks and bolt
+  hole circles. The gaps left are listed again.
+- New rules in `SKILL.md`: new sheet without background, break lines in sheet coordinates, auxiliary view that drags its
+  parent, printing options that stay in the user's session.
+- `drafts.md`, updating a drawing: which dimension changed (`DimensionTrackerEntry`) and which files are out of date (`GetFilesToUpdate`).
+
 ## 2026.12.26 — hole tables, sections, assembly views, parts list, surface finish, revision
 
 - `drafts.md`, six new sections measured on SE 2026 (226.00.11.04): hole table (`HoleTables2`); stepped, half and

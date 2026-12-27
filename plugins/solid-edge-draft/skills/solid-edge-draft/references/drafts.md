@@ -20,6 +20,10 @@ stayed in the `solid-edge-com` skill (`references/properties-and-events.md`); sh
 - Parts list in full: sort, renumber, own item numbers, exclude, hide a row
 - Surface finish symbols; edge conditions (no API)
 - Updating and revising a drawing: out-of-date flags, detached dimensions, change of model file
+- Several sheets, backgrounds, PDF and printing
+- Auxiliary and broken views; dimensions across a break
+- Retrieving the model's dimensions and arranging them
+- Free tables, blocks and bolt hole circles
 - Known gaps
 
 # Draft: a new document has SIX sheets, not one
@@ -582,12 +586,141 @@ s.RoughnessValue = "Ra 1,6"
 the Ø dimension stayed attached with the right value (4 = driven). The new file was a disk copy of the same part;
 an unrelated part was not tried.
 
-- Not measured: `GetFilesToUpdate` and `DimensionTrackerEntry` (the MCP connector used here could not build their
-  `BSTR[]` and `IDispatch` out arguments), `UpdateRetrievedDimensionsAndAnnotations`.
+**Which dimension changed, one by one** (2026-12-27): `doc.DimensionTrackerNumEntries(out n)`, then for `1..n`
+`doc.DimensionTrackerEntry(i, out balloonId, out obj, out reason, out previous, out current, out sheetName)`.
+- `obj` is the live `Dimension`; `previous`/`current` in metres; `reason` 1 = value changed, 3 and 4 = detached, 5 = deleted
+  (`DimensionTrackerReasonCode`; only 1 was seen).
+- Index 0 raises nothing and returns garbage: stay in `1..n`.
+- The `obj` slot must go in as `new DispatchWrapper(null)`: solid-edge-com skill, `com-rules.md`.
+
+**Which files are out of date**: `link.GetFilesToUpdate(out n, ref files)`, with `files` going in as `new string[0]`.
+- Link to an **assembly** whose part had changed: 1, the path of the assembly. It also answered with only the draft open, and after reopening it.
+- Link to a **part** that had changed: 0, even with the views out of date. Update without asking, as above.
+- `assembly.InterDocumentUpdate.GetFilesToUpdate(ref files)` listed the changed **part**; on a just-opened assembly, nothing.
+
+- Not measured: `UpdateRetrievedDimensionsAndAnnotations`.
+
+# Several sheets, backgrounds, PDF and printing (SE 2026, 226.00.11.04, 2026-12-27)
+
+**Sheets**
+- `doc.Sheets.AddSheet(name, 0, missing, missing)`: section type 0 = working, 1 = background. `InsertBefore` takes the
+  sheet's name. A repeated name fails, E_FAIL. `Sheets.Item(name)` works; rename with `sheet.Name = ` or `Sheets.Rename`.
+- `Sheets.Item(i)` keeps the creation order; the order of the tabs is `sheet.Number`, counted inside each section.
+- **A sheet added by code has NO background**: reading `sheet.Background` fails, E_FAIL. Set it with the Sheet
+  *object*: `sheet.Background = doc.Sheets.Item("Folha-A3")` (a name string → DISP_E_TYPEMISMATCH).
+- **The background does not set the size.** The new sheet stayed A2 with an A4 background. Set
+  `sheet.SheetSetup.SheetSizeOption` too (29/31/33/35 = A4/A3/A2/A1 wide; `PaperSizeConstants`).
+  Own size: option −2, then `SheetWidth`/`SheetHeight` in metres. `SheetSetup` members are hidden in the typelib, but work.
+- Default view scale of the sheet: `SheetSetup.SetDefaultDrawingViewScale(1, 2)`.
+- **`ReplaceBackground(file, backgroundName)` is called on the BACKGROUND sheet**, with the file closed: an empty
+  background received the 27 lines of the other file's title block and its sheet kept its own name. On a working sheet: E_FAIL; a
+  wrong background name: E_FAIL too. `ReplaceBackgroundEx(file, name, true)` also ran.
+- **Deleting a background in use gives no error**: the sheets that used it are left with none.
+- Deleting the last view of a model removed its `ModelLink`: `ModelLinks.Item(1)` fails afterwards, add the link again.
+
+**PDF of several sheets**: global parameter 172 (`seApplicationGlobalDraftSaveAsPDFSheetOptions`) 0 = active sheet,
+1 = all, 2 = selected (range in 173). With 1, `doc.SaveAs("x.pdf")` wrote 2 pages, the two working sheets, each in its own
+size (174 was true), and no background sheet. Read the user's value first and restore it.
+
+**Printing.** Prefer the PDF above. Before any print call read back `Printer` and `PrintToFile`: the default may be a real printer.
+- `doc.PrintOutEx("Microsoft Print to PDF", 1, missing, missing, missing, true, "C:\\x.pdf")` wrote one PDF with all the working
+  sheets, no dialog. Pages came out A4 portrait: pass orientation and paper size (not measured).
+- `app.GetDraftPrintUtility()` → `Printer`, `PrintToFile`, `PrintToFilePath`, `PaperSize` (8 = A3, 9 = A4), `Orientation`
+  (1 = landscape), `BestFit` → `AddSheet(sheet)` or `AddDocument(doc)` → `PrintOut()`. Printed to file through "Microsoft Print to PDF":
+  - One file PER SHEET, `<document>_<sheet>.pri` (the content is a PDF), `_0`, `_1`… when it exists. **`PrintToFileName` was
+    ignored**, with one sheet or two.
+  - `PrintToFilePath` was obeyed although reading it back still returned the old folder.
+  - **The options stay for the whole session**, in every later `GetDraftPrintUtility()`: these are the user's. Save and restore them.
+    `PrintToFileName` cannot go back to empty (E_INVALIDARG). `SavePreferences` was not called.
+  - `PrintOut` with an empty list gives no error. With `SheetsPerPage = 1` (several per page) no file appeared, also with no
+    error; cause not found.
+
+# Auxiliary and broken views (SE 2026, 226.00.11.04, 2026-12-27)
+
+**Auxiliary view**: `DrawingViews.AddByAuxiliaryFold(view, x1, y1, x2, y2, x3, y3)`, all in SHEET metres: two points of the
+fold line (the ends of the slanted edge) and the position. Sheet = view origin + scale × local.
+- `DrawingViewType` 3. **The side of the third point decides from where the part is seen**: outside the 28.28 mm chamfer the
+  view shows it in true size; inside, seen from the opposite side, it is hidden. The order of points 1 and 2 changed nothing. A third
+  point ON the fold line is accepted too, and the view came out seen from the wrong side.
+- The view does not land on the point: it lands on its projection on the line through the PARENT's origin, square to the fold.
+- **`SetOrigin` on the auxiliary view drags the parent view**: aligned, (200, 300) went to (165, 265) mm. Move it only along
+  the fold direction, and read both `GetOrigin` afterwards.
+
+**Broken view**: `view.BreakLinePairs.Add(dir, a, b, recursive)`; dir 0 = vertical lines (a, b are X), 1 = horizontal lines
+(a, b are Y).
+- **a and b are SHEET metres, not view-local.** Outside the view the call returns null and creates nothing, with no error:
+  check `BreakLinePairs.Count`. The pair follows the view when it moves.
+- The view shrinks to both sides and the origin stays. `Gap` is born 12.7 mm.
+- **`Gap` takes effect only after `view.ForceUpdate()`**; `Update()` and `UpdateAll(false)` kept the old drawing. `Type` was set
+  before a `ForceUpdate` too. **`ForceUpdate` kills the references** read from the view: using them gives E_NOINTERFACE, read
+  `DVLines2d…Reference` again.
+- `Type` (looked at in the PDF): 0 straight · 1 S-curve (cylindrical) · 2 zigzag · 3 long line with small zigzags · 4 curved wave.
+- `recursive = true` did not reach a folded view that already existed. **A view folded AFTER the break inherits it.** Break first,
+  fold later.
+- Two overlapping pairs are accepted with no error and ruin the view.
+- `xy1`/`xy2` are read-only: delete the pair and add another. `AddWithBreakAxis` returned null in the three calls tried.
+
+**Dimensions across a break**
+- The value stays the real one (300 mm).
+- **Use `AddDistanceBetweenObjects` on the two END edges, before the break**: it then follows the broken view.
+- `AddLength` on the broken edge draws the full length, past the part. Do not use it there.
+- Created after the break, `AddDistanceBetweenObjects` had the right value and lines (after `ForceUpdate`), but its text was
+  ~345 mm off to the side.
+- `DVLine2d` coordinates and `ModelToView` go on answering as if there were no break.
+
+# Retrieving and arranging dimensions (SE 2026, 226.00.11.04, 2026-12-27)
+
+**Bring the model's dimensions**: `view.RetrieveDimensions()` with no arguments. It brought the sketch dimensions of the part that
+are square to the view (3 linear and one Ø), attached (`StatusOfDimension` 4) and outside the outline.
+- Again: does not duplicate. `RetrieveDimensions(false)` removes the retrieved ones and spares the ones made by hand.
+- By type: `RetrieveDimensions(true, missing, true, false, false, false, false)` = linear only.
+- After a change in the part (60 → 70), `doc.UpdateAll(false)` updated them; `UpdateRetrievedDimensionsAndAnnotations`
+  before it changed nothing, after it added nothing.
+- Changing the part by its sketch dimension: a dimension born with `Constraint = false` only measures, and **setting its `Value` is
+  ignored with no error**. `Constraint = true` first.
+
+**Arrange**: overlapping dimensions, including one drawn over the part, came out stacked and even:
+
+```csharp
+doc.SelectSet.RemoveAll();
+view.AddConnectedDimensionsToSelectSet();        // every dimension attached to the view
+sheet.ArrangeDimensionsInSelectSet(1.0, true);   // pitch multiplier, associative
+doc.SelectSet.RemoveAll();
+```
+
+- First row 10.5 mm from the outline, next ones every 10.5 mm × multiplier (measured with 1 and 2, style ISO (mm)). The
+  first row does not change with the multiplier. Radial and Ø dimensions stay where they are.
+- **A repeated dimension is not removed**: the two 300 were stacked. An empty selection gives no error. The effect of `associative`
+  was not compared.
+
+# Free tables, blocks and bolt hole circles (SE 2026, 226.00.11.04, 2026-12-27)
+
+**Free table**: `doc.Tables.Add()` goes to the active sheet, born with 0 columns, 0 rows and 0 titles.
+- `t.Columns.Add(index, after)`, `t.Rows.Add(index, after)`; the first one accepts index 0 with after = true.
+- `t.Titles.Add()` → `.value`; `t.Columns.Item(j).HeaderRowValue`, `.Width` (m); `t.Cell(i, j).value` — only by number: by column
+  name, E_NOTIMPL.
+- `t.SetOrigin(x, y)` = upper-left corner (`AnchorPoint` 0). Finish with `t.Update()`.
+- Long table: `MaximumRowsFirstPage = 5` and `MaximumRowsAdditionalPages = 5` broke 11 rows into 3 blocks side by side on the same
+  sheet, title and header repeated (`CreateNewSheetsForTable` false).
+
+**Blocks**
+- Definition: put the drawing in `doc.SelectSet`, then `doc.Blocks.Add(name, xOrigin, yOrigin, true, deleteGraphics)`. It does
+  **not** leave an occurrence in place, not even with `deleteGraphics = true` (the lines are gone from the sheet).
+- **With nothing selected it creates an EMPTY block, no error.** Repeated name: E_INVALIDARG.
+- Insert: `sheet.BlockOccurrences.Add(name, x, y, missing, scale, angleRad)`; scale 2 and π/4 measured. Unknown name: E_FAIL.
+- `occurrence.Unblock()` turns it back into lines. `doc.Blocks.AddBlockByFile("x.dft")` made a block with the file's name.
+- **`block.Delete()` deletes its occurrences too, no warning.** Check `block.OccurrenceCount` first.
+
+**Bolt hole circle** (`sheet.BoltHoleCircles`): pass `DVCircle2d.Reference` and key point 0 (the centre).
+- `AddBoltHoleCircleBy3Points(r1, 0, r2, 0, r3, 0)`: three holes. `ByCenterAndRadius(centre, 0, hole, 0)`: centre and one hole.
+  Both gave the right circle. `By2Points`: the two points are the ENDS OF A DIAMETER; two holes that are not opposite give a
+  wrong circle.
+- `AddMember(ref, 0)` adds the other holes; it accepted the ones that were already in and `Count` stayed at 6.
+- Ø: `sheet.Dimensions.AddRadialDiameter(circle)` → 36 mm, the model value. `circle.Circle2d(out x, out y, out r)` is in sheet
+  size (9 mm for a 36 mm circle at 1:2).
 
 # Known gaps
 
-Listed against the `SolidEdgeDraft` type library on 2026-12-26, not measured yet: several sheets and printing
-(`SheetSetup`, `ReplaceBackground`, `DraftPrintUtility`) · broken and auxiliary views (`BreakLinePairs`,
-`AddByAuxiliaryFold`) · retrieving and arranging dimensions (`RetrieveDimensions`, `ArrangeDimensionsInSelectSet`) ·
-free tables, blocks and bolt hole circles (`Tables`, `Blocks`, `BoltHoleCircles`).
+Not measured yet: several sheets per printed page, orientation and paper size in `PrintOutEx` · `AddWithBreakAxis` and
+`AddBreakAxisForBreakLines` · the text of a dimension created on an already broken view · `associative` in the arrangement ·
+table styles, groups and merged cells · block labels and block tables · sheet groups.
