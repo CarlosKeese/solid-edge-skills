@@ -5,6 +5,7 @@ Fixation holes, hole groups, several holes in one feature, threaded holes and ph
 ## Contents
 - Holes: fixation holes, identical-hole groups, several holes in one feature
 - Threaded holes and physical threads
+- `HoleDataCollection.Add` + `AddSync`: the thread silently becomes "Tr 12 x 2"
 
 ## Holes: fixation holes, identical-hole groups, several holes in one feature
 
@@ -162,7 +163,8 @@ full depth, sharp entry. Three separate settings, none of which come for free (a
 read `BottomAngle = 118`, `CountersinkAngle = 90`). Only `ThreadTaperAngle` is radians
 (`0.0436…` = 2.5°). Do not apply a blanket "SE angles are radians" rule to this object.
 
-Two constructors, and `AddEx` is the one you want for a thread (live dump; authored docs
+Two constructors, and `AddEx` is the one you want for a thread — in a synchronous part the 21-param
+`Add` alone cuts the WRONG thread, see the last section (live dump; authored docs
 claiming 7 params are wrong):
 - `Add(HoleType, HoleDiameter, [CounterboreDiameter], [CounterboreDepth], [CountersinkDiameter],
   [CountersinkAngle], [BottomAngle], **[TreatmentType]**, [TaperMethod], [Taper],
@@ -189,6 +191,10 @@ that has SE, no license or SE run needed, and the paths are also readable at run
 discoverable too. (The .xlsx is a zip — read `xl/worksheets/sheetN.xml` against
 `xl/sharedStrings.xml`, mapped by `xl/workbook.xml`; no Excel needed.)
 
+**`SubType` is localized in the data file** (pt-BR, SE 2026: sheet `Rosqueado`, `Rosca Padrão`, `Rosca de Tubo
+Reta`, `Rosca de Tubo Cônica`). `AddEx` took both `"Rosca Padrão"` and `"Standard Thread"` on that install and
+cut the same M8 either way (2026-12-27).
+
 Valid ISO-Metric strings, read off that workbook: threaded `SubType` ∈ {`Standard Thread`,
 `Straight Pipe Thread`, `Tapered Pipe Thread`}; plain-hole `SubType` ∈ {`Dowel`, `Drill Size`,
 `General Screw Clearance`}; `Fit` ∈ {`Exact`, `Nominal`, `Close (H12)`, `Normal (H13)`,
@@ -208,6 +214,8 @@ Remaining gotchas:
      fills the legacy thread numbers (and reads back `ThreadNominalDiameter > 0`, which looks
      like success) but it does **not** set `TreatmentType`, so the hole still comes out plain.
      Prefer the `AddEx` recipe above; use this only to top up a legacy-only install.
+     On SE 2026 it also fills `Standard`/`SubType`/`Size` (it picked `"ANSI Metric"`, not ISO) and
+     **resets `BottomAngle` to 0**: write the drill point again after it (measured 2026-12-27).
   2. **`ThreadSetting = igRegularThread (164)`** is the API's "Rosca" checkbox — annotation
      only (`igNone=44` = no thread). Necessary, not sufficient.
   3. **`ThreadSetting` never cuts the helix.** The cut is a separate flag,
@@ -250,3 +258,40 @@ hole has `CreatePhysicalThread = False`, and the shop works from the cosmetic th
 the cosmetic recipe; reach for `bPhysicalThread` / `CreatePhysicalThreadAndReturnStatus` only
 if someone actually needs the helix in the solid, and expect to debug it (a real attempt
 returned `5 InvalidThreadType`, though that run’s HoleData was not tapped either).
+
+## `HoleDataCollection.Add` + `AddSync`: the thread silently becomes "Tr 12 x 2"
+
+Measured on SE 2026 (226.00.11.04, pt-BR), 2026-12-27, out of process, throwaway parts, Ø read from the body.
+
+**Symptom.** `Add(33, 0.008, …, 118, 37, …, 0.006647, 13, 0.016, 145, …, 0.006466, "M8", true)` returns a HoleData that
+reads `M8`. After `Holes.AddSync` the SAME HoleData reads `Tr 12 x 2` (nominal 12, minor 10, tap drill 12.1), the
+hole is Ø10, `Status` is `igFeatureOK`, no error. `HoleDiameter` still says 8, so it does not give it away.
+
+**Cause.** The 21-param `Add` has no `Standard`/`SubType`/`Size` parameters: they stay EMPTY, and `ThreadDescription`
+is only a label. `AddSync` looks the thread up again from the database reference, finds none and lands on another row.
+`Add` itself is innocent, and so are the size and the tables: M6, M8 and M20 all became the same `Tr 12 x 2`.
+
+| HoleData (all start from the `Add` above, unless `AddEx`) | Hole | After it | Ø cut |
+|---|---|---|---|
+| nothing else | `AddSync` | Tr 12 x 2 | **10** |
+| `IgnoreSavedDefaultValues = false` | `AddSync` | Tr 12 x 2 | **10** |
+| + `ThreadNominalDiameter`, with or without `ThreadTapDrillDiameter` | `AddSync` | Tr 12 x 2 | **10** |
+| + `Size` only | `AddSync` | Tr 12 x 2 | **10** |
+| + `Standard` + `Size`, with or without `SubType`, put by hand | `AddSync` | `E_FAIL` | no hole |
+| + `ThreadDataByDescription = "M8"` | `AddSync` | M8 | 6.647, **flat bottom** |
+| + `ThreadDataByDescription`, then `BottomAngle = 118` | `AddSync` | M8 | 6.647, drill point |
+| `AddEx(33, "ISO Metric", "Standard Thread", "M8", …, 37, …, true, 0)` | `AddSync` | M8 | **6.8**, drill point |
+| nothing else | `AddFinite` (ordered) | M8 | 6.647, drill point |
+
+**What to do.** Use `AddEx` with `Standard`/`SubType`/`Size`; `ThreadDiameterOption = 0` cuts the tap drill (6.8 for M8), while
+the other routes default to 1, the internal minor (6.647). With `Add`, write `ThreadDataByDescription` and only then
+`BottomAngle`, before `AddSync`. A hole already cut wrong is repaired in place by writing `ThreadDataByDescription` on its
+HoleData (Ø10 → 6.647, drill point kept; measured 2026-12-26).
+
+**Check AFTER the hole, not after the `Add`:** re-read `ThreadDescription` and measure the cylinder.
+
+Not explained: why that row. It is the only metric row with internal minor exactly 10, which suggests a built-in 10 mm
+default. A Ø10 HoleData created earlier in the same document was the first suspect and is **ruled out**: it happens on
+the first HoleData of a new part. Also open: why the three fields put by hand fail where `ThreadDataByDescription`,
+which fills the same three, works. Not measured on SE 2023. The ordered row was measured in a part
+switched from synchronous to ordered, not in one that was always ordered.

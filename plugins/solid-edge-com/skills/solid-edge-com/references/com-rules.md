@@ -117,8 +117,11 @@ inventory says `SAFEARRAY(IDispatch)*`, reach for the typed array before running
 // HoleDataCollection.Add(HoleType, HoleDiameter, …, TreatmentType is the 8th, …)
 doc.HoleDataCollection.Add(igRegularHole, 0.008,
     Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing,
-    igRegularThread);
+    igTappedHole);   // TreatmentType takes igTappedHole (37), not igRegularThread
 ```
+
+(This shows the skipping only. For a real thread use `AddEx`: in a synchronous part a thread made with `Add`
+is cut with the wrong size → `holes-and-threads.md`, last section.)
 
 For the 21st parameter (`IgnoreSavedDefaultValues`) you need all 21 positions, which is
 easier through `InvokeMember` with an `object[21]`.
