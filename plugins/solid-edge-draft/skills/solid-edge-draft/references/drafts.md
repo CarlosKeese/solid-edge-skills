@@ -14,6 +14,14 @@ stayed in the `solid-edge-com` skill (`references/properties-and-events.md`); sh
 - Sheet-metal and welded-assembly drawings (flat pattern, bend tables, weld symbols, assembly drawings, PDF)
 - Plastic plates with partial-depth grooves: CNC DXF and part drawings
 - Turned-part drawings: section view, leader text, datums on extension lines, balloon text position
+- Hole table (`HoleTables2`): origin, holes, one row per size, callout column, column codes
+- Stepped, half and broken-out sections
+- Components inside an assembly view: unsection a pin, own hatch, hide a part
+- Parts list in full: sort, renumber, own item numbers, exclude, hide a row
+- Surface finish symbols; edge conditions (no API)
+- Updating and revising a drawing: out-of-date flags, detached dimensions, change of model file
+- Known gaps
+
 # Draft: a new document has SIX sheets, not one
 
 ```
@@ -234,7 +242,7 @@ thickness view + iso) from a custom Draft template. All values checked against t
   default inside placement made the hole dims collide with the length dim.
 - **Deleting a feature in the model removes its dims**: after the user removed the holes from the
   parts, `DrawingView.Update()` left only the L/W/T dims — the Ø and position dims were already gone
-  (none dangling to delete).
+  (none dangling to delete). On SE 2026 one stayed, detached: see "Updating and revising a drawing".
 - PDF of a saved draft: `draft.Activate(); draft.SaveCopyAs(pdf)` after `SaveAs(dft)` — works.
 
 **Title block fields** come from linked properties, so set the properties, not the text: file properties of the part
@@ -400,3 +408,186 @@ Measured on AutoEDM's turned/turning-centre drawing, against a layout the user f
 - `Edge.GetEndPoints([in,out] double[3], [in,out] double[3])`: pass allocated arrays; metres.
 - Balloon text: `SetVertex(1, x, y, 0)` moves it (after `SetTerminator`); a 5-line property block spans about
   +3 mm to −16 mm around that vertex.
+
+# Hole table (`HoleTables2`) (SE 2026, 226.00.11.04, 2026-12-26)
+
+This section and the five after it were measured the same way: throwaway models (a 200 × 120 × 30 mm plate with
+2× Ø10 through, 2× counterbored Ø9/Ø15×9 and 1× M8 blind; an assembly of two such plates and two pins), every
+value read back and the sheet checked on a screenshot. Install in pt-BR, template tables of the install.
+
+```
+t = doc.HoleTables2.Add("", 0)                  // "" = default config, "ISO" also accepted; 0 = by view
+t.AddNewXYoriginEx(dvLine.Reference, 1)         // key point of a DVLine2d: 0 = start, 1 = end -> plate corner
+t.AttachDrawingView(view)
+t.Update()                                      // 5 rows, 4 columns: Hole | X | Y | Size
+t.SetOrigin(x, y)                               // it is born on top of the view
+```
+
+- The table also draws the hole labels, the centre marks and the origin symbol on the view. X/Y matched the model
+  for all five holes. A sheet with two tables and no dimension of ours had 4 objects in `sheet.Dimensions`, and the
+  two read had `Value` 0: probably the X/Y origins. Skip zero-value ones when auditing dimensions.
+- **Only some holes**: `HoleTables2.Add("ISO", 1)` (by user selection) → origin → `t.AddHole(dvCircle.Reference, 1)`
+  per hole → `Update()`.
+- **One row per size**: `t.ListEachHoleSize = true` + `Update()`: 5 rows became 3 (A, B, C) and the labels on the
+  view changed with them. X/Y then shows only one of the holes of the group.
+- Read: `Rows.Count`, `Columns.Count`, `Cell(row, col).value` (1-based, header not counted).
+  `GetHoles(1, out HTHole[])` hands back `Reference` objects (`.Object` = `DVCircle2d`), not `HTHole`.
+- **`Size` of a threaded hole is the drilled diameter (6.65 mm), not "M8".** Add a callout column:
+
+```
+t.Columns.Add(4, true); c = t.Columns.Item(5)
+c.PropertyText = "%F1"; c.HeaderRowValue = "Furo"; c.Width = 0.07; t.Update()
+  -> "M8 x 16 mm (FURO 20 mm)" | "Ø 9 mm PASSANTE / REB. Ø 15 mm x 9 mm" | "Ø 10 mm PASSANTE"
+```
+
+  `%F1` is callout text 1; read or change it per hole type with `Get/SetHoleTableCalloutText(1, holeType, text)`.
+  `Cell().value` returns the literal `%DI` where the sheet draws Ø.
+
+| Property text in a column | Result |
+|---|---|
+| `%HN` `%XP` `%YP` `%HS` | label, X, Y, size |
+| `%BS` `%BD` `%HD` `%TD` | counterbore Ø, counterbore depth, hole depth, thread depth (blank when through) |
+| `%HT` `%HQ` | hole type (localized text), quantity (real with `ListEachHoleSize`) |
+| `%TS` `%ZH` `%ZT` | EMPTY in a column; they resolve only inside a callout text |
+| `%HC` `%C1` `%QT` `%HP` `%QN` `%QC` `%QP` `%QA` | not codes: printed literally |
+
+- Not measured: `%F2`–`%F4`, table by feature (2), `RemoveHole`, several origins, `ConvertToTable`.
+
+# Stepped, half and broken-out sections (SE 2026, 226.00.11.04, 2026-12-26)
+
+Straight section: see "Turned-part drawings". What is new here:
+
+- **Stepped section** = the same recipe with several connected lines. Sheet coordinates, end to end:
+  `cp = view.CuttingPlanes.Add()` → `cp.Profile.Lines2d.AddBy2Points(…)` × 3 (0.09,0.25 → 0.175,0.25 →
+  0.175,0.21 → 0.31,0.21) → `s = cp.CreateView(0)` → `s.Update()`. One view cut both the counterbore and the M8
+  at different Y (`DrawingViewType` 4). The jog shows as a line in the section.
+- **`Update()` the new section BEFORE `SetOrigin`.** `SetOrigin` on a section that was never updated moved the
+  PARENT view as well (parent y 0.25 → 0.13). Updated first, the parent stayed where it was.
+- `cp.Profile.Validate()` returned −1 on every one of these profiles and the views were right: do not gate on it.
+- `s.SectionOnly = true` + `Update()` leaves only the cut faces (37 → 26 lines).
+- **Two perpendicular lines (an L) are not a half section**: the view came out with the cut half only (15 lines).
+  `SectionFullModel = true` + `Update()`/`ForceUpdate()` read back true and changed nothing. The L drawn in the
+  other direction was not tried.
+- **Broken-out section**: `b = view.BrokenOutSectionProfiles.Add(targetView)` — pass the target view, the call without it
+  was refused with `DISP_E_TYPEMISMATCH` → `b.Profile.Circles2d.AddByCenterRadius(x, y, r)` (sheet coordinates) →
+  `b.Depth = 0.06` → `view.Update()`. `Depth` counts from the FRONT of the part as seen in the view: 60 mm on a
+  120 mm deep plate cuts at its middle. Check: `view.IsBrokenOutSectionTarget` and `IsCut` are true.
+- **Half section** (half outside, half cut) = a broken-out section whose profile is a closed four-line rectangle
+  over half of the view, with `Depth` down to the centre plane.
+- `Sheets.AddSheet(name, 0)` makes a sheet with no background (`BackgroundVisible` false, reading `Background` →
+  E_FAIL) and does not activate it: call `Activate()`.
+
+# Components inside an assembly view (SE 2026, 226.00.11.04, 2026-12-26)
+
+Mold sections: pins, screws and ejectors are drawn whole, plates are cut, each plate with its own hatch.
+
+`view.ModelMembers.Item(1)` is the assembly → `.ModelMembers.Item(i)` the occurrence (`ComponentName`
+"pino_teste.par:1", `ComponentType` 1) → its `.ModelMembers` are the solid body (`ComponentType` 7), the coordinate
+system (11) and the reference planes (8).
+
+| Want | Do, then `view.Update()` |
+|---|---|
+| Part not sectioned | **solid body** `.DisplaySection = false` (`true` cuts it again) |
+| Own hatch | **solid body** `.HatchSpacing = 0.008` (m) and `.HatchAngle = 1.0472` (rad); only that part changes |
+| Hide the part in this view | **occurrence** `.DisplayType = 1`; the other views keep it |
+
+- **Read and write section and hatch on the solid body, not on the occurrence.** On the occurrence they come back undefined
+  (`DisplayType` 3, `HatchAngle`/`HatchSpacing` → E_INVALIDARG), and it still reads 3 after a successful hide.
+- **`occurrence.DisplayType = 0` also turns ON the part's reference planes and coordinate system** in the view.
+  Undo by setting those children to 1. This is why the first row uses `DisplaySection`.
+- Written but effect not verified: `DisplayAsReference`. Not measured: `CutHardware`.
+
+# Parts list in full (SE 2026, 226.00.11.04, 2026-12-26)
+
+`pl = doc.PartsLists.Add(view, "ISO", 1, 1)` (list + balloons) is born at the bottom, outside the frame: `SetOrigin`.
+
+- Row → model: `pl.Rows.Item(i).ModelNode` has `FileName`, `ComponentName`, `ItemNumber`, `IsBallooned`,
+  `IncludeInPartsList`.
+- `ModelNode.IncludeInPartsList = false` works per OCCURRENCE: with two equal pins the quantity went 2 → 1, the row
+  stayed. **`pl.IsUpToDate` stayed true after that change**: call `Update()` anyway.
+- **Sort**: the default list already sorts by column 1 (`SortPrecedence` 1). Giving column 2 precedence 1 too had
+  no effect; set column 1 to `SortPrecedence = 0` first, then column 2 to 1 (`SortAscending`), then `Update()`.
+- `RenumberAccordingToSortOrder = true` renumbers the items in that order and the balloons follow.
+- **Own item number** (101, 102…): `ModelNode.ItemNumber = 101` + `Update()`, with
+  `RenumberAccordingToSortOrder = false`. Cell and balloon showed 101.
+- `ListType` 0 top level, 1 atomic, 2 exploded. With 2 and `ShowTopAssembly = true` the assembly came as a first row
+  without item or quantity. 1 was not measured.
+- `Rows.Item(i).HideRow = true` + `Update()` removes the row from the sheet; `Rows.Count` still counts it.
+- **Typing over a cell FAILED.** `Cell(r,c).value = "P20"` is ignored without an error. With
+  `AllowCellOverrides = true` first, `IsOverridden` turned true but the text was still the old one, in `value` and on
+  the sheet, after `Update()`, in a blank column (`%{Material|G}`) and in a filled one (`%{Autor|G}`). Tried on an
+  exploded list only. Put the text in a file property and show it with a property column.
+- Not measured: `AddEx`, `MarkUnballoonedItems`.
+
+# Surface finish symbols; edge conditions (SE 2026, 226.00.11.04, 2026-12-26)
+
+```
+s = sheet.SurfaceFinishSymbols.AddByTerminator(dvLine.Reference, x, y, 0, false)   // sheet metres, on the edge
+s.SurfaceFinishSymbol = 2        // machined
+s.RoughnessValue = "Ra 1,6"
+```
+
+- **The symbol is born INVISIBLE**: `Add` succeeds, `Count` grows, nothing is drawn, and reading
+  `SurfaceFinishSymbol` → E_INVALIDARG until it is set. Always set the type.
+- Types: 1 basic, 2 machined, 3 no removal, 4/5/6 the same with the horizontal bar, 18/19/20 the same in ISO form,
+  7–10 triangles. Lay (`SurfaceLaySymbol`): 1 none, 2 perpendicular, 3 and 4 parallel, 5 crossed, 6 circular, 7 radial.
+- **Which text field**: with type 2 `RoughnessValue` was drawn above the symbol. With type 19 `Requirements`
+  ("Ra 0,8") was drawn under the bar, `ProductionMethod` ("RETIFICADO") over it, `MachiningAllowance` at the left.
+- On a vertical edge the symbol turned by itself and stayed outside the part; `RotationAngle = π/2` changed nothing.
+- **With a leader**: `s.Leader = true` → `s.AddVertex(x, y, 0)`; the symbol goes to the vertex.
+- `AllAround = true` draws the circle; `TextScale = 2` enlarges the symbol and its text. `Range(out x1, y1, x2, y2)` gives the
+  drawn box, useful against overlaps.
+- **Create with `AddByTerminator`.** Those symbols, with and without a leader, followed the view on `SetOrigin`. The one
+  made with `AnnotInitData.SetTerminatorElementEx` + `AddSurfaceFinishSymbol` stayed behind, detached to the eye,
+  while `IsTerminatorAttachedToEntity` still read true (one symbol tried; `ForceUpdate` did not help).
+- **Free symbol** (general finish near the title block): a null terminator fails, E_INVALIDARG in
+  `AddByTerminator`, null with no error in `AddSurfaceFinishSymbol`. What worked: draw a `sheet.Lines2d` line, attach the
+  symbol to it, delete the line — the symbol stayed in the collection (its look after the delete was not checked).
+- **Edge condition (ISO 13715) has no creation API.** The installed type libraries have the command
+  (`DetailTextEdgeCondition` = 32873) and the global parameters 282 and 408, but no object, collection or `Add`, and
+  `Sheet` exposes no such collection. Not tried: the command itself, which waits for the user's click.
+
+# Updating and revising a drawing (SE 2026, 226.00.11.04, 2026-12-26)
+
+**The out-of-date flags lie while the draft stays active.** With the draft active and the part changed by code
+(Ø10 → Ø12, volume checked), before and after saving the part:
+
+| Flag | Right after the change | After activating the part and then the draft |
+|---|---|---|
+| `DrawingView.IsUpToDate` | true (wrong) | **false** (right) |
+| `ModelLink.ModelOutOfDate` | false (wrong) | false (wrong) |
+| `HoleTable2.IsUpToDate` | true (wrong) | true (wrong) |
+
+- Activating the draft again while it is already active, or switching sheets, does not refresh the flag.
+- **So do not ask, update**: `doc.UpdateAll(false)` rebuilt the views while the flag still said true, and refreshed the
+  hole table too (the row of a deleted hole was gone).
+- `view.Update()` updates that view only: other views and the hole tables keep the old values. `ModelLink.UpdateViews()`
+  updated the remaining views of that model. A table alone: `t.Update()`.
+- `ModelLink.GeometricVersion` changes when a view is updated, not when the model changes.
+- **`UpdateAll` can rename the holes** (`RenumberOnUpdate` true, the default): M8 went from A to C after it was
+  removed and came back. `RenumberOnUpdate = false` exists; its effect was not measured.
+
+**What changed in the dimensions**
+- `doc.DimensionTrackerStatisticsEx(out changedAnnot, changedDim, detachedAnnot, detachedDim, annotReattached,
+  dimReattached)`: Ø10 → Ø12 counted 1 changed; deleting the M8 counted 1 detached.
+- A dimension on a deleted feature stayed on the sheet with the OLD value (6.647), and `StatusOfDimension` 5 (one end
+  detached; 1 = detached, 4 = driven, the normal one). Audit by status: the value alone looks fine. On SE 2023 the
+  dimensions were already gone (see "Plate drawings"); do not count on either.
+- **`doc.ClearAllDimensionTrackerEntries()` DELETED the detached dimension** (`Dimensions.Count` 6 → 5, the object
+  died), not only the list of changes. One case measured. Read the statistics and the statuses first, and never
+  call it on a user's drawing without asking.
+
+**Changing the model file** (rev B, or a copied project): `link.ChangeSource(fullPath)` → `FileName` is the new one and
+`IsUpToDate` turns false at once → `doc.UpdateAll(false)`. Views, sections and hole table took the new file, and
+the Ø dimension stayed attached with the right value (4 = driven). The new file was a disk copy of the same part;
+an unrelated part was not tried.
+
+- Not measured: `GetFilesToUpdate` and `DimensionTrackerEntry` (the MCP connector used here could not build their
+  `BSTR[]` and `IDispatch` out arguments), `UpdateRetrievedDimensionsAndAnnotations`.
+
+# Known gaps
+
+Listed against the `SolidEdgeDraft` type library on 2026-12-26, not measured yet: several sheets and printing
+(`SheetSetup`, `ReplaceBackground`, `DraftPrintUtility`) · broken and auxiliary views (`BreakLinePairs`,
+`AddByAuxiliaryFold`) · retrieving and arranging dimensions (`RetrieveDimensions`, `ArrangeDimensionsInSelectSet`) ·
+free tables, blocks and bolt hole circles (`Tables`, `Blocks`, `BoltHoleCircles`).
