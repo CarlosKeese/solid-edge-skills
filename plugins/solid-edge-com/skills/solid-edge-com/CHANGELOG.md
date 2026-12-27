@@ -9,6 +9,7 @@ Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, on throwaway doc
 - New `view-capture.md`: a framed image without `Fit`, camera scale in pixels per metre, window size in points, draft sheets, and the modal
   question after an in-context edit.
 - `errors.md`: five new rows; SE 2026 writes `.png`; two more calls that set `Dirty`.
+- `com-rules.md`: what the by-ref slot must hold for `[out] IDispatch*` (a null `DispatchWrapper`) and `[out] SAFEARRAY(BSTR)*` (`string[0]`).
 
 ## 2026.12.31 — BlueSurf tangent to curved faces, and stitching, on a real mold part
 

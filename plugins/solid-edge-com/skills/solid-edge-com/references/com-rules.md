@@ -58,6 +58,20 @@ face.GetType().InvokeMember("GetRange", BindingFlags.InvokeMethod,
     null, face, args, [mods], null, null);
 ```
 
+### `[out] IDispatch*` and `[out] SAFEARRAY(BSTR)*` ✅ measured (SE 2026, 226.00.11.04, 2026-12-27)
+
+What the by-ref slot must hold **on the way in**, through `Type.InvokeMember` with the `ParameterModifier`
+(`DraftDocument.DimensionTrackerEntry`, `ModelLink.GetFilesToUpdate`, `InterDocumentUpdate.GetFilesToUpdate`):
+
+| Parameter | Refused, `DISP_E_TYPEMISMATCH` | Works |
+|---|---|---|
+| `[out] IDispatch*` | `null` | `new DispatchWrapper(null)`, or any COM object |
+| `[out]` / `[in,out] SAFEARRAY(BSTR)*` | `null`, `new object[0]` | `new string[0]` (any size: SE returns its own array) |
+
+- With `dynamic`, **`out object` for an `IDispatch*` fails** ("could not convert argument"): use `InvokeMember` for that call.
+  `ref Array` holding a `string[0]` works with `dynamic`.
+- `null` is right only for `VARIANT*`.
+
 ### `[in,out]` is not `[out]`
 
 `Face.GetRange`, `Face.GetExactRange`, `Vertex.GetPointData`, `Application.GetGlobalParameter`
