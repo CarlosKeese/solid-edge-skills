@@ -10,6 +10,7 @@ Construction collections (copy, offset, inter-part), surface features, what the 
 - Patching an open boundary; typed arrays of mixed surfaces
 - Plugging a hole with surfaces; a face replaced by a plane
 - Ruled, swept, lofted and BlueSurf surfaces
+- BlueSurf between curved faces, and stitching it into a real part
 - A surface that says OK and has no body (synchronous)
 
 ## Modeling the electrode — real call signatures (SE 2023, from the dump)
@@ -281,10 +282,10 @@ used as a path or section is closed with `Profile.End(0)`; a circle with `End(1)
   - An edge shared by two faces (a block edge, or a sheet of two faces) leaves **that end free, with `igFeatureOK` and no warning**; with
     both ends like that (two edges of the same block) the result is the same flat face as `igNatural`. The property still reads back what was set.
   - **Fix: copy only the face it must be tangent to** (`CopySurfaces.Add(1, Face[])`) and use the edge of the copy. Copying the top or
-    the side face chooses which one it follows. Works in ordered and synchronous. Only flat neighbours were tried.
+    the side face chooses which one it follows. Works in ordered and synchronous. Curved neighbours: next section.
 - Tangent types: `igTangent` (50) and `igCurvatureContinuous` (171) leave away from the neighbour; `igTangentInterior` (143) and
   `igCurvatureContinuousInterior` (245) leave back over it. The magnitude scales the pull; 0 gave the same face as 1.
-  To check a seam: `Face.GetParamAtPoint`, then `GetNormal`, and `GetPointAtParam` to confirm the point: once the parameters came back 11 mm off.
+  To check a seam: `Face.GetParamAtPoint`, then `GetNormal`, and `GetPointAtParam` to confirm the point: once the parameters came back 11 mm off (pass an empty guess array, next section).
 - `igNormal` (20) needs a section that defines a plane: right with arcs, `igFeatureFailed` with straight lines. `igReverseNormal` (192)
   and `igParallelToPlane` (144) failed with arcs too.
 - Deleting the surface and its helper curves left reference planes made earlier disconnected (`CO_E_OBJNOTCONNECTED`):
@@ -296,6 +297,61 @@ to `OffsetSurfaces.Add` after a `CopySurfaces.Add` (`E_FAIL` with the old one, f
 
 The official SDK pages of `SweptSurfaces.Add` and `BlueSurfs.Add` carry a full example, and `Models.AddLoftedProtrusion` one
 for the mixed `Origins` array. They were the source of the argument shapes; the results above were measured.
+
+## BlueSurf between curved faces, and stitching it into a real part
+
+Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, **ordered**, on a copy of a real mold part (364 faces, 27 of them
+splines). Test: take a curved face with 4 edges, rebuild it with `BlueSurfs.Add` from its neighbours, and compare with the
+original face. Angles are between the normals of the new face and of the neighbour, at 5 points along each seam.
+
+**The recipe for a tangent patch over a hole in a curved region**
+1. One `CopySurfaces.Add(1, Face[]{neighbour})` **per neighbour**, and take the matching edge of each copy.
+2. Two opposite edges are the sections, with matching end vertices; the other two are the **guides**, also from one-face copies.
+3. `BlueSurfs.Add(2, {e1, e2}, {v1, v2}, 50, 1.0, 50, 1.0, 2, {g1, g2}, 50, 1.0, 50, 1.0, false, false)`.
+4. Measure the seams and the area (below): the status does not tell.
+
+| Face rebuilt (range over 4 faces: 3 splines, 1 torus) | Angle at the seams | Distance to the original |
+|---|---|---|
+| `igNatural` (113) | 43° to 75° | 0.29 to 1.36 mm |
+| `igTangent` (50), magnitude 1 | up to 1° | 0.11 to 0.57 mm |
+| `igCurvatureContinuous` (171), magnitude 1 | up to 0.05° | 0.06 to 0.53 mm |
+| `igTangent` + 2 guides free (113) (2 faces) | sections 0.2°, guides up to 6.4° | 0.04 and 0.05 mm |
+| `igTangent` + 2 guides tangent (50) (2 faces) | 0.2° on all four | 0.09 and 0.15 mm |
+
+- **The tangency works with curved neighbours** (cylinder, torus, spline), the same way as with flat ones.
+- **An edge taken from the solid ignores the tangency here too**, `igFeatureOK`, no warning: 74° and 75°, the same as `igNatural`.
+- The magnitude has effect here: from 0.5 to 3 the patch got fuller, the area went from 5.68 to 7.13 mm² (original 7.43) and the
+  worst angle fell from 1.98° to 0.21°. On another face 0.5 gave 3.9° and 3 gave 0.11°. Below 1 is worse.
+- **Curvature can return `igFeatureOK` with a wild face**: on a long narrow cylinder (52 mm long, sections of 1.4 mm) the area came out
+  1651 mm² for 82, with perfect angles at the seams. Compare the area or the box with what you expect.
+- Curvature on sections and guides at once: fine on one face (up to 1.1°), `igFeatureFailed` on another. `igTangentInterior` failed on 3 of 6.
+
+**Measuring a seam: give `Face.GetParamAtPoint` an EMPTY guess array** (`double[0]`). With zeros as the guess it returned a parameter
+outside the face's `GetParamRange` (0.078 for a range of 0.50 to 0.75) with flag 0, and with 5 points it gave `E_FAIL`. Empty, every
+point came back within 0.001 mm. It probably explains the 11 mm error noted above.
+
+**Stitching** (all the other 363 faces copied in one `CopySurfaces.Add`, plus the patch; `Body[]` of the two)
+
+| Stitch of 363 faces + | `Heal` | `Tolerance` | Closed (`IsSolid`) | Volume against the part (3 864 858 mm³) |
+|---|---|---|---|---|
+| the original face (control) | true | default | yes, 364 faces | +0.38 mm³ |
+| patch with tangent guides | true | default | yes, 364 | +0.14 |
+| patch with tangent guides | false | default | yes, 364 | −0.24 |
+| patch without guides (gaps at two sides) | false | default, 1e-5, 1e-4 m | **no** | — |
+| same | false | 1e-3 m | yes, 364 | −11.5 |
+| same | true | default | yes, **366** | −1.1 |
+| same | true | 1e-4 m | **no** | — |
+
+- **`igFeatureOK` does not mean closed.** Every "no" above was OK. Read `Constructions.Item(Count).Body.IsSolid`.
+- **`Body.Volume` of an open body is garbage**, not an error: 316 000 000 mm³ here. Check `IsSolid` before the volume.
+- Defaults when omitted: `Heal` false, `Tolerance` 1e-6 m.
+- **`Heal = true` closes gaps by ADDING faces** (two slivers of 0.10 and 0.93 mm²): compare the number of faces with the expected one.
+- A bigger tolerance also closes, by moving the geometry (1 mm changed the volume by 11.5 mm³, the good patch by 0.14). And with
+  `Heal` true, 1e-4 did not close what the default did. Fix the patch with guides before touching the tolerance.
+- One surface alone gives `igFeatureWarned` (1216476312).
+- A stitch with a face that is already in the other body returned OK, not closed.
+
+Not measured: this in synchronous, a patch with 3 or 5 sides, and putting the closed stitch back as the part's body.
 
 ## A surface that says OK and has no body (synchronous)
 
