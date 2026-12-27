@@ -1,5 +1,16 @@
 # CHANGELOG — solid-edge-draft
 
+## 2026.12.26 — hole tables, sections, assembly views, parts list, surface finish, revision
+
+- `drafts.md`, six new sections measured on SE 2026 (226.00.11.04): hole table (`HoleTables2`); stepped, half and
+  broken-out sections; components inside an assembly view; parts list in full; surface finish symbols; updating and
+  revising a drawing. Plus a list of known gaps.
+- New rules in `SKILL.md`: out-of-date flags that lie, `Update()` before `SetOrigin` on a new section, invisible
+  surface finish symbol, section and hatch on the solid body.
+- Refined: dimensions of a deleted feature are gone on SE 2023, but stay detached with the old value on SE 2026.
+- Measured failures: typing over a parts-list cell, L-shaped line as a half section, free surface finish symbol with
+  a null terminator, edge condition (no creation API).
+
 ## 2026.12.25 — `DrawingView.Range` is the view frame, not the geometry
 
 - `drafts.md` (views): `Range` came back 6.35 mm larger than the geometry on each side (one view measured, SE 2026).
