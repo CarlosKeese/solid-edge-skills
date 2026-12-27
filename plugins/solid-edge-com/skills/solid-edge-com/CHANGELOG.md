@@ -1,5 +1,15 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.31 — BlueSurf tangent to curved faces, and stitching, on a real mold part
+
+Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, ordered, on a copy of a real part.
+
+- `surfaces-and-booleans.md`: new section with the recipe for a tangent patch in a curved region (one-face copies, two sections and
+  two guides), the angles at the seams and the distance to the original face for each tangent type.
+- Stitching: `igFeatureOK` with an open body, garbage volume of an open body, `Heal` that adds faces, tolerance that moves geometry.
+- `Face.GetParamAtPoint` needs an empty guess array: with zeros it returned a parameter outside the face.
+- `errors.md`: the two silent cases.
+
 ## 2026.12.30 — a thread made with `HoleDataCollection.Add` is cut wrong in synchronous
 
 Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, on throwaway parts.
