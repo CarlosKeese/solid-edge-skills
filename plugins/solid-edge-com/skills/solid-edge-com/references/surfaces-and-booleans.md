@@ -275,7 +275,7 @@ used as a path or section is closed with `Profile.End(0)`; a circle with `End(1)
 - **In synchronous, make the derived curves first and draw the end sketches after.** Creating one consumed the sketches already
   drawn (`ProfileSets.Count` 3 → 1) and their curves, read before, gave `E_INVALIDARG`. The same order works in ordered.
 - More sections on a good surface (sheet edges, ordered): `SetCrossSections(3, ...)` alone turns it to failed; `SetOrigins(3, ...)` right after brings it back.
-  `GetCrossSections` returns one `Edge` per section. `InsertSketch(plane)` returned with no error and changed nothing.
+  `GetCrossSections` returns one `Edge` per section (in synchronous it gave `E_FAIL`). `InsertSketch(plane)` returned with no error and changed nothing.
 - **Tangency works only where the edge belongs to a single face.** Measured by the normal of the new face at the seam:
   between two sheets, and from a one-face `CopySurfaces` copy, it equals the neighbour's normal.
   - An edge shared by two faces (a block edge, or a sheet of two faces) leaves **that end free, with `igFeatureOK` and no warning**; with
