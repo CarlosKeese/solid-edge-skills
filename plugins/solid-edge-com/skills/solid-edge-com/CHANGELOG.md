@@ -1,5 +1,15 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.30 — a thread made with `HoleDataCollection.Add` is cut wrong in synchronous
+
+Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, on throwaway parts.
+
+- `holes-and-threads.md`, `errors.md`: why "M8" became "Tr 12 x 2" with a Ø10 hole and no error (`Add` leaves
+  `Standard`/`SubType`/`Size` empty and `AddSync` looks the thread up again), nine cases measured, and the two routes that work.
+- `holes-and-threads.md`: `ThreadDataByDescription` also resets `BottomAngle` to 0; `SubType` is localized in the data
+  file, and `AddEx` takes the English name too.
+- `com-rules.md`: corrected the example that passed `igRegularThread` as `TreatmentType`; it is `igTappedHole`.
+
 ## 2026.12.29 — ruled, swept, lofted and BlueSurf surfaces
 
 Measured on SE 2026 (226.00.11.04), 2026-12-26, out of process, on throwaway parts.
