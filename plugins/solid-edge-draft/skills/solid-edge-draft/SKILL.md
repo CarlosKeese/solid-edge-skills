@@ -2,14 +2,15 @@
 name: solid-edge-draft
 description: >
   Generate Solid Edge (2023/2026) drawings through COM: draft documents and their sheets, drawing views in any
-  orientation, section views (A-A, stepped, half, broken-out), hole tables, surface finish symbols, dimensions
+  orientation, section views (A-A, stepped, half, broken-out), auxiliary and
+  broken views, arranging dimensions, tables, blocks, hole tables, surface finish symbols, dimensions
   attached to model edges, dimension placement, tolerances, GD&T frames and datums, balloons, centerlines, title
   blocks, parts lists, weld symbols, flat patterns and bend tables, plate, sheet-metal, welded-assembly and
-  turned-part drawings, PDF export of the working sheet, and CNC DXF of plates, and updating a drawing after the
+  turned-part drawings, PDF and printing, CNC DXF of plates, and updating a drawing after the
   model changed. Use whenever the task produces or edits a .dft, a drawing, a technical drawing, a detail sheet
   or a PDF/DXF of a part in Solid Edge — also in Portuguese ("desenho", "folha", "cota", "vista", "corte A-A",
   "meio corte", "tabela de furos", "lista de peças", "acabamento superficial", "revisão", "balão", "carimbo",
-  "planificação", "desenho de chaparia").
+  "planificação", "desenho de chaparia", "vista auxiliar", "vista quebrada", "imprimir").
 ---
 
 # Solid Edge drafts: views, dimensions, drawings of real parts
@@ -39,6 +40,11 @@ Everything is in `references/drafts.md`; each section carries the SE build and d
   0 = active sheet around the export, and **read the user's value first** to restore it.
 - **`SaveAsFlatDXFEx` is unusable for 2.5D plates with blind features**: build the CNC DXF yourself.
 - **Balloons ignore the `Add` point and `Move`**: `SetVertex(1, …)` moves the text.
+- **A sheet added by code has no background**, and the background does not set the sheet size: set both.
+- **Break lines take SHEET coordinates**; outside the view `Add` returns null with no error. Dimension the two end edges
+  BEFORE breaking the view.
+- **`SetOrigin` on an auxiliary view drags its parent view.**
+- **Printing: read back `Printer` and `PrintToFile` before `PrintOut`**; the options stay in the user's session, restore them.
 - **Sheet names are localized**, and "2D Model" stayed English. Pick sheets by section, not by name.
 
 ## Where to look in `references/drafts.md`
@@ -57,6 +63,10 @@ Everything is in `references/drafts.md`; each section carries the SE build and d
 | Parts list: sort, renumber, own item numbers, leave a part out | Parts list in full |
 | Roughness (Ra) on an edge, with leader, general; edge condition | Surface finish symbols; edge conditions |
 | Model changed or replaced: update, detect what changed, detached dimensions | Updating and revising a drawing |
+| New sheets, title block from another file, sheet size, PDF of all sheets, printing | Several sheets, backgrounds, PDF and printing |
+| Slanted face in true size; long part with a break; dimension across a break | Auxiliary and broken views |
+| Bring the sketch dimensions, tidy overlapping dimensions | Retrieving and arranging dimensions |
+| Own table, repeated symbol, Ø of a hole circle | Free tables, blocks and bolt hole circles |
 | What nobody has measured yet | Known gaps |
 
 ## Reporting findings back
