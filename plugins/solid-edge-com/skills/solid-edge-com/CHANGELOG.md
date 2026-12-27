@@ -1,5 +1,16 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.29 — ruled, swept, lofted and BlueSurf surfaces
+
+Measured on SE 2026 (226.00.11.04), 2026-12-26, out of process, on throwaway parts.
+
+- `surfaces-and-booleans.md`: calls that work for the four surfaces, in ordered and synchronous, with what each argument
+  really wants (a `Face` and not a `RefPlane`, radians, `object[]` origins, `CurveBody.Curves`) and what failed.
+- `surfaces-and-booleans.md`, `errors.md`: why a BlueSurf fails with 3 sections (a sketch curve in the middle; derive it into an
+  edge) and why its tangency is silently dropped (an edge shared by two faces; copy the one face first).
+- `surfaces-and-booleans.md`, `errors.md`: in a synchronous part, `OffsetSurfaces.Add` and `LoftedSurfaces.Add` return
+  `igFeatureOK` and a face, but the surface has no readable body and nothing can use it.
+
 ## 2026.12.28 — the SDK generator needs nothing but Windows
 
 - `scripts/build-sdk.ps1`: no Python and no .NET SDK any more. ApiDump is now C# 5 on the .NET Framework, compiled by

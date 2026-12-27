@@ -9,6 +9,8 @@ Construction collections (copy, offset, inter-part), surface features, what the 
 - Stale PIA vs live methods
 - Patching an open boundary; typed arrays of mixed surfaces
 - Plugging a hole with surfaces; a face replaced by a plane
+- Ruled, swept, lofted and BlueSurf surfaces
+- A surface that says OK and has no body (synchronous)
 
 ## Modeling the electrode — real call signatures (SE 2023, from the dump)
 
@@ -176,7 +178,8 @@ build ONE `CopySurfaces.Add(typed Face[])` out of them, then stitch that single 
 - Full `Constructions` set (SE 2023, 43 members) worth knowing: `BlueSurfs, BSplineSurfaces,
   CopyConstructions, CopySurfaces, ExtrudedSurfaces, InterpartConstructions, LoftedSurfaces,
   MidSurfaces, OffsetSurfaces, PartingSurfaces, RevolvedSurfaces, RuledSurfaces, StitchSurfaces,
-  SurfaceByBoundaries, SweptSurfaces, UnitedBodies, WrapSketchs`.
+  SurfaceByBoundaries, SweptSurfaces, UnitedBodies, WrapSketchs`. Measured recipes for `RuledSurfaces`,
+  `SweptSurfaces`, `LoftedSurfaces` and `BlueSurfs` are in their own section below.
 - A user **`SelectSet`** of individual faces gives you the faces (enough for a footprint bbox and
   for `CopySurfaces.Add`) — you no longer need the human to do "Surface→Copy" by hand; auto-create
   the CopySurface from the selected faces with the typed `Face[]` array.
@@ -214,3 +217,98 @@ patch came out B-spline, not `igPlane`. Flatten it with the next recipe.
 
 Choose the replace over a delete: **`DeleteFaces` of a conical cap also returns OK, but SE heals by extending the
 neighbouring countersink cone** into the hole. The pocket only shrinks instead of getting a flat bottom.
+
+## Ruled, swept, lofted and BlueSurf surfaces
+
+Measured on SE 2026 (226.00.11.04), 2026-12-26, out of process, on throwaway parts: a 40 × 50 × 20 mm block or
+sketches alone. "Works" means `igFeatureOK` **and** the box of the new face was the expected one, and so was
+its area where a plain formula gives it (flat, cylinder, cone). Lengths in metres.
+
+| Surface | Call that works | Ordered | Synchronous |
+|---|---|---|---|
+| Ruled | `RuledSurfaces.Add(1, Edge[]{edge}, planeOrAxis, length, angle, type, direction, side)` | yes | yes (types 1, 2, 4 tried) |
+| Swept | `SweptSurfaces.AddEx(1, path[], pathType, 1, section[], sectionType, origins, 0, igNone, igNone, caps)` | yes | yes |
+| Lofted | `LoftedSurfaces.Add(n, sections[], int[] types, object[] origins, igNone, igNone, igNone, 0.0, igNone, 0.0, 0, Missing, caps)` | yes | **no body**, see the next section |
+| BlueSurf | `BlueSurfs.Add(n, curves[], origins[], igNatural, 0.0, igNatural, 0.0, nGuides, guides[], igNatural, 0.0, igNatural, 0.0, caps, false)` | yes | yes |
+
+`igNone` = 44, `igNatural` = 113, `igProfileBasedCrossSection` = 48, `igEdgeBasedCrossSection` = 49. An open sketch
+used as a path or section is closed with `Profile.End(0)`; a circle with `End(1)`.
+
+**Ruled**
+- `planeOrAxis`: a null IDispatch for tangent (1) and natural (3); a planar **`Face`** for normal-to-plane (2) and tapered
+  (4); an **`Edge`** for along-an-axis (5). A `RefPlane` gives `E_NOINTERFACE`.
+- **The angle is in radians**: 0.1745 on 5 mm moved the far edge 0.868 mm (5·sin 10°). Passing 10 is accepted and means 10 rad.
+- **One edge per call.** 2 or 4 edges of the same face gave `igFeatureFailed` (types 1 to 4 tried).
+- `direction` flips the way it grows for types 2 and 4; `side` flips the taper of type 4 and changed nothing in type 2.
+  Neither changed type 1. The two types do not agree on which way `direction = 1` goes: measure the box.
+- Natural (3) with `direction = 2` gave `RPC_E_SERVERFAULT` (an exception inside SE), once, not repeated. Use 1.
+
+**Swept**
+- Use `AddEx`. Its `Origins` is a VARIANT: `int[]{0}` for a circle, `object[]{ double[]{x, y} }` (sketch coordinates of the
+  start point) for an open section. The path can be a model edge (type 49).
+- Do not pass a `Profile` as origin to `Add`: it worked once with a straight path; with an arc path it gave
+  `RPC_E_SERVERFAULT`, and every later sweep in that document gave `E_FAIL`.
+- `Origins` as `Missing` failed (`CO_E_OBJNOTCONNECTED`, `E_FAIL`), but each time after another failure or a `Delete`: not isolated.
+- `caps = true` on a circle gave 3 faces and a closed body (`IsSolid`).
+
+**Lofted**
+- `Origins` must be a VARIANT array, `object[]`: `0` for a circle, `double[2]` for an open profile, the start `Vertex` for an
+  edge. An `int[]{0, 0}`, a `Profile[]`, a flat `double[]`, a typed array of vertices or `Missing` gave `E_INVALIDARG`.
+- 3 sections work in one call.
+- **Deleting the feature (ordered) can take the reference plane made for its section with it**: in one run
+  `RefPlanes.Count` dropped by one, in another the plane's proxy was disconnected (`CO_E_OBJNOTCONNECTED`). The sketches
+  stay.
+
+**BlueSurf**
+- A section is **not** a `Profile`: pass `Profile.CurveBody.Curves`, and as origin `Profile.CurveBody.CurveVertices.Item(1)`.
+  A circle has no vertex (`Item(1)` is null): pass null. From model edges: the `Edge` and its start or end `Vertex`.
+- These arrays mix types and hold nulls, so no typed array fits: `DispatchWrapper[]` works. With no guides, pass 0 and two nulls.
+- **Origins must be matching ends.** Two parallel edges with vertices on opposite ends gave `igFeatureFailed`.
+- Two guides, one through each end of the sections, work.
+- **A middle section cannot be a sketch curve.** With 3 or more sections the first and the last may come from sketches, but a
+  sketch curve in between gives `igFeatureFailed` (line, arc, circle; also as `Edge` item, `CurveBody` or from
+  `Sketches.Add`; the vertex is not the problem). The cause is the curve's source: the same line as a sheet edge works. Two ways to turn the sketch into an edge:
+  - `DerivedCurves.Add(1, DispatchWrapper[]{ Profile.CurveBody.Curves.Item(1) }, 1)`, then `Edges[1].Item(1)` of the result and
+    its `StartVertex`. An `Edge[]` typed array gave `E_INVALIDARG` here. 3 and 4 sections passed through every section (0.000 mm).
+  - `ExtrudedSurfaces.AddFinite(1, Profile[], 2, 0.001, false)` and the edge that lies on the sketch plane. Deleting that
+    helper surface makes the BlueSurf fail. Whether a derived curve can be deleted was not tested.
+- **In synchronous, make the derived curves first and draw the end sketches after.** Creating one consumed the sketches already
+  drawn (`ProfileSets.Count` 3 → 1) and their curves, read before, gave `E_INVALIDARG`. The same order works in ordered.
+- More sections on a good surface (sheet edges, ordered): `SetCrossSections(3, ...)` alone turns it to failed; `SetOrigins(3, ...)` right after brings it back.
+  `GetCrossSections` returns one `Edge` per section. `InsertSketch(plane)` returned with no error and changed nothing.
+- **Tangency works only where the edge belongs to a single face.** Measured by the normal of the new face at the seam:
+  between two sheets, and from a one-face `CopySurfaces` copy, it equals the neighbour's normal.
+  - An edge shared by two faces (a block edge, or a sheet of two faces) leaves **that end free, with `igFeatureOK` and no warning**; with
+    both ends like that (two edges of the same block) the result is the same flat face as `igNatural`. The property still reads back what was set.
+  - **Fix: copy only the face it must be tangent to** (`CopySurfaces.Add(1, Face[])`) and use the edge of the copy. Copying the top or
+    the side face chooses which one it follows. Works in ordered and synchronous. Only flat neighbours were tried.
+- Tangent types: `igTangent` (50) and `igCurvatureContinuous` (171) leave away from the neighbour; `igTangentInterior` (143) and
+  `igCurvatureContinuousInterior` (245) leave back over it. The magnitude scales the pull; 0 gave the same face as 1.
+  To check a seam: `Face.GetParamAtPoint`, then `GetNormal`, and `GetPointAtParam` to confirm the point: once the parameters came back 11 mm off.
+- `igNormal` (20) needs a section that defines a plane: right with arcs, `igFeatureFailed` with straight lines. `igReverseNormal` (192)
+  and `igParallelToPlane` (144) failed with arcs too.
+- Deleting the surface and its helper curves left reference planes made earlier disconnected (`CO_E_OBJNOTCONNECTED`):
+  create the planes again.
+
+**Read `Edge`, `Vertex` and `Face` proxies again before each `Add`.** An edge survived several ruled `Add`/`Delete` rounds,
+but after a BlueSurf was added and deleted `Edge.StartVertex` gave `E_FAIL`. The same goes for the `Face` handed
+to `OffsetSurfaces.Add` after a `CopySurfaces.Add` (`E_FAIL` with the old one, fine with a new one).
+
+The official SDK pages of `SweptSurfaces.Add` and `BlueSurfs.Add` carry a full example, and `Models.AddLoftedProtrusion` one
+for the mixed `Origins` array. They were the source of the argument shapes; the results above were measured.
+
+## A surface that says OK and has no body (synchronous)
+
+In a **synchronous** part, `OffsetSurfaces.Add` and `LoftedSurfaces.Add` return `igFeatureOK`, and the feature's
+`Faces[igQueryAll]` even shows the right face (box and area correct). But the surface is unusable (SE 2026, 2026-12-26):
+- `Constructions.Item(i).Body` and `.BodyName` give `E_FAIL`, also after a `Recompute`;
+- it does not appear in the feature tree (offset);
+- `CopySurfaces.Add` of that face fails (`0x807B000D` for the offset, `E_FAIL` for the loft).
+
+So the check after a surface `Add` is `Constructions.Item(Constructions.Count).Body`, not `Status` or `Faces`. `Delete` on the
+returned feature removes it. In **ordered** both work, and `OffsetSurface.offsetDistance` can be changed afterwards.
+
+Other differences seen between the two environments:
+- `CopySurfaces.Add` works in both; in synchronous it also adds a feature to `Model.Features`.
+- `CopySurface.Suppress` gives `CO_E_NOT_SUPPORTED` in synchronous. In ordered it works, and the suppressed body does not answer.
+- Copying all the faces of a block gives a closed body (`IsSolid`).
