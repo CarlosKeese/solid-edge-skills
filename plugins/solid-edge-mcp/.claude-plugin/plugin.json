@@ -1,0 +1,18 @@
+{
+  "name": "solid-edge-mcp",
+  "version": "2026.12.28",
+  "description": "Operate a running Solid Edge through the SolidEdgeMcp server tools, without writing code: which tool for each task, order of work, asking the user to release writing, reading the automatic check, and what to do with each error. Works alone; solid-edge-com and the domain plugins hold the detail.",
+  "author": {
+    "name": "Carlos Keese"
+  },
+  "homepage": "https://github.com/CarlosKeese/solid-edge-skills",
+  "repository": "https://github.com/CarlosKeese/solid-edge-skills",
+  "license": "MIT",
+  "keywords": [
+    "solid-edge",
+    "mcp",
+    "cad",
+    "tools",
+    "agent"
+  ]
+}
