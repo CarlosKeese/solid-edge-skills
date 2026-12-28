@@ -13,6 +13,11 @@
       "description": "Automate Solid Edge 2023/2026 from C#/.NET through COM: discover the API from the machine's own type libraries, with measured recipes for parts, features, assemblies, variables, properties and events. Core of the family: the domain plugins load it first."
     },
     {
+      "name": "solid-edge-mcp",
+      "source": "./plugins/solid-edge-mcp",
+      "description": "Operate a running Solid Edge through the SolidEdgeMcp server tools, without writing code: which tool for each task, order of work, asking the user to release writing, reading the automatic check, and what to do with each error. Works alone; solid-edge-com and the domain plugins hold the detail."
+    },
+    {
       "name": "solid-edge-motion",
       "source": "./plugins/solid-edge-motion",
       "description": "Animate and simulate Solid Edge assemblies through COM: articulated joints, poses frame by frame, movie recording, and the native Animation (Motion/DDM) environment with joints, gravity, contact and springs. Requires solid-edge-com."

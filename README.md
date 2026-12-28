@@ -5,6 +5,7 @@ Claude Code plugin marketplace with skills for automating **Solid Edge** (2023/2
 | Plugin | Skill | What it does |
 |---|---|---|
 | `solid-edge-com` | `solid-edge-com` | **Core.** Discover the API from the machine's own type libraries instead of guessing signatures; measured recipes for parts, features, holes, surfaces and booleans, assemblies and relations, variables, file properties and events, and COM error diagnosis. |
+| `solid-edge-mcp` | `solid-edge-mcp` | **Operate, not program.** For an agent that has the [SolidEdgeMcp](https://github.com/CarlosKeese/SolidEdgeMcp) tools: which tool for each task, order of work, releasing writing, reading the automatic check, what to do with each error. |
 | `solid-edge-draft` | `solid-edge-draft` | Drawings: sheets, views, section views, dimensions on model edges, GD&T, balloons, title blocks, plate / sheet-metal / weldment / turned-part drawings, PDF and CNC DXF. |
 | `solid-edge-addin` | `solid-edge-addin` | Buttons inside Solid Edge: ribbon add-in in C#/.NET, HKCU registration, deploy folder, greying out commands, pick dialogs, edge picking, .NET 10 comhost. |
 | `solid-edge-mold` | `solid-edge-mold` | Mold features: EDM electrodes (burn surface, stitch, attach, spark GAP) and annular grooves (O-ring housings, snap rings, reliefs). |
@@ -21,6 +22,7 @@ In Claude Code:
 ```
 /plugin marketplace add CarlosKeese/solid-edge-skills
 /plugin install solid-edge-com@solid-edge-skills
+/plugin install solid-edge-mcp@solid-edge-skills        # optional: operate SE with the SolidEdgeMcp tools
 /plugin install solid-edge-draft@solid-edge-skills      # optional: drawings
 /plugin install solid-edge-addin@solid-edge-skills      # optional: ribbon add-ins
 /plugin install solid-edge-mold@solid-edge-skills       # optional: electrodes and grooves
@@ -28,8 +30,8 @@ In Claude Code:
 /plugin install solid-edge-motion@solid-edge-skills     # optional: animation and motion simulation
 ```
 
-`solid-edge-com` is the core: every other plugin here assumes its rules (connecting, units, marshaling) and
-tells Claude to load it first. Install only the domain plugins you use.
+`solid-edge-com` is the core: every domain plugin here assumes its rules (connecting, units, marshaling) and
+tells Claude to load it first. `solid-edge-mcp` works alone. Install only the plugins you use.
 
 Update in a terminal, one `plugin update` per plugin you installed, then restart Claude Code (or turn on auto-update in
 `/plugin` → Marketplaces):
@@ -122,5 +124,5 @@ belongs to a neighbour and must NOT load it. Run one plugin at a time, by path, 
 claude plugin eval plugins/solid-edge-draft --runs 1 --ablation none --no-publish
 ```
 
-A full pass over the six plugins costs about US$ 2 (2026-12-08: 11/11 passed). Run it after changing a
+A full pass over the first six plugins costs about US$ 2 (2026-12-08: 11/11 passed). Run it after changing a
 `description`, or after adding a skill whose subject borders an existing one.

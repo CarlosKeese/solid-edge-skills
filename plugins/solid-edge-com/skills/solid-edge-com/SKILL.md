@@ -283,6 +283,9 @@ steps 1, 5 and 6 still apply — they are about not corrupting the user's work.)
 
 ## Driving SE through the AutoEDM bridge (MCP)
 
+Only operating Solid Edge with the SolidEdgeMcp tools (`se_call`, `se_part_geometry`...), without writing code? Load `solid-edge-mcp`
+instead (plugin `solid-edge-mcp@solid-edge-skills`): this section is about developing with the AutoEDM bridge.
+
 - **`se_status` first:** active document, type, modeling environment, write mode. Writing tools
   need the user's "Liberar escrita"; no agent can flip it.
 - **Environment is a separate step.** `se_trocar_ambiente` rebuilds the body and drops the

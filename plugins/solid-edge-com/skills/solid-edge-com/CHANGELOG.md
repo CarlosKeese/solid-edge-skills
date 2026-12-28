@@ -1,5 +1,9 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.33 — pointer to solid-edge-mcp
+
+- `SKILL.md`: who only operates Solid Edge with the MCP tools is sent to the new `solid-edge-mcp` skill. No change to the recipes.
+
 ## 2026.12.32 — clearance, interference and view capture
 
 Measured on SE 2026 (226.00.11.04), 2026-12-27, out of process, on throwaway documents and on a copy of a real mold.
