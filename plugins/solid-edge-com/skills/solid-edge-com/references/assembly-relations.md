@@ -351,6 +351,20 @@ old file stays usable by other assemblies that still reference it.
   `SubOccurrence.Visible` / `SubOccurrenceFileName` / `SubOccurrenceDocument` (there is no
   `OccurrenceFileName` on a `SubOccurrence`).
 
+## A face of a part inside a subassembly: matrix, `Reference`, file name ✅ measured (SE 2026 226.00.11.04, 2026-12-29)
+
+Read on a real assembly (163 parts, 159 in subassemblies, some of them rotated), against `GetRangeBox`.
+
+- `SubOccurrence.GetMatrix` answers in the **top** assembly's axes: all 163 boxes matched. `GetMatrix`/`GetTransform` of
+  `SubOccurrence.ThisAsOccurrence` answer in the **subassembly's** axes, no error (Z 22 instead of −136 mm).
+- `top.CreateReference(sub.ThisAsOccurrence, face)` is accepted and lands in the wrong place. Chain one per level, from the inside out:
+  `top.CreateReference(subOccurrenceInTop, subDoc.CreateReference(sub.ThisAsOccurrence, face))`; its `GetMatrix` gives the pose in the top assembly.
+  `CreateReference(SubOccurrence, face)` → `DISP_E_TYPEMISMATCH`.
+- `Reference.GetOccurrencesInPath` answers only through the typed interface with an allocated `new object[0]` (`InvokeMember` with `object[]` →
+  `DISP_E_TYPEMISMATCH`). It returns the first-level occurrence and the `SubOccurrence`s of the path: the way to the part's file.
+- `Reference.ImmediateParent` is the **subassembly** and `Object` the part, for a reference to a whole inner part. Taking the file from
+  `ImmediateParent` returns the `.asm`, no error. For a chained face reference neither gives the file.
+
 ## Navigation path
 
 ```

@@ -160,6 +160,8 @@ Each line is a failure that has actually happened. Follow the pointer for the lo
 - **Cancel/preview = `PartDocument.Undo(n)`, n measured** as the change in `UndoTransactionCount()`
   (1 per ordered feature, 3 per synchronous one). Re-read every face afterwards — the old proxies
   are dead. Assemblies have no `Undo`.
+- **The history is the application's, not the document's (SE 2026).** Creating, opening or closing any document empties the
+  Ctrl+Z of every open one: ask the user to save before a test on a throwaway part.
   → `references/api-signatures.md` (section `Undo, "preview", and what silently EMPTIES the user's undo stack`)
 
 ## The discovery loop, in order
@@ -237,8 +239,8 @@ Read only the file you need; each is self-contained.
 | Surface collections (copy, offset, inter-part), ruled / swept / lofted / BlueSurf recipes, surface features, attach/unite/boolean signatures on the live `Model`, stale-PIA traps | `references/surfaces-and-booleans.md` |
 | Reading geometry: `Model.Holes` adders, the two geometry enums, `Face`/`Edge` geometry and IDs, face style, profile plane frame, cutouts, revolve axis, bounding boxes, derived curves, positioning by mates | `references/geometry-and-topology.md` |
 | Building geometry: sketch+extrude, cylinders, sync vs ordered, sketches and their cleanup, revolved cuts, plate blank + laser DXF | `references/modeling-recipes.md` |
-| Holes, hole groups, threaded holes / physical threads · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/body-booleans.md` |
-| Placing parts, ground/contact/flush/axial relations, and why relations say "solved" and govern nothing; reordering occurrences in the PathFinder (`ReorderOccurrence` flag is inverted); replace with copy | `references/assembly-relations.md` |
+| Holes, hole groups, threaded holes / physical threads, pipe threads (NPT, R, G), drill point · subtracting a copied body (block − cavity) | `references/holes-and-threads.md` · `references/body-booleans.md` |
+| Placing parts, ground/contact/flush/axial relations, and why relations say "solved" and govern nothing; reordering occurrences in the PathFinder (`ReorderOccurrence` flag is inverted); replace with copy; a face of a part inside a subassembly | `references/assembly-relations.md` |
 | Clearance, contact and interference between parts of an assembly (`MinimumDistance` + `CheckInterference`), inner parts of subassemblies | `references/clearance-and-interference.md` |
 | Screenshot of a part, assembly or sheet without moving the user's view or dirtying the document | `references/view-capture.md` |
 | File properties (bad-key crash, `Custom`), events and the message pump, sheet-metal / weldment / frame documents | `references/properties-and-events.md` |

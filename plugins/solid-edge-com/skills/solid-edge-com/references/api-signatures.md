@@ -136,6 +136,12 @@ collection.** It shows up as an item of `PartDocument.DesignEdgebarFeatures`:
 | `Faces(FeatureTopologyQueryTypeConstants)`, `ExactRange` | the group's own faces/box |
 | `Ungroup()` | **destructive** — never call it from a read-only tool |
 
+**Creating one** (SE 2026, 2026-12-30): `Model.FeatureGroups.AddFeatureGroupsByRange(first, last)` → `FeatureGroup`, `Name` writable. +1 undo step,
++1 more for the name. `AddFeatureGroupsBySet(n, object[])` is refused (argument not converted; a typed array was not tried). The holes stay in
+`Model.Holes`, in the same order, and keep following their sketch; `Undo` removes the group, and so does deleting everything inside it. The order
+of the items inside changes between reads: look them up by name. In a part with two or more bodies, `FeatureGroups` and `Holes` of every `Model`
+return the SAME items: grouping once per `Model` makes a group inside a group.
+
 Creating a group also creates a variable named `<GroupName>_Suppress` (SystemName
 `Group_1_Suppress`) in the variable table.
 
@@ -292,6 +298,17 @@ Goal: add solids to a part that already has a body WITHOUT uniting them (gate/ru
   side from the profile frame (`Convert2DCoordinate` (0,0),(1,0),(0,1) → normal) — measured exact
   (gate 67.4 mm³, runner 377.0 mm³, bounding boxes where designed).
 
+### Two bodies: the ACTIVE one takes the feature, not the `Model` you call (SE 2026 226.00.11.04, 2026-12-29)
+
+- **`Holes` and `ExtrudedCutouts` cut the active body**, whatever `Model` they are called on. On the inactive body the feature is born
+  `igFeatureFailed` (1216476311), no exception; `Thickens` is refused too. `Model.IsBodyActive` tells which one is active and
+  `Model.ActivateBody()` switches (1 undo step; faces read before and the selection survive). Give the previous one back at the end.
+- `ScaleBodyFeatures.Add` and `FaceOffsets.AddEx` act on the body or face passed, active or not. `FaceOffsets.AddEx` also moves the **coplanar
+  face of the other body**.
+- **`Models.Item(1)` may have no body**: `Body` → `E_FAIL`, though `IsModelActive` is `True` (`IsBodyActive` is `False`). Take the first model whose
+  `Body` answers, or the owner of the picked face: `Face.Body` is the same object as its model's `Body` (same `IUnknown`).
+- `Holes`, `ExtrudedCutouts`, `ExtrudedProtrusions`, `Thickens`, `UserDefinedPatterns` list the whole part; `Model.Features` and `FaceOffsets` only their body.
+
 ## Undo, "preview", and what silently EMPTIES the user's undo stack (measured live 2026-10-29, SE 2023 v223.00.13.05)
 
 Measured by AutoEDM `tools/UndoProbe` on throwaway parts. The API has **no** equivalent of the
@@ -306,10 +323,16 @@ stack with `PartDocument.UndoTransactionCount()` (method, 0 args).
 | Rename a feature / paint a face style | +1 to +2 / +1 |
 | `ProfileSets.Add`, `Profiles.Add`, `RefPlanes.AddParallelByDistance` | 0 (not undo steps), if no other profile is open |
 | **`ProfileSets.Add` or `Profiles.Add` while another profile has not had its `End`** (SE 2026) | **→ 0**, at once |
+| **Creating, opening or closing any other document** (SE 2026) | **→ 0**, in every open document |
+| `PartDocument.Recompute()` / `Model.Recompute()` (SE 2026) | 0 / +1 |
 | `ProfileSet.Delete()` of a sketch a feature CONSUMED | no harm |
 | **`ProfileSet.Delete()` of a sketch whose profile never got its `End`** (a probe sketch) | **→ 0**, at once or at the next `RefPlanes.Add…` / `ProfileSets.Add` |
 | `Profile.End(1)`, then `ProfileSet.Delete()`, sketch not consumed (SE 2026) | no harm |
 | **`ISECommandEx.BeginUndoTransaction` … `ISECommandEx2.EndUndoTransaction`** | **→ 0**, and stays 0 |
+
+**The stack belongs to the application, not to the document** (SE 2026, 2026-12-30): creating, opening or closing ANY document drops
+`UndoTransactionCount()` to 0 in every open one, and the count read in one document goes up with work done in another. A test on a throwaway
+part wipes the Ctrl+Z of the part the user has open: ask them to save first.
 
 **The probe-sketch trap.** Minimal repro in ORDERED: `ps = ProfileSets.Add(); ps.Profiles.Add(RefPlanes.Item(1)); ps.Delete();`
 then `RefPlanes.AddParallelByDistance(face, …)` → stack 6 → 6 → **0**. Each call alone is harmless.

@@ -6,6 +6,8 @@ Fixation holes, hole groups, several holes in one feature, threaded holes and ph
 - Holes: fixation holes, identical-hole groups, several holes in one feature
 - Threaded holes and physical threads
 - `HoleDataCollection.Add` + `AddSync`: the thread silently becomes "Tr 12 x 2"
+- Pipe threads (NPT, NPSM, R, G): wrong size, and a tapered thread that does not show
+- Drill point: `AddFromTo` ignores it; how to keep it on a hole that follows a sketch
 
 ## Holes: fixation holes, identical-hole groups, several holes in one feature
 
@@ -295,3 +297,38 @@ default. A Ø10 HoleData created earlier in the same document was the first susp
 the first HoleData of a new part. Also open: why the three fields put by hand fail where `ThreadDataByDescription`,
 which fills the same three, works. Not measured on SE 2023. The ordered row was measured in a part
 switched from synchronous to ordered, not in one that was always ordered.
+
+## Pipe threads (NPT, NPSM, R, G): wrong size, and a tapered thread that does not show
+
+Measured on SE 2026 (226.00.11.04, pt-BR), 2026-12-30, ordered parts; results read from the hole and seen on screen.
+
+**Wrong size, status OK.** `AddEx` with the right `Standard`/`SubType`/`Size` and **no `ThreadDescription`** drills the right tap drill but
+stores the thread of the FIRST row of that sub-type: asked for 1/4-18 NPT, it stored `1/16-27 NPT` (nominal 7.94 instead of 13.716).
+It hits every NPT, NPSM and R except the first of each. `ThreadSetting` and `HoleDiameter` are not the cause (changed one at a time).
+
+- **Pass `ThreadDescription` = the `Size` text, trimmed.** Checked on the pipe threads of every standard in the install: NPT, NPSM and R come
+  out right, and G goes from the table's outside diameter (13.5) to the nominal (13.157). The raw text, with its spaces, raises an error.
+- `HoleData.ThreadDataByDescription` after the `AddEx` fixes NPT, but resets `BottomAngle` to 0 and gets R wrong.
+- In the workbook NPT and NPSM have no "Nominal Diameter"; the real one is in the pipe outside diameter column.
+
+**A tapered thread that is not drawn.** `AddEx` with a tapered `SubType` leaves `ThreadTaperAngle = 0`: the hole is a cylinder, status OK, and SE
+does not draw the thread. Straight ones (G) show.
+
+- **Write `HoleData.ThreadTaperAngle` (HALF angle, radians) after the `AddEx` and before the `Holes.Add…`.** The face becomes a cone and the
+  thread shows (NPT and R). `AddEx`'s `Taper` parameter does not do it: the angle stays 0.
+- Value: the 1:16 taper of the standard is `atan(1/32)` = 1.79°. The Hole dialog wrote 1.47° (0.02565634 rad) on a hole edited by hand. The
+  workbook does not carry the angle. Not tested: whether editing the hole in the dialog changes 1.79° back.
+- With a tapered thread, "the hole has a conical face" no longer proves a drill point: check the half angle (`Geometry.HalfAngle` = 59°).
+
+## Drill point: `AddFromTo` ignores it; how to keep it on a hole that follows a sketch
+
+Measured on SE 2026 (226.00.11.04), 2026-12-29 and 30, ordered.
+
+- **`Holes.AddFromTo` / `AddFromToEx` always cut a flat bottom.** `BottomAngle` and `VBottomDimType` (145 or 146) are ignored, status OK, and
+  changing the `HoleData` afterwards does nothing. `AddFinite` / `AddFiniteEx` obey (Ø8 × 30: 1548.2 mm³ = cylinder 1508.0 + cone 40.3).
+- **Point on a plane-to-plane hole:** a second, finite hole on the plane normal to the line at its far tip. Depth 0 → `E_FAIL`; 0.01 mm works.
+  It follows `Line3D.Length` (straight line, inclined line, crossing).
+- **One finite hole with its depth linked to the line** (`Sketch3D.Dimensions.AddLength(line)` + `Variables.Edit("Hole_1_FiniteDepth",
+  "V361+4")`) works only when the mouth is at the line's tip. With the mouth prolonged to a face the depth also depends on the tip-to-face
+  distance: shortening the line or widening the plate pulled the bottom out of the crossing, status OK. In the formula, `V361+4` is accepted;
+  `V361 + 4 mm` gave `RPC_E_CONNECTION_TERMINATED`.
