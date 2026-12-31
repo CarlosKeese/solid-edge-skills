@@ -291,9 +291,7 @@ ratio never did.
 **Positioning a part by mates (alternative to `PutOrigin`).** When an exact origin isn't
 enough, constrain the occurrence: `Ref = AssemblyDocument.CreateReference(Occurrence, Face)`
 for each side, then `Relations3d.AddPlanar(Ref1, Ref2, NormalsAligned, cp1[3], cp2[3])`
-(**`NormalsAligned`: this line is DISPUTED — see `assembly-relations.md`.** Field evidence
-from a 45-relation mold base says the flag reads BACKWARDS, i.e. face-to-face CONTACT =
-`true` and FLUSH = `false`, and that the "intuitive" value flipped a plate 180°. A 2026-10-17
-re-test could not settle it, because it used perpendicular faces. Verify empirically in your
-case before trusting either reading.) And `AddAxial(cylRef1, cylRef2, NormalsAligned)`
+(**the argument is inverted: `true` = CONTACT, `false` = FLUSH**, while the `NormalsAligned` property of the created
+relation reads the other way round; measured 2026-12-31, see Trap 2 in `assembly-relations.md`).
+And `AddAxial(cylRef1, cylRef2, NormalsAligned)`, whose flag had no effect: use `AxialRelation3d.Orientation`,
 for holes/pins. `PutOrigin` stays the simplest path when the placement is a pure translation.

@@ -84,32 +84,63 @@ Keep one part grounded as the datum; delete the rest.
 (`DetailedStatus = 4`) starts to govern as soon as one side is free, and pulls it into place: 60 mm in the
 measured case (SE 2026 226.00.11.04, 2026-12-26). Read the poses before and after ungrounding.
 
-## Trap 2 — the `NormalsAligned` flag ⚠️ status downgraded
+## Trap 2 — `AddPlanar`'s `NormalsAligned` argument is INVERTED ✅ settled
 
-The field note said the flag **reads backwards**: face-to-face CONTACT (outward normals
-opposed) = `true`; FLUSH (coplanar, same direction) = `false`; and that with the
-"intuitive" value the solver flipped a plate and a guide pillar 180°.
+**The argument of `AddPlanar` means the opposite of the property with the same name.** Measured 2026-12-31 on SE 2026
+(226.00.11.04), out of process, two blocks with parallel faces, one grounded, `n1`/`n2` = outward normals:
 
-`geometry-and-topology.md` ("Positioning a part by mates") used to carry an older, contradictory line
-(`NormalsAligned True=Align / False=Mate`); it now marks the flag DISPUTED and points here. **Those two readings cannot both be right.**
+| You want | `AddPlanar` argument | `PlanarRelation3d.NormalsAligned` reads back | Normals after solving |
+|---|---|---|---|
+| CONTACT (faces against each other) | **`true`** | `false` | opposed |
+| FLUSH (level, pointing the same way) | **`false`** | `true` | same direction |
 
-The 2026-10-17 re-test **could not settle it**: the two faces used were *perpendicular*
-faces of a block, so the 90° result was geometrically correct and there was no
-contact-vs-coplanar expectation to compare against. **Unverified.**
+The property is the one that tells the truth. **Writing it is not inverted**: on an existing relation, putting
+`NormalsAligned = true` gave flush and `false` gave contact, both solved. So never copy a value read from the property
+into an `AddPlanar` call: negate it.
 
-To settle it, test with **two parallel faces** and a known expected outcome, and read
-`GetTransform` before and after. Until then: treat the field observation as the working
-hypothesis (it came from a real assembly where a plate visibly flipped), and **verify the
-flag empirically in your own case** rather than trusting either line.
+Seven `AddPlanar` calls, all `DetailedStatus = 1`, all agreeing with the table:
 
-## Settling Trap 2 without settling it: the position-preserving oracle
+| Start | Argument | Free part |
+|---|---|---|
+| normals opposed | `true` | moved straight in, no rotation |
+| normals opposed | `false` | **flipped 180°** |
+| normals in the same direction | `false` | moved straight in, no rotation |
+| normals in the same direction | `true` | **flipped 180°** |
+| normals opposed, grounded face passed first | `true` | moved straight in, no rotation |
+| faces perpendicular | `true` | contact |
+| faces perpendicular | `false` | flush |
+
+So the start pose and the argument order do not matter, and the wrong value is still reported as solved. When the flip
+happened from a parallel start the part also slid and turned in the plane (about 25 mm and 22.5° here), because one
+planar relation leaves those directions free: deleting the relation does not bring the pose back, `PutTransform` does.
+
+*(History: a 45-relation mold base, 2026-10-01, said the flag "reads backwards"; `geometry-and-topology.md` said
+`True = Align`; a 2026-10-17 re-test used perpendicular faces and settled nothing. Both were right about different
+things: the first about the argument, the second about the property.)*
+
+### `AddAxial`: the argument with the same name did nothing
+
+Same session, two copies of one pin (Ø10 × 30), one grounded. `true` and `false` gave the **same pose** from three starts:
+axes in the same direction (stayed), opposed (stayed opposed) and perpendicular (both went to the same side).
+`AxialRelation3d.Orientation` read 0 (`igRelation3dOrientationNotspecified`) every time: the part keeps the sense it
+already has.
+
+**To choose the sense, write `Orientation`** after creating the relation: `1` (`igRelation3dOrientationAlign`) made the
+two axis vectors equal, `2` (`...Antialign`) made them opposite, both solved. Or pose the part the right way round first.
+Compare the vectors with `GetGeometry1`/`GetGeometry2`: the axis vector of a cylinder is not "outward" (it read −Z on a
+pin extruded towards +Z). `AxialRelation3d` has no `NormalsAligned` property.
+Not measured: pin in hole, and an axial relation created together with others.
+
+## The position-preserving oracle
 
 *(AutoEDM, 2026-10-18 — design confirmed by construction and unit tests; the live run in SE is
 still pending, so what is claimed here is the method, not a measurement.)*
 
+*(Written when Trap 2 was open. For `AddPlanar` you can now pick the argument from the two outward normals: opposed →
+`true`, same direction → `false`. The check below is still worth running.)*
+
 When the assembly is **already in the correct position** — an import from another CAD, or any
-model you are adding relations to after the fact — you do not need to know what
-`NormalsAligned` means. The geometry gives you an oracle:
+model you are adding relations to after the fact — the geometry gives you an oracle:
 
 > A correct relation is one that **solves AND moves nothing.**
 
@@ -141,10 +172,7 @@ Three details that matter:
   captured during an earlier scan is stale by the second relation — this is Trap 5 arriving on
   schedule rather than by accident. Caching the proxy makes only the first relation work.
 
-This does not tell you what the flag *means*, and it is not a substitute for the parallel-face
-experiment the trap asks for. What it does is make the ambiguity **harmless** in the one case
-where relations are being inferred rather than authored — and, as a side effect, every run
-reports which flag won, which is the data that would settle the trap.
+For `AddAxial` the second attempt with the other flag changes nothing (see Trap 2): vary `Orientation` instead.
 
 ## Trap 3 — `ConstrainingPoint1/2` ⚠️ CORRECTED
 
@@ -294,7 +322,7 @@ the occurrence — which is the proof that the relation governs rather than mere
   came from one case, face 1 at X −225 and face 2 at X −200 → −0.025, and only holds when n1 points to the
   negative side; on a +X face it moves the part to the wrong side.)*
 - **`AddAxial(cylRef1, cylRef2, true)`** worked for pin-in-hole and bushing-in-bore, paired
-  with one planar (flush of head top with plate face). *(field; not re-tested)*
+  with one planar (flush of head top with plate face). *(field; the flag itself has no effect, see Trap 2)*
 - `CreateReference`'s entity must come from that occurrence's document **in this session**.
 - **`PutOrigin` works on a grounded occurrence.** `PutOrigin(0.050, 0.030, 0.010)`
   (dispid 14) succeeded on a grounded part and `GetTransform` returned exactly those
