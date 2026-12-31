@@ -157,7 +157,7 @@ followed:
   hole centre is (0, 0), no relation needed. It moves with the tip. Axis-parallel lines work too.
 - Depth from plane to plane: `Holes.AddFromTo(Profile, FromFaceOrRefPlane, ToFaceOrRefPlane, HoleData)`
   (threaded: `AddFromToEx(…, HoleData, bPhysicalThread)`), From = the mouth plane, To = the normal
-  plane at the far tip. Overshoot/breakthrough beyond the tip: `RefPlanes.AddParallelByDistance(thatPlane,
+  plane at the far tip. The bottom is always FLAT (drill point: see `holes-and-threads.md`). Overshoot/breakthrough beyond the tip: `RefPlanes.AddParallelByDistance(thatPlane,
   d, side)` — a parallel plane follows its parent. **`AddNormalToCurveAtDistance` does NOT go past the
   tip** (+d goes inward, −d lands on the tip).
 - Mouth prolonged to the face (line ends inside the plate): **a face as From does nothing** (planar or
@@ -169,6 +169,15 @@ followed:
   interop 219 has no 3D-sketch types) moved the end in most runs but the START in one: read both tips
   back (`Sketch3DFeatures[i].Edges`) instead of assuming which one moved.
 - Hide every plane made (`Visible = false`); they are parents of the hole.
+- **After `PartDocument.Undo(n)`, `AddNormalToCurve` may refuse the line** (SE 2026, 2026-12-30): `E_FAIL` in the three orientations, although
+  the edge still reads with the right tips. **`PartDocument.Recompute()`** and re-reading the edge cures it, with no undo step added;
+  `Model.Recompute()` does not. Seen on a copy of a real part (hand-drawn 3D sketch, two bodies), not on a part built only by the API. A
+  fallback to a fixed-distance plane hides it: the holes come out right and stop following the sketch. Tell the user when that happens.
+- **A plane parallel to a face can be born with no position, status OK** (SE 2026, 2026-12-30): `AddParallelByDistance(face, d, side)` returned
+  root (0, 0, 0) and normal Z in the middle of a sequence of holes. Asking again, the other side or a fresh face gave the same;
+  `Model.Recompute()` puts it in place (+1 undo step). Always check `GetRootPoint`/`GetNormal`.
+- Lines of a 3D sketch made by the API add no undo step of their own: a later `Undo(n)`, with n right, erased them too. A hand-drawn
+  sketch lost none, and neither did an API one after the part was saved.
 
 ## Revolved correction features and sections of a surface
 

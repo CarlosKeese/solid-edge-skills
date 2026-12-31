@@ -1,5 +1,16 @@
 # CHANGELOG — solid-edge-com
 
+## 2026.12.34 — pipe threads, drill point, tree groups, two bodies, and whose undo it is
+
+Measured on SE 2026 (226.00.11.04), 2026-12-29 and 30, on throwaway parts, on copies of a real part and by reading a real assembly.
+
+- `holes-and-threads.md`: pipe threads stored with another size (`ThreadDescription`), tapered threads that are not drawn (`ThreadTaperAngle`), and
+  the drill point that `AddFromTo` ignores.
+- `modeling-recipes.md`: the plane normal to a 3D-sketch line refused after an `Undo` (`PartDocument.Recompute`), and the plane born with no position.
+- `api-signatures.md`: creating tree groups, the active body in a part with two bodies, and the undo stack shared by all open documents.
+- `assembly-relations.md`: matrix, `Reference` and file name of a part inside a subassembly.
+- `errors.md`: five new rows. `SKILL.md`: the undo stack rule.
+
 ## 2026.12.33 — pointer to solid-edge-mcp
 
 - `SKILL.md`: who only operates Solid Edge with the MCP tools is sent to the new `solid-edge-mcp` skill. No change to the recipes.
