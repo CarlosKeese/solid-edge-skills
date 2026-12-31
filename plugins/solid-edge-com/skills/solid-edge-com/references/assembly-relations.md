@@ -129,7 +129,10 @@ already has.
 two axis vectors equal, `2` (`...Antialign`) made them opposite, both solved. Or pose the part the right way round first.
 Compare the vectors with `GetGeometry1`/`GetGeometry2`: the axis vector of a cylinder is not "outward" (it read −Z on a
 pin extruded towards +Z). `AxialRelation3d` has no `NormalsAligned` property.
-Not measured: pin in hole, and an axial relation created together with others.
+Same result with a pin in a hole (Ø10 in Ø10), from both senses: the argument did nothing and `Orientation` chose.
+There the pin also spun about its own axis (90° or 180°) with its sense kept, so do not read a rotation as a flip: compare
+the axis. Inverting also slides the part along the axis, which the relation leaves free (60 mm for a 30 mm pin here).
+Not measured: an axial relation created together with others.
 
 ## The position-preserving oracle
 

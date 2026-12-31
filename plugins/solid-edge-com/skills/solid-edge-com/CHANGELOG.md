@@ -7,6 +7,7 @@ Measured on SE 2026 (226.00.11.04), 2026-12-31, out of process, on throwaway par
 - `assembly-relations.md`, Trap 2, no longer DISPUTED: the `AddPlanar` argument is inverted (`true` = contact, `false` = flush) and the
   `PlanarRelation3d.NormalsAligned` property is not, for reading or writing. Nine measurements, from parallel, opposed and perpendicular starts.
 - Same section: the `AddAxial` argument with the same name did nothing; `AxialRelation3d.Orientation` (1 align, 2 antialign) chooses the sense.
+  Pin on pin and pin in hole.
 - `geometry-and-topology.md`: the disputed line now carries the answer.
 
 ## 2026.12.34 — pipe threads, drill point, tree groups, two bodies, and whose undo it is
